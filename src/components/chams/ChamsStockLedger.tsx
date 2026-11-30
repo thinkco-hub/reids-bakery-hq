@@ -223,7 +223,7 @@ export default function ChamsStockLedger({ onSwitchView }: ChamsStockLedgerProps
               onClick={() => handleNavClick(item.key)}
               className={`w-full flex items-center p-3 rounded-lg font-bold transition-colors whitespace-nowrap overflow-hidden ${
                 activeChamsTab === item.key
-                  ? "bg-chams-navy-deep text-white"
+                  ? "bg-chams-blue/20 text-white shadow-md"
                   : "text-chams-blue-wash/60 hover:bg-chams-blue/10 hover:text-white"
               }`}
             >

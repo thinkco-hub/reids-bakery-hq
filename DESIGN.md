@@ -204,8 +204,8 @@ brand colors (user-confirmed, all present in code) are `#562D07`, `#F17D0C`,
 ### Tertiary (separate surface: Chams ledger)
 
 - **Chams Navy** (`#1B2A4A`): ledger rail background, headings, primary text on that surface.
-- **Chams Navy Deep** (`#12203a`): ledger rail active wells.
-- **Chams Blue** (`#3B5BA5`): ledger focus rings and borders, the History chart bars; also the GCash chart series in HQ reports (the one sanctioned crossover).
+- **Chams Navy Deep** (`#12203a`): the filled Chams button's hover step.
+- **Chams Blue** (`#3B5BA5`): ledger rail active tint, focus rings and borders, the History chart bars; also the GCash chart series in HQ reports (the one sanctioned crossover).
 - **Chams Blue Soft** (`#5B84D6`) and **Chams Blue Wash** (`#EAF0FB`): the lighter accent step and the rail's text/tint wash.
 
 ### Neutral
