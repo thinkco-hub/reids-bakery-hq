@@ -136,7 +136,7 @@ components:
     rounded: "{rounded.2xl}"
     padding: "16px 20px"
   nav-item-active:
-    backgroundColor: "rgb(243 185 120 / 0.2)"
+    backgroundColor: "{colors.espresso-deep}"
     textColor: "{colors.white}"
     rounded: "{rounded.lg}"
     padding: "12px"
@@ -191,14 +191,14 @@ brand colors (user-confirmed, all present in code) are `#562D07`, `#F17D0C`,
 
 ### Primary
 
-- **Espresso** (`#562D07`): the structural brown. Sidebar and mobile top bar background, primary buttons (Add Client, New Recipe, Schedule Run, Add Expense, modal confirms), login CTA, "In Production" badge, Bank Transfer chart series, and the heading color on Inventory/Calendar. Hover/active step: **Espresso Deep** (`#3a1d04`); submenu hover wells use it too.
+- **Espresso** (`#562D07`): the structural brown. Sidebar and mobile top bar background, primary buttons (Add Client, New Recipe, Schedule Run, Add Expense, modal confirms), login CTA, "In Production" badge, Bank Transfer chart series, and the heading color on Inventory/Calendar. Hover/active step: **Espresso Deep** (`#3a1d04`); sidebar active rows and sub-item wells use it.
 - **Espresso Well** (`#4a2605`): recessed submenu panel inside the sidebar (with `shadow-inner`).
 - **Burnt Orange** (`#b45309`, token `--color-brand-strong`, hover `--color-brand-strong-hover` `#9a3412`): the accessible brand voice. CTA fills in POS checkout, inventory tab toggles and Close Day, the standard 2px focus ring, "Low Stock" badge text, and orange text links ("View All"). The former `--color-brand-text` alias was collapsed into this single token.
 
 ### Secondary
 
 - **Brand Orange** (`#F17D0C`, token `--color-brand`): the signal. Sidebar active-item left bar (4px) and sub-item bar (2px), sub-item active text, Cash chart series, POS cart-count badge accents. 2.73:1 against white — see the Fill-Only Orange Rule.
-- **Caramel** (`#F3B978`): the warm tint on dark chrome. Sidebar hover/active washes (`/10`, `/20`), brand-area and logout borders (`/20`), mobile top bar button fills (`/20`, `/40`). On light surfaces its one sanctioned use is solid chart-bar fill (Revenue by Day idle bars, espresso-family, with brand orange on hover); it never carries light-surface text.
+- **Caramel** (`#F3B978`): the warm tint on dark chrome. Sidebar hover wash (`/10`), brand-area and logout borders (`/20`), mobile top bar button fills (`/20`, `/40`). On light surfaces its one sanctioned use is solid chart-bar fill (Revenue by Day idle bars, espresso-family, with brand orange on hover); it never carries light-surface text.
 - **Amber Disc** (`#FFB74D`, token `--color-amber-disc`): the avatar/initials disc behind espresso text — client detail initials and order-detail panel discs. A fill only, never text.
 
 ### Tertiary (separate surface: Chams ledger)
@@ -317,7 +317,7 @@ not content.
 ### Shadow Vocabulary (verified computed)
 
 - **Card rest** (`shadow-sm`): `0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)` — cards, tables, chips, product tiles, primary buttons.
-- **Chrome lift** (`shadow-md`): `0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)` — mobile top bar, active nav item, inventory CTAs.
+- **Chrome lift** (`shadow-md`): `0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)` — mobile top bar, inventory CTAs.
 - **Commit lift** (`shadow-lg`): four deliberate sites — Close Day CTA, POS desktop ticket CTA, POS mobile checkout bar, and the Revenue-by-Day hover tooltip.
 - **Overlay** (`shadow-2xl`): `0 25px 50px -12px rgb(0 0 0 / 0.25)` — modals, login card, sidebar rail/drawer.
 - **Chrome edge** (`shadow-xl`): one site — the POS ticket panel, lifted off the tile grid.
@@ -388,7 +388,7 @@ One `EmptyState` grammar for every "nothing here": 48px `gray-100` disc holding 
 
 ### Navigation
 
-Espresso rail/drawer (see Layout). Items: `p-3`, 8px radius, bold, 24px icon in 32px slot; idle `cream/60`, hover `caramel/10` + white; active `caramel/20` + white + 4px orange left bar + `shadow-md`; every nav and sub-nav link authors the chrome focus ring (`focus-visible:ring-2 ring-white` + 2px espresso offset). Submenus: recessed `#4a2605` well, `shadow-inner`, sub-items `pl-14 py-2.5` 14px medium, active orange text + `#3a1d04` fill + 2px bar. Group toggles: `aria-expanded`/`aria-controls`, chevron 200ms rotate; 40px hit area via negative margins. Brand disc: 40px white circle, espresso "RBC / BAKERY" (0.375rem subline), doubles as the Chams switch (disabled without permission). Logout pinned bottom over `caramel/20` top border with user name/email.
+Espresso rail/drawer (see Layout). Items: `p-3`, 8px radius, bold, 24px icon in 32px slot; idle `cream/60`, hover `caramel/10` + white; active `espresso-deep` well + white + 4px orange left bar; every nav and sub-nav link authors the chrome focus ring (`focus-visible:ring-2 ring-white` + 2px espresso offset). Submenus: recessed `#4a2605` well, `shadow-inner`, sub-items `pl-14 py-2.5` 14px medium, active orange text + `#3a1d04` fill + 2px bar. Group toggles: `aria-expanded`/`aria-controls`, chevron 200ms rotate; 40px hit area via negative margins. Brand disc: 40px white circle, espresso "RBC / BAKERY" (0.375rem subline), doubles as the Chams switch (disabled without permission). Logout pinned bottom over `caramel/20` top border with user name/email.
 
 ### POS Product Tile & Ticket
 
