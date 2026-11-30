@@ -49,8 +49,8 @@ interface SidebarProps {
 function itemCls(active: boolean, extra = "") {
   return `w-full flex items-center ${extra} p-3 rounded-lg font-bold transition-colors whitespace-nowrap overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-espresso ${
     active
-      ? "bg-caramel/20 text-white shadow-md border-l-4 border-brand"
-      : "text-cream/60 hover:bg-caramel/10 hover:text-white border-l-4 border-transparent"
+      ? "bg-espresso-deep text-white"
+      : "text-cream/60 hover:bg-caramel/10 hover:text-white"
   }`;
 }
 
@@ -58,8 +58,8 @@ function subItemCls(active: boolean) {
   // block: these are router links now, and an inline anchor ignores w-full/py.
   return `w-full block text-left pl-14 py-2.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-espresso ${
     active
-      ? "text-brand bg-espresso-deep border-l-2 border-brand"
-      : "text-cream/70 hover:text-white hover:bg-espresso-deep border-l-2 border-transparent"
+      ? "text-brand bg-espresso-deep"
+      : "text-cream/70 hover:text-white hover:bg-caramel/10"
   }`;
 }
 
@@ -306,16 +306,14 @@ function Sidebar({
               <div
                 className={`flex items-center rounded-lg font-bold transition-colors whitespace-nowrap overflow-hidden ${
                   isInventoryActive
-                    ? "bg-caramel/20 text-white shadow-md"
+                    ? "bg-espresso-deep text-white"
                     : "text-cream/60 hover:bg-caramel/10 hover:text-white"
                 }`}
               >
                 <NavLink
                   to={PATH_BY_TAB.inventory}
                   onClick={onNavSelect}
-                  className={`flex items-center min-w-0 flex-1 p-3 border-l-4 ${
-                    isInventoryActive ? "border-brand" : "border-transparent"
-                  }`}
+                  className="flex items-center min-w-0 flex-1 p-3"
                 >
                   <div className="flex items-center justify-center w-8 flex-shrink-0">
                     <BoxIcon className="w-6 h-6" />
