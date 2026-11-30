@@ -59,7 +59,7 @@ function subItemCls(active: boolean) {
   return `w-full block text-left pl-14 py-2.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-espresso ${
     active
       ? "text-brand bg-espresso-deep"
-      : "text-cream/70 hover:text-white hover:bg-espresso-deep"
+      : "text-cream/70 hover:text-white hover:bg-caramel/10"
   }`;
 }
 
