@@ -162,7 +162,6 @@ export default function UserManagementView({
                       onChange={(e) => handleChange(user, e.target.value as UserRole)}
                       aria-label={`Role for ${user.name}`}
                       wrapperClassName="w-fit"
-                      chevronOutside
                       className="pl-3 py-1.5 border border-gray-200 rounded-md bg-white text-sm text-gray-800 focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed cursor-pointer"
                     >
                       {options.map(({ role, allowed }) => (

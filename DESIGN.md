@@ -354,7 +354,7 @@ All standard actions use the shared `Button` in `src/components/common/Button.ts
 
 - **Bordered field** (login, modals, forms): white, 1px `gray-300`, 8px radius, `px-4 py-2.5`, 14px `gray-800` text; focus = 2px burnt-orange ring **and** border shift; disabled = `gray-100` fill + `gray-400` text. Labels: 14px semibold `gray-700`, `mb-1`.
 - **Search field** (`SearchField`): borderless, transparent over white card, icon in 40px left gutter, 8px radius, 2px burnt-orange focus ring enclosing icon+input.
-- **Filled select** (POS category, unit pickers): `gray-100` fill, 8px radius, bold 14px, `pr-10` gutter; `SelectField` replaces the native arrow with a sibling chevron that rotates 180° while open (`peer-open:`, Baseline 2026; degrades to static chevron). The Roles table passes `chevronOutside`: from `lg` up the gutter collapses to `pr-3` and the chevron sits outside the border, right beside the field.
+- **Filled select** (POS category, unit pickers): `gray-100` fill, 8px radius, bold 14px, `pr-10` gutter; `SelectField` replaces the native arrow with a sibling chevron that rotates 180° while open (`peer-open:`, Baseline 2026; degrades to static chevron).
 - **Date input** (reports): 6px radius, `px-3 py-1.5` — off-ladder (see Inconsistencies).
 - Errors: `role="alert"` paragraph, 14px semibold red-700 (login).
 
