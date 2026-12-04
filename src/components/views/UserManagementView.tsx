@@ -183,20 +183,18 @@ export default function UserManagementView({
                   </td>
                   <td className="px-6 py-4">
                     {mayManage && !isSelf && !locked && (
-                      <div className="flex justify-center">
-                        <Button
-                          size="sm"
-                          variant={user.active ? "ghostDanger" : "ghostSuccess"}
-                          onClick={() =>
-                            user.active
-                              ? setPendingDeactivate(user)
-                              : handleSetActive(user, true)
-                          }
-                          aria-label={`${user.active ? "Deactivate" : "Reactivate"} ${user.name}`}
-                        >
-                          {user.active ? "Deactivate" : "Reactivate"}
-                        </Button>
-                      </div>
+                      <Button
+                        size="sm"
+                        variant={user.active ? "ghostDanger" : "ghostSuccess"}
+                        onClick={() =>
+                          user.active
+                            ? setPendingDeactivate(user)
+                            : handleSetActive(user, true)
+                        }
+                        aria-label={`${user.active ? "Deactivate" : "Reactivate"} ${user.name}`}
+                      >
+                        {user.active ? "Deactivate" : "Reactivate"}
+                      </Button>
                     )}
                     {!mayManage ? (
                       <p className="text-xs text-gray-500 mt-1">
