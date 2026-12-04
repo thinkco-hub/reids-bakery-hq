@@ -274,7 +274,7 @@ sidebar wordmark, stat values), stays Inter.
 - **Title** (700, 18px/28px, `text-lg`): card and section headings (`Order Items`, `Revenue by Day`). Also 16px/24px bold for smaller card heads (`Pricing Rule`, `Expenses for …`).
 - **Body** (400, 14px/20px, `text-sm`): the working size — table cells, forms, descriptions, buttons. 16px/24px (`text-base`) appears in POS tiles and ticket lines.
 - **Label** (700, 12px/16px, uppercase, `letter-spacing: 0.05em`): table column heads (`ORDER #`, `CLIENT`), POS section eyebrows (`tracking-wide` variants in PosMobile/PosView).
-- **Caption** (400/500, 12px/16px, `text-xs`): meta lines, ids under names, badge text, helper copy. 0.625rem (10px) exists for badge dots, shortfall pills, and chart axis labels.
+- **Caption** (400/500, 12px/16px, `text-xs`): meta lines, ids under names, badge text, helper copy. 0.625rem (10px) exists for shortfall pills and chart axis labels.
 - **Stat value** (700, 20px→24px at `md:`, `tabular-nums`): every stat card value, one shared `StatCard` grammar.
 
 Money always sets `tabular-nums` (some with `[font-feature-settings:'tnum']`);
@@ -354,7 +354,7 @@ All standard actions use the shared `Button` in `src/components/common/Button.ts
 
 - **Bordered field** (login, modals, forms): white, 1px `gray-300`, 8px radius, `px-4 py-2.5`, 14px `gray-800` text; focus = 2px burnt-orange ring **and** border shift; disabled = `gray-100` fill + `gray-400` text. Labels: 14px semibold `gray-700`, `mb-1`.
 - **Search field** (`SearchField`): borderless, transparent over white card, icon in 40px left gutter, 8px radius, 2px burnt-orange focus ring enclosing icon+input.
-- **Filled select** (POS category, unit pickers): `gray-100` fill, 8px radius, bold 14px, `pr-10` gutter; `SelectField` replaces the native arrow with a sibling chevron that rotates 180° while open (`peer-open:`, Baseline 2026; degrades to static chevron).
+- **Filled select** (POS category, unit pickers): `gray-100` fill, 8px radius, bold 14px, `pr-10` gutter; `SelectField` replaces the native arrow with a sibling chevron that rotates 180° while open (`peer-open:`, Baseline 2026; degrades to static chevron). The Roles table passes `chevronOutside`: from `lg` up the gutter collapses to `pr-3` and the chevron sits outside the border, right beside the field.
 - **Date input** (reports): 6px radius, `px-3 py-1.5` — off-ladder (see Inconsistencies).
 - Errors: `role="alert"` paragraph, 14px semibold red-700 (login).
 
@@ -362,7 +362,7 @@ All standard actions use the shared `Button` in `src/components/common/Button.ts
 
 Three badge families, all rendered by `src/components/common/Badge.tsx` with tone classes from `src/utils/status.ts`:
 
-- **Status** (order, payment, production run): full pill, 1px hue-300 border, hue-50 wash, hue-700 text, 12px medium, `px-3 py-1`; a 10px dot prefix is an `aria-hidden` span, not text.
+- **Status** (order, payment, production run): full pill, 1px hue-300 border, hue-50 wash, hue-700 text, 12px medium, `px-3 py-1`.
 - **Stock** (finished goods, raw materials, Chams ledger, discrepancy): full pill, borderless, 12px **bold**, `px-2 md:px-3 py-1`; low = orange-50/burnt-orange, out = red-50/red-700, ok = `#562D07/10` + `#562D07`, neutral = gray-50/gray-700.
 - **Micro** (audit action, "You", "Action Req", shortfall, edited marker): `px-2 py-0.5`, 10–12px bold, `orange-50`/`red-50` washes.
 - **Filter chips** stay bespoke: orders = 4px radius, `px-4 py-1.5`, 14px medium, active = blue-50/blue-200 border/blue-700 + `shadow-sm`, row scrolls with `hide-scrollbar`; reports range = full pill, active = espresso fill/white text, idle = `gray-100`/`gray-700`.
@@ -441,7 +441,7 @@ win over these when building new screens.
 3. **Focus ring spelling.** One `Button`/`focus-visible` spelling (`brand-strong`); `SearchField` matches; Chams uses `#3B5BA5` rings (world-correct, but a third spelling).
 4. **Bespoke control set.** Chips, segmented toggles, POS tiles/ticket controls, icon-only buttons and text links remain outside `Button` by design; their geometries are recorded above.
 5. **Chip radius split.** Orders filters 4px; reports range full pill; POS category is a filled select, not chips.
-6. **Arbitrary type one-offs.** All px one-offs are now rem steps so OS text scaling reaches them: 0.375rem logo sublines (Sidebar, Chams), 0.625rem dots/pills/axis, 0.6875rem chart axis, 0.9375rem breadcrumb rows, 1.625rem/2rem order title. The POS `cqw` tokens are the documented exception.
+6. **Arbitrary type one-offs.** All px one-offs are now rem steps so OS text scaling reaches them: 0.375rem logo sublines (Sidebar, Chams), 0.625rem pills/axis, 0.6875rem chart axis, 0.9375rem breadcrumb rows, 1.625rem/2rem order title. The POS `cqw` tokens are the documented exception.
 7. **Data-color palette outside the baseline.** 12 catalogue tile classes include purple-400, gray-800, stone-300/400, yellow-600 — content colors, untokenized.
 
 ## Verification Notes
