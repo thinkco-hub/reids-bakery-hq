@@ -136,6 +136,7 @@ export default function UserManagementView({
             </tr>
           ) : (
             filteredUsers.map((user) => {
+              const isSelf = user.id === currentUser.id;
               const options = ALL_ROLES.map((role) => ({
                 role,
                 allowed:
@@ -147,7 +148,7 @@ export default function UserManagementView({
                 <tr key={user.id} className="hover:bg-gray-50/50 transition-colors">
                   <th scope="row" className="px-6 py-4 text-left font-normal">
                     <span className="font-medium text-ink">{user.name}</span>
-                    {user.id === currentUser.id && (
+                    {isSelf && (
                       <Badge family="micro" tone="attention" className="ml-2">
                         You
                       </Badge>
@@ -160,6 +161,7 @@ export default function UserManagementView({
                       disabled={locked}
                       onChange={(e) => handleChange(user, e.target.value as UserRole)}
                       aria-label={`Role for ${user.name}`}
+                      wrapperClassName="w-fit"
                       className="pl-3 py-1.5 border border-gray-200 rounded-md bg-white text-sm text-gray-800 focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed cursor-pointer"
                     >
                       {options.map(({ role, allowed }) => (
@@ -180,26 +182,31 @@ export default function UserManagementView({
                     </Badge>
                   </td>
                   <td className="px-6 py-4">
-                    <Button
-                      size="sm"
-                      variant={user.active ? "ghostDanger" : "ghostSuccess"}
-                      onClick={() =>
-                        user.active
-                          ? setPendingDeactivate(user)
-                          : handleSetActive(user, true)
-                      }
-                      disabled={!mayManage || user.id === currentUser.id}
-                      aria-label={`${user.active ? "Deactivate" : "Reactivate"} ${user.name}`}
-                    >
-                      {user.active ? "Deactivate" : "Reactivate"}
-                    </Button>
+                    {mayManage && !isSelf && !locked && (
+                      <Button
+                        size="sm"
+                        variant={user.active ? "ghostDanger" : "ghostSuccess"}
+                        onClick={() =>
+                          user.active
+                            ? setPendingDeactivate(user)
+                            : handleSetActive(user, true)
+                        }
+                        aria-label={`${user.active ? "Deactivate" : "Reactivate"} ${user.name}`}
+                      >
+                        {user.active ? "Deactivate" : "Reactivate"}
+                      </Button>
+                    )}
                     {!mayManage ? (
                       <p className="text-xs text-gray-500 mt-1">
                         You do not have permission to change account status
                       </p>
-                    ) : user.id === currentUser.id ? (
+                    ) : isSelf ? (
                       <p className="text-xs text-gray-500 mt-1">
                         You cannot deactivate your own account
+                      </p>
+                    ) : locked ? (
+                      <p className="text-xs text-gray-500 mt-1">
+                        Only a Super Admin can change this role
                       </p>
                     ) : null}
                   </td>
