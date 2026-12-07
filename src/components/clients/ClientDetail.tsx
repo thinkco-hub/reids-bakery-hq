@@ -27,11 +27,19 @@ export default function ClientDetail({ client, orders, onBack, onUpdate, onNewOr
   const clientOrders = [...orders]
     .filter((o) => o.clientId === client.id)
     .sort((a, b) => b.requestedDate.localeCompare(a.requestedDate));
-  const newOrderAction = onNewOrder ? (
-    <Button size="sm" onClick={onNewOrder}>
-      New order
-    </Button>
-  ) : undefined;
+  const emptyOrders = (
+    <EmptyState
+      title="No orders yet."
+      hint="Orders placed for this client will appear here."
+      action={
+        onNewOrder ? (
+          <Button size="sm" onClick={onNewOrder}>
+            New order
+          </Button>
+        ) : undefined
+      }
+    />
+  );
 
   return (
     <div className="max-w-6xl mx-auto animate-fadeIn pb-10 w-full">
@@ -131,13 +139,7 @@ export default function ClientDetail({ client, orders, onBack, onUpdate, onNewOr
             <tbody className="divide-y divide-gray-100 text-sm">
               {clientOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={5}>
-                    <EmptyState
-                      title="No orders yet."
-                      hint="Orders placed for this client will appear here."
-                      action={newOrderAction}
-                    />
-                  </td>
+                  <td colSpan={5}>{emptyOrders}</td>
                 </tr>
               ) : (
                 clientOrders.map((order) => (
@@ -171,11 +173,7 @@ export default function ClientDetail({ client, orders, onBack, onUpdate, onNewOr
         </div>
         <div className="min-[634px]:hidden">
           {clientOrders.length === 0 ? (
-            <EmptyState
-              title="No orders yet."
-              hint="Orders placed for this client will appear here."
-              action={newOrderAction}
-            />
+            emptyOrders
           ) : (
             <div className="divide-y divide-gray-100">
               {clientOrders.map((order) => (
