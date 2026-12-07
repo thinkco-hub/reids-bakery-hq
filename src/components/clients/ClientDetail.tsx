@@ -28,7 +28,7 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
           <li>
             <button
               onClick={onBack}
-              className="-my-2 py-2 hover:text-brand-strong transition-colors"
+              className="inline-flex items-center min-h-11 px-2 -mx-2 rounded hover:text-brand-strong transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
             >
               Clients
             </button>
@@ -39,20 +39,22 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
       </nav>
 
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 mb-6">
+        <button
+          onClick={onBack}
+          className="inline-flex items-center gap-2 min-h-11 mb-3 text-sm font-medium text-gray-600 rounded hover:text-brand-strong transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
+        >
+          <ArrowLeft02Icon className="w-4 h-4" aria-hidden="true" />
+          Back to clients
+        </button>
         <div className="flex items-center gap-4 mb-6">
-          <button
-            onClick={onBack}
-            aria-label="Back to clients"
-            className="w-10 h-10 flex items-center justify-center bg-gray-100 hover:bg-gray-300 rounded-lg transition-colors text-gray-700 flex-shrink-0"
-          >
-            <ArrowLeft02Icon className="w-5 h-5" />
-          </button>
           <div className="w-14 h-14 rounded-full bg-amber-disc text-espresso flex items-center justify-center font-bold text-xl flex-shrink-0">
             {client.name.charAt(0).toUpperCase()}
           </div>
           <div>
             <h2 className="text-2xl font-bold text-ink">{client.name}</h2>
-            <p className="text-gray-500 text-sm">{clientOrders.length} order(s) on record</p>
+            <p className="text-gray-500 text-sm">
+              {clientOrders.length === 1 ? "1 order on record" : `${clientOrders.length} orders on record`}
+            </p>
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
@@ -81,7 +83,8 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
         <div className="p-5 border-b border-gray-100">
           <h3 id={ordersHeadingId} className="text-lg font-bold text-ink">Order History</h3>
         </div>
-        <div className="hidden min-[426px]:block">
+        {/* 634 = 600 table floor + 32 page padding + 2 card borders */}
+        <div className="hidden min-[634px]:block">
           <Table label="Order history" labelledBy={ordersHeadingId} bare minWidth="min-w-[600px]">
             <TableHead>
               <th scope="col" className="px-5 py-3">Order #</th>
@@ -100,12 +103,12 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
                 clientOrders.map((order) => (
                   <tr
                     key={order.id}
-                    className="hover:bg-gray-50/50 transition-colors"
+                    className="relative hover:bg-gray-50/50 transition-colors"
                   >
                     <th scope="row" className="px-5 py-4 text-left font-medium text-ink">
                       <Link
                         to={orderPath(order.id)}
-                        className="rounded hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
+                        className="rounded after:absolute after:inset-0 after:content-[''] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
                       >
                         {order.id}
                       </Link>
@@ -123,21 +126,20 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
             </tbody>
           </Table>
         </div>
-        <div className="min-[426px]:hidden">
+        <div className="min-[634px]:hidden">
           {clientOrders.length === 0 ? (
             <EmptyState title="No orders yet." hint="Orders placed for this client will appear here." />
           ) : (
             <div className="divide-y divide-gray-100">
               {clientOrders.map((order) => (
-                <div key={order.id} className="px-5 py-4">
+                <Link
+                  key={order.id}
+                  to={orderPath(order.id)}
+                  aria-label={`Open order ${order.id}`}
+                  className="block px-5 py-4 hover:bg-gray-50/50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-strong"
+                >
                   <div className="flex items-baseline justify-between gap-3">
-                    <Link
-                      to={orderPath(order.id)}
-                      aria-label={`Open order ${order.id}`}
-                      className="font-medium text-ink rounded hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
-                    >
-                      {order.id}
-                    </Link>
+                    <span className="font-medium text-ink">{order.id}</span>
                     <span className="shrink-0 font-medium text-ink tabular-nums">
                       {formatMoney(computeOrderTotal(order))}
                     </span>
@@ -146,7 +148,7 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
                     <span className="text-sm text-gray-600">{order.requestedDate}</span>
                     <OrderStatusBadge status={order.status} />
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           )}

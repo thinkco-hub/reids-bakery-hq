@@ -43,11 +43,4 @@ describe("ClientDetail", () => {
     await user.keyboard("{Enter}");
     expect(screen.getByTestId("order-id")).toHaveTextContent("#1042");
   });
-
-  it("does not open an order from a non-link cell", async () => {
-    const user = userEvent.setup();
-    renderDetail();
-    await user.click(screen.getByRole("cell", { name: "2026-08-24" }));
-    expect(screen.queryByTestId("order-id")).not.toBeInTheDocument();
-  });
 });
