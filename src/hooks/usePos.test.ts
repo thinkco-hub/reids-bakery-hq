@@ -180,6 +180,29 @@ describe("client linkage", () => {
     );
   });
 
+  it("restores the link when the edited details match the client again", () => {
+    const { view } = mountPos();
+    act(() =>
+      view.result.current.attachTicketCustomer({
+        name: "Cafe Luna",
+        contact: "09171234567",
+        clientId: "CL-001",
+      })
+    );
+    act(() => view.result.current.openConfirmModal());
+    expect(view.result.current.confirmModal.clientId).toBe("CL-001");
+
+    act(() => view.result.current.updateConfirmField("customerName", "Ana Reyes"));
+    expect(view.result.current.confirmModal.clientId).toBeNull();
+    act(() => view.result.current.updateConfirmField("customerName", "Cafe Luna"));
+    expect(view.result.current.confirmModal.clientId).toBe("CL-001");
+
+    act(() => view.result.current.updateConfirmField("customerContact", "09170000000"));
+    expect(view.result.current.confirmModal.clientId).toBeNull();
+    act(() => view.result.current.updateConfirmField("customerContact", "09171234567"));
+    expect(view.result.current.confirmModal.clientId).toBe("CL-001");
+  });
+
   it("leaves a typed walk-in unlinked", () => {
     const { view, createOrderFromSale } = mountPos();
     ringUpAndConfirm(view, { saleType: "Order", deliveryDate: TOMORROW });

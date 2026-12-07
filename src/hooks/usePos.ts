@@ -237,9 +237,16 @@ export function usePos({
     ) => {
       setConfirmModal((prev) => {
         const next: ConfirmModalState = { ...prev, [field]: value };
-        // Changed customer details no longer describe the attached client.
-        if ((field === "customerName" || field === "customerContact") && prev[field] !== value) {
-          next.clientId = null;
+        // The link follows the attached client: changed details drop it, and
+        // details that match the client again restore it.
+        if (field === "customerName" || field === "customerContact") {
+          const linkedId = ticketCustomer?.clientId ?? null;
+          const matchesLinkedClient =
+            linkedId !== null &&
+            ticketCustomer !== null &&
+            next.customerName.trim() === ticketCustomer.name.trim() &&
+            next.customerContact === toContactDigits(ticketCustomer.contact);
+          next.clientId = matchesLinkedClient ? linkedId : null;
         }
         return next;
       });
