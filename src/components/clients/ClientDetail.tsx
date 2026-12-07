@@ -5,6 +5,7 @@ import Table, { TableHead } from "../common/Table";
 import EmptyState from "../common/EmptyState";
 import { ArrowLeft02Icon } from "../icons";
 import { formatMoney } from "../../utils/money";
+import { formatDueDate } from "../../utils/dates";
 import { computeOrderTotal } from "../../utils/orders";
 import { orderPath } from "../../routes";
 import type { Client, Order } from "../../types/domain";
@@ -113,7 +114,7 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
                         {order.id}
                       </Link>
                     </th>
-                    <td className="px-5 py-4 text-gray-600">{order.requestedDate}</td>
+                    <td className="px-5 py-4 text-gray-600">{formatDueDate(order.requestedDate)}</td>
                     <td className="px-5 py-4">
                       <OrderStatusBadge status={order.status} />
                     </td>
@@ -145,7 +146,7 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
                     </span>
                   </div>
                   <div className="mt-2 flex items-center justify-between gap-3">
-                    <span className="text-sm text-gray-600">{order.requestedDate}</span>
+                    <span className="text-sm text-gray-600">Requested {formatDueDate(order.requestedDate)}</span>
                     <OrderStatusBadge status={order.status} />
                   </div>
                 </Link>

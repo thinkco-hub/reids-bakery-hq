@@ -123,6 +123,14 @@ export function formatDayLabel(iso: ISODate): string {
   });
 }
 
+/** "2026-03-04" -> "Mar 04". Kept locale-independent and short for card slots. */
+export function formatDueDate(iso: string): string {
+  const [year, month, day] = iso.split("-").map((part) => parseInt(part, 10));
+  if (!year || !month || !day) return iso;
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${months[month - 1]} ${String(day).padStart(2, "0")}`;
+}
+
 /** A short calendar date for chart axes, e.g. "Oct 25". */
 export function formatShortDate(iso: ISODate): string {
   return parseISODate(iso).toLocaleDateString("en-US", {
