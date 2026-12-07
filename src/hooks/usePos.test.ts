@@ -157,6 +157,29 @@ describe("client linkage", () => {
     );
   });
 
+  it("drops the link when the customer details change at confirmation", () => {
+    const { view, createOrderFromSale } = mountPos();
+    act(() => view.result.current.addToCart(product));
+    act(() =>
+      view.result.current.attachTicketCustomer({
+        name: "Cafe Luna",
+        contact: "09171234567",
+        clientId: "CL-001",
+      })
+    );
+    act(() => view.result.current.openConfirmModal());
+    act(() => view.result.current.setSaleType("Order"));
+    act(() => view.result.current.updateConfirmField("deliveryDate", TOMORROW));
+    act(() => view.result.current.updateConfirmField("paymentMethod", "Cash"));
+    act(() => view.result.current.updateConfirmField("customerName", "Ana Reyes"));
+
+    act(() => view.result.current.completeSale());
+
+    expect(createOrderFromSale).toHaveBeenCalledWith(
+      expect.objectContaining({ clientId: null, customerName: "Ana Reyes" })
+    );
+  });
+
   it("leaves a typed walk-in unlinked", () => {
     const { view, createOrderFromSale } = mountPos();
     ringUpAndConfirm(view, { saleType: "Order", deliveryDate: TOMORROW });

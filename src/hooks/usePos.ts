@@ -235,7 +235,14 @@ export function usePos({
       field: Exclude<keyof ConfirmModalState, "isOpen" | "saleType" | "clientId">,
       value: string
     ) => {
-      setConfirmModal((prev) => ({ ...prev, [field]: value }));
+      setConfirmModal((prev) => {
+        const next: ConfirmModalState = { ...prev, [field]: value };
+        // Changed customer details no longer describe the attached client.
+        if ((field === "customerName" || field === "customerContact") && prev[field] !== value) {
+          next.clientId = null;
+        }
+        return next;
+      });
     };
 
     /** Switches between Walk-in and Order; a walk-in has no delivery date. */
