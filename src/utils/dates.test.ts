@@ -4,6 +4,8 @@ import {
   formatDate,
   formatDateTime,
   formatDayLabel,
+  formatDueDate,
+  formatDueDateWithYear,
   formatMonthLabel,
   formatShortDate,
   formatTime,
@@ -93,6 +95,12 @@ describe("period labels", () => {
 describe("short date and clock labels", () => {
   it("formats a short chart-axis date", () => {
     expect(formatShortDate("2026-10-25")).toBe("Oct 25");
+  });
+
+  it("formats the client-history date with its year", () => {
+    expect(formatDueDate("2026-08-24")).toBe("Aug 24");
+    expect(formatDueDateWithYear("2026-08-24")).toBe("24 Aug 2026");
+    expect(formatDueDateWithYear("2026-01-02")).toBe("02 Jan 2026");
   });
 
   it("formats a clock time with seconds in local time", () => {

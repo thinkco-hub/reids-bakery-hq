@@ -37,7 +37,7 @@ export function useClients({ currentUser, clients: seededClients }: UseClientsOp
       });
     };
 
-    const addClient = (data: ClientFormData) => {
+    const addClient = (data: ClientFormData): ClientId | undefined => {
       // Re-checked here, not only at the overlay that offers it, the way useAuth
       // re-checks canAssignRole: a hidden picker is presentation, and the client
       // collection is the thing being written.
@@ -45,6 +45,7 @@ export function useClients({ currentUser, clients: seededClients }: UseClientsOp
       const id: ClientId = `CL-${String(clients.length + 1).padStart(3, "0")}`;
       setClients((prev) => [...prev, { id, ...data }]);
       logClientEvent("client.created", id, `Added client ${id} (${data.name})`);
+      return id;
     };
 
     const updateClient = (id: ClientId, data: Partial<ClientFormData>) => {

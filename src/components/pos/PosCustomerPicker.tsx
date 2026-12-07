@@ -6,6 +6,7 @@ import { Cancel01Icon, CheckIcon, Search02Icon } from "../icons";
 import type {
   Client,
   ClientFormData,
+  ClientId,
   TicketCustomer,
 } from "../../types/domain";
 
@@ -14,7 +15,7 @@ interface PosCustomerPickerProps {
   attached: TicketCustomer | null;
   onClose: () => void;
   onAttach: (customer: TicketCustomer) => void;
-  onCreateClient: (data: ClientFormData) => void;
+  onCreateClient: (data: ClientFormData) => ClientId | undefined;
 }
 
 /**
@@ -44,8 +45,8 @@ export default function PosCustomerPicker({
   ).reverse();
 
   const handleCreate = (data: ClientFormData) => {
-    onCreateClient(data);
-    onAttach({ name: data.name, contact: data.contact });
+    const clientId = onCreateClient(data);
+    onAttach({ name: data.name, contact: data.contact, clientId: clientId ?? null });
   };
 
   return (
@@ -140,7 +141,7 @@ function ClientRow({
   return (
     <li>
       <button
-        onClick={() => onAttach({ name: client.name, contact: client.contact })}
+        onClick={() => onAttach({ name: client.name, contact: client.contact, clientId: client.id })}
         aria-pressed={attached}
         className={`w-full flex items-center gap-3 min-h-[4rem] px-4 py-3 text-left transition-colors ${
           attached ? "bg-orange-50" : "hover:bg-gray-50 active:bg-orange-50"

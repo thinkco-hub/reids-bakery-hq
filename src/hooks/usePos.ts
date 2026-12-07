@@ -28,6 +28,7 @@ import type {
 const EMPTY_CONFIRM_MODAL: ConfirmModalState = {
   isOpen: false,
   saleType: "Walk-in",
+  clientId: null,
   paymentMethod: "",
   customerName: "",
   customerContact: "",
@@ -163,6 +164,7 @@ export function usePos({
       setConfirmModal({
         ...EMPTY_CONFIRM_MODAL,
         isOpen: true,
+        clientId: ticketCustomer?.clientId ?? null,
         customerName: ticketCustomer?.name ?? "",
         customerContact: ticketCustomer ? toContactDigits(ticketCustomer.contact) : "",
       });
@@ -230,10 +232,24 @@ export function usePos({
     };
 
     const updateConfirmField = (
-      field: Exclude<keyof ConfirmModalState, "isOpen" | "saleType">,
+      field: Exclude<keyof ConfirmModalState, "isOpen" | "saleType" | "clientId">,
       value: string
     ) => {
-      setConfirmModal((prev) => ({ ...prev, [field]: value }));
+      setConfirmModal((prev) => {
+        const next: ConfirmModalState = { ...prev, [field]: value };
+        // The link follows the attached client: changed details drop it, and
+        // details that match the client again restore it.
+        if (field === "customerName" || field === "customerContact") {
+          const linkedId = ticketCustomer?.clientId ?? null;
+          const matchesLinkedClient =
+            linkedId !== null &&
+            ticketCustomer !== null &&
+            next.customerName.trim() === ticketCustomer.name.trim() &&
+            next.customerContact === toContactDigits(ticketCustomer.contact);
+          next.clientId = matchesLinkedClient ? linkedId : null;
+        }
+        return next;
+      });
     };
 
     /** Switches between Walk-in and Order; a walk-in has no delivery date. */

@@ -30,6 +30,7 @@ const CART: CartItem[] = [
 const state = (overrides: Partial<ConfirmModalState> = {}): ConfirmModalState => ({
   isOpen: true,
   saleType: "Walk-in",
+  clientId: null,
   paymentMethod: "Cash",
   customerName: "Ana Reyes",
   customerContact: "09171234567",
@@ -107,6 +108,7 @@ describe("buildSale", () => {
     const sale = builtSale({ customerName: "  Ana Reyes  ", notes: "  Gift wrap  " });
     expect(sale).toMatchObject({
       type: "Walk-in",
+      clientId: null,
       customerName: "Ana Reyes",
       customerContact: "09171234567",
       paymentMethod: "Cash",
@@ -165,6 +167,12 @@ describe("buildOrderFromSale", () => {
 
   it("marks an order placed without notes", () => {
     expect(buildOrderFromSale(builtSale(), CLOCK).notes).toBe("Placed via POS Order");
+  });
+
+  it("keeps the client linkage from the ticket onto the order", () => {
+    const sale = builtSale({ saleType: "Order", deliveryDate: TOMORROW, clientId: "CL-001" });
+    expect(sale.clientId).toBe("CL-001");
+    expect(buildOrderFromSale(sale, CLOCK).clientId).toBe("CL-001");
   });
 });
 

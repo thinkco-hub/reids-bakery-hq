@@ -2,7 +2,7 @@ import React, { useId, useState } from "react";
 import type { FormEvent } from "react";
 import Modal from "../common/Modal";
 import Button from "../common/Button";
-import { toContactDigits } from "../../utils/orders";
+import { isValidCustomerContact, toContactDigits } from "../../utils/orders";
 import type { Client, ClientFormData } from "../../types/domain";
 
 interface ClientFormModalProps {
@@ -25,10 +25,15 @@ export default function ClientFormModal({ initial, onClose, onSave }: ClientForm
   const update = (field: keyof ClientFormData, value: string) =>
     setForm((prev) => ({ ...prev, [field]: value }));
 
+  // A partial contact would be inherited by checkout, which rejects it; an
+  // empty one stays allowed and the cashier fills it at the counter.
+  const trimmedName = form.name.trim();
+  const canSave = trimmedName !== "" && (form.contact === "" || isValidCustomerContact(form.contact));
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!form.name) return;
-    onSave(form);
+    if (!canSave) return;
+    onSave({ ...form, name: trimmedName });
     onClose();
   };
 
@@ -109,7 +114,7 @@ export default function ClientFormModal({ initial, onClose, onSave }: ClientForm
           <Button type="button" variant="secondary" size="lg" className="flex-1" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" size="lg" className="flex-1">
+          <Button type="submit" size="lg" className="flex-1" disabled={!canSave}>
             Save Client
           </Button>
         </div>

@@ -189,12 +189,16 @@ export type CartItem = PosProduct & { qty: Quantity };
 export interface TicketCustomer {
   name: string;
   contact: string;
+  /** The client record it was attached from; links the resulting order to that client. */
+  clientId?: ClientId | null;
 }
 
 export interface Sale {
   id: SaleId;
   /** Set on Order-type sales: the order that owns customer/item edits. */
   orderId?: OrderId;
+  /** The client record the customer came from; null or absent on typed walk-ins. */
+  clientId?: ClientId | null;
   type: SaleType;
   customerName: string;
   customerContact: string;
@@ -242,6 +246,8 @@ export interface ConfirmModalState {
   isOpen: boolean;
   /** Walk-in completes at the counter; Order is tracked in Orders with a delivery date. */
   saleType: SaleType;
+  /** The client record the ticket started from; null for a typed walk-in. */
+  clientId: ClientId | null;
   paymentMethod: PaymentMethodInput;
   customerName: string;
   customerContact: string;
