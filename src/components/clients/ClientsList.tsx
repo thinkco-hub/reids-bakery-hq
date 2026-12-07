@@ -151,7 +151,7 @@ export default function ClientsList({ clients, orders, onAdd, onUpdate, onView }
                 <div className="flex items-baseline justify-between gap-3">
                   <div className="font-semibold text-ink min-w-0 truncate">{client.name}</div>
                   <div className="shrink-0 flex items-baseline gap-1.5">
-                    <span className="text-xl font-bold text-ink tabular-nums leading-none">{orderCount(client.id)}</span>
+                    <span className="text-xl font-semibold text-ink tabular-nums leading-none">{orderCount(client.id)}</span>
                     <span className="text-xs text-gray-500">orders</span>
                   </div>
                 </div>
