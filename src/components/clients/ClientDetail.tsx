@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import OrderStatusBadge from "../orders/OrderStatusBadge";
 import Table, { TableHead } from "../common/Table";
 import EmptyState from "../common/EmptyState";
+import { ArrowLeft02Icon } from "../icons";
 import { formatMoney } from "../../utils/money";
 import { computeOrderTotal } from "../../utils/orders";
 import { orderPath } from "../../routes";
@@ -39,6 +40,13 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
 
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 mb-6">
         <div className="flex items-center gap-4 mb-6">
+          <button
+            onClick={onBack}
+            aria-label="Back to clients"
+            className="w-10 h-10 flex items-center justify-center bg-gray-100 hover:bg-gray-300 rounded-lg transition-colors text-gray-700 flex-shrink-0"
+          >
+            <ArrowLeft02Icon className="w-5 h-5" />
+          </button>
           <div className="w-14 h-14 rounded-full bg-amber-disc text-espresso flex items-center justify-center font-bold text-xl flex-shrink-0">
             {client.name.charAt(0).toUpperCase()}
           </div>
@@ -73,46 +81,76 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
         <div className="p-5 border-b border-gray-100">
           <h3 id={ordersHeadingId} className="text-lg font-bold text-ink">Order History</h3>
         </div>
-        <Table label="Order history" labelledBy={ordersHeadingId} bare minWidth="min-w-[600px]">
-          <TableHead>
-            <th scope="col" className="px-5 py-3">Order #</th>
-            <th scope="col" className="px-5 py-3">Requested Date</th>
-            <th scope="col" className="px-5 py-3">Status</th>
-            <th scope="col" className="px-5 py-3 text-right">Total</th>
-          </TableHead>
-          <tbody className="divide-y divide-gray-100 text-sm">
-            {clientOrders.length === 0 ? (
-              <tr>
-                <td colSpan={4}>
-                  <EmptyState title="No orders yet." hint="Orders placed for this client will appear here." />
-                </td>
-              </tr>
-            ) : (
-              clientOrders.map((order) => (
-                <tr
-                  key={order.id}
-                  className="hover:bg-gray-50/50 transition-colors"
-                >
-                  <th scope="row" className="px-5 py-4 text-left font-medium text-ink">
+        <div className="hidden min-[426px]:block">
+          <Table label="Order history" labelledBy={ordersHeadingId} bare minWidth="min-w-[600px]">
+            <TableHead>
+              <th scope="col" className="px-5 py-3">Order #</th>
+              <th scope="col" className="px-5 py-3">Requested Date</th>
+              <th scope="col" className="px-5 py-3">Status</th>
+              <th scope="col" className="px-5 py-3 text-right">Total</th>
+            </TableHead>
+            <tbody className="divide-y divide-gray-100 text-sm">
+              {clientOrders.length === 0 ? (
+                <tr>
+                  <td colSpan={4}>
+                    <EmptyState title="No orders yet." hint="Orders placed for this client will appear here." />
+                  </td>
+                </tr>
+              ) : (
+                clientOrders.map((order) => (
+                  <tr
+                    key={order.id}
+                    className="hover:bg-gray-50/50 transition-colors"
+                  >
+                    <th scope="row" className="px-5 py-4 text-left font-medium text-ink">
+                      <Link
+                        to={orderPath(order.id)}
+                        className="rounded hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
+                      >
+                        {order.id}
+                      </Link>
+                    </th>
+                    <td className="px-5 py-4 text-gray-600">{order.requestedDate}</td>
+                    <td className="px-5 py-4">
+                      <OrderStatusBadge status={order.status} />
+                    </td>
+                    <td className="px-5 py-4 text-right font-medium text-ink tabular-nums">
+                      {formatMoney(computeOrderTotal(order))}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </Table>
+        </div>
+        <div className="min-[426px]:hidden">
+          {clientOrders.length === 0 ? (
+            <EmptyState title="No orders yet." hint="Orders placed for this client will appear here." />
+          ) : (
+            <div className="divide-y divide-gray-100">
+              {clientOrders.map((order) => (
+                <div key={order.id} className="px-5 py-4">
+                  <div className="flex items-baseline justify-between gap-3">
                     <Link
                       to={orderPath(order.id)}
-                      className="rounded hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
+                      aria-label={`Open order ${order.id}`}
+                      className="font-medium text-ink rounded hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
                     >
                       {order.id}
                     </Link>
-                  </th>
-                  <td className="px-5 py-4 text-gray-600">{order.requestedDate}</td>
-                  <td className="px-5 py-4">
+                    <span className="shrink-0 font-medium text-ink tabular-nums">
+                      {formatMoney(computeOrderTotal(order))}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-3">
+                    <span className="text-sm text-gray-600">{order.requestedDate}</span>
                     <OrderStatusBadge status={order.status} />
-                  </td>
-                  <td className="px-5 py-4 text-right font-medium text-ink tabular-nums">
-                    {formatMoney(computeOrderTotal(order))}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </Table>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

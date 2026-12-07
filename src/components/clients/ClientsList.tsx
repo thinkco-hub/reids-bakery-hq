@@ -60,46 +60,113 @@ export default function ClientsList({ clients, orders, onAdd, onUpdate, onView }
         />
       </div>
 
-      <Table label="Clients list" labelledBy={headingId} minWidth="min-w-[720px]">
-        <TableHead>
-          <th scope="col" className="px-6 py-4">Client</th>
-          <th scope="col" className="px-6 py-4">Contact</th>
-          <th scope="col" className="px-6 py-4">Standing Order</th>
-          <th scope="col" className="px-6 py-4 text-right">Orders</th>
-          <th scope="col" className="px-4 py-4 text-center">Action</th>
-        </TableHead>
-        <tbody className="divide-y divide-gray-200 text-sm">
-          {filtered.length === 0 ? (
-            <tr>
-              <td colSpan={5}>
-                <EmptyState
-                  title={search ? "No clients match your search." : "No clients yet."}
-                  hint={search ? undefined : "Add a client to keep their orders and standing preferences together."}
-                  action={
-                    search ? (
-                      <Button size="sm" variant="ghostBrand" onClick={() => setSearch("")}>
-                        Clear search
-                      </Button>
-                    ) : (
-                      <Button size="sm" onClick={() => setModalState({ isOpen: true, editing: null })}>
-                        + Add Client
-                      </Button>
-                    )
-                  }
-                />
-              </td>
-            </tr>
-          ) : (
-            filtered.map((client) => (
-              <tr key={client.id} className="hover:bg-gray-50/50 transition-colors">
-                <th scope="row" className="px-6 py-4 text-left font-medium text-ink">{client.name}</th>
-                <td className="px-6 py-4 text-gray-600">
-                  <div>{client.contact || "—"}</div>
-                  {client.email && <div className="text-xs text-gray-500">{client.email}</div>}
+      <div className="hidden min-[769px]:block">
+        <Table label="Clients list" labelledBy={headingId} minWidth="min-w-[720px]">
+          <TableHead>
+            <th scope="col" className="px-6 py-4">Client</th>
+            <th scope="col" className="px-6 py-4">Contact</th>
+            <th scope="col" className="px-6 py-4">Standing Order</th>
+            <th scope="col" className="px-6 py-4 text-right">Orders</th>
+            <th scope="col" className="px-4 py-4 text-center">Action</th>
+          </TableHead>
+          <tbody className="divide-y divide-gray-200 text-sm">
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={5}>
+                  <EmptyState
+                    title={search ? "No clients match your search." : "No clients yet."}
+                    hint={search ? undefined : "Add a client to keep their orders and standing preferences together."}
+                    action={
+                      search ? (
+                        <Button size="sm" variant="ghostBrand" onClick={() => setSearch("")}>
+                          Clear search
+                        </Button>
+                      ) : (
+                        <Button size="sm" onClick={() => setModalState({ isOpen: true, editing: null })}>
+                          + Add Client
+                        </Button>
+                      )
+                    }
+                  />
                 </td>
-                <td className="px-6 py-4 text-gray-600 max-w-xs truncate">{client.standingOrder || "—"}</td>
-                <td className="px-6 py-4 text-right text-gray-600 tabular-nums">{orderCount(client.id)}</td>
-                <td className="px-4 py-4 text-center whitespace-nowrap">
+              </tr>
+            ) : (
+              filtered.map((client) => (
+                <tr key={client.id} className="hover:bg-gray-50/50 transition-colors">
+                  <th scope="row" className="px-6 py-4 text-left font-medium text-ink">{client.name}</th>
+                  <td className="px-6 py-4 text-gray-600">
+                    <div>{client.contact || "—"}</div>
+                    {client.email && <div className="text-xs text-gray-500">{client.email}</div>}
+                  </td>
+                  <td className="px-6 py-4 text-gray-600 max-w-xs truncate">{client.standingOrder || "—"}</td>
+                  <td className="px-6 py-4 text-right text-gray-600 tabular-nums">{orderCount(client.id)}</td>
+                  <td className="px-4 py-4 text-center whitespace-nowrap">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setModalState({ isOpen: true, editing: client })}
+                      aria-label={`Edit ${client.name}`}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghostBrand"
+                      onClick={() => onView(client)}
+                      aria-label={`View ${client.name}`}
+                    >
+                      View
+                    </Button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </Table>
+      </div>
+
+      <div className="min-[769px]:hidden">
+        {filtered.length === 0 ? (
+          <div className="bg-white border border-gray-200 rounded-lg shadow-sm">
+            <EmptyState
+              title={search ? "No clients match your search." : "No clients yet."}
+              hint={search ? undefined : "Add a client to keep their orders and standing preferences together."}
+              action={
+                search ? (
+                  <Button size="sm" variant="ghostBrand" onClick={() => setSearch("")}>
+                    Clear search
+                  </Button>
+                ) : (
+                  <Button size="sm" onClick={() => setModalState({ isOpen: true, editing: null })}>
+                    + Add Client
+                  </Button>
+                )
+              }
+            />
+          </div>
+        ) : (
+          <div className="bg-white border border-gray-200 rounded-lg shadow-sm divide-y divide-gray-200">
+            {filtered.map((client) => (
+              <div key={client.id} className="px-4 py-4">
+                <div className="flex items-baseline justify-between gap-3">
+                  <div className="font-semibold text-ink min-w-0 truncate">{client.name}</div>
+                  <div className="shrink-0 flex items-baseline gap-1.5">
+                    <span className="text-xl font-semibold text-ink tabular-nums leading-none">{orderCount(client.id)}</span>
+                    <span className="text-xs text-gray-500">orders</span>
+                  </div>
+                </div>
+                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
+                  <div>
+                    <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Contact</div>
+                    <div className="text-sm text-gray-600">{client.contact || "—"}</div>
+                    {client.email && <div className="text-xs text-gray-500">{client.email}</div>}
+                  </div>
+                  <div>
+                    <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Standing order</div>
+                    <div className="text-sm text-gray-600">{client.standingOrder || "—"}</div>
+                  </div>
+                </div>
+                <div className="mt-3 flex justify-end gap-1">
                   <Button
                     size="sm"
                     variant="ghost"
@@ -116,12 +183,12 @@ export default function ClientsList({ clients, orders, onAdd, onUpdate, onView }
                   >
                     View
                   </Button>
-                </td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </Table>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
