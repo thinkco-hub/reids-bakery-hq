@@ -17,7 +17,7 @@ interface OrderConfirmationModalProps {
   cartTotal: number;
   todayISO: ISODate;
   onFieldChange: (
-    field: Exclude<keyof ConfirmModalState, "isOpen" | "saleType">,
+    field: Exclude<keyof ConfirmModalState, "isOpen" | "saleType" | "clientId">,
     value: string
   ) => void;
   onSaleTypeChange: (saleType: SaleType) => void;

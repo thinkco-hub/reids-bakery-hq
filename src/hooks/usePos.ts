@@ -28,6 +28,7 @@ import type {
 const EMPTY_CONFIRM_MODAL: ConfirmModalState = {
   isOpen: false,
   saleType: "Walk-in",
+  clientId: null,
   paymentMethod: "",
   customerName: "",
   customerContact: "",
@@ -163,6 +164,7 @@ export function usePos({
       setConfirmModal({
         ...EMPTY_CONFIRM_MODAL,
         isOpen: true,
+        clientId: ticketCustomer?.clientId ?? null,
         customerName: ticketCustomer?.name ?? "",
         customerContact: ticketCustomer ? toContactDigits(ticketCustomer.contact) : "",
       });
@@ -230,7 +232,7 @@ export function usePos({
     };
 
     const updateConfirmField = (
-      field: Exclude<keyof ConfirmModalState, "isOpen" | "saleType">,
+      field: Exclude<keyof ConfirmModalState, "isOpen" | "saleType" | "clientId">,
       value: string
     ) => {
       setConfirmModal((prev) => ({ ...prev, [field]: value }));

@@ -6,7 +6,7 @@ import { getAuditLog } from "../utils/auditLog";
 import { toPosProducts } from "../utils/catalogue";
 import { addDaysISO, todayISO } from "../utils/dates";
 import { usePos } from "./usePos";
-import type { ConfirmModalState, OrderItem } from "../types/domain";
+import type { ConfirmModalState, OrderItem, Sale } from "../types/domain";
 
 const cashier = initialUsers.find((u) => u.email === "cashier@rbc.test") ?? initialUsers[0];
 const posProducts = toPosProducts(initialCatalogue);
@@ -16,7 +16,7 @@ const TOMORROW = addDaysISO(todayISO(), 1);
 type PosHook = ReturnType<typeof usePos>;
 
 function mountPos() {
-  const createOrderFromSale = vi.fn<() => string>(() => "#9001");
+  const createOrderFromSale = vi.fn<(sale: Sale) => string>(() => "#9001");
   const deductOrderLines = vi.fn<(lines: OrderItem[]) => void>();
   const view = renderHook(() =>
     usePos({ posProducts, createOrderFromSale, deductOrderLines, currentUser: cashier })
@@ -126,6 +126,43 @@ describe("checkout guard", () => {
     act(() => view.result.current.completeSale());
     expect(view.result.current.sales).toHaveLength(0);
     expect(deductOrderLines).not.toHaveBeenCalled();
+  });
+});
+
+describe("client linkage", () => {
+  it("carries the attached client from the ticket onto the order", () => {
+    const { view, createOrderFromSale } = mountPos();
+    act(() => view.result.current.addToCart(product));
+    act(() =>
+      view.result.current.attachTicketCustomer({
+        name: "Cafe Luna",
+        contact: "09171234567",
+        clientId: "CL-001",
+      })
+    );
+    act(() => view.result.current.openConfirmModal());
+    act(() => view.result.current.setSaleType("Order"));
+    act(() => view.result.current.updateConfirmField("deliveryDate", TOMORROW));
+    act(() => view.result.current.updateConfirmField("paymentMethod", "Cash"));
+
+    act(() => view.result.current.completeSale());
+
+    expect(createOrderFromSale).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "Order",
+        clientId: "CL-001",
+        customerName: "Cafe Luna",
+        customerContact: "09171234567",
+      })
+    );
+  });
+
+  it("leaves a typed walk-in unlinked", () => {
+    const { view, createOrderFromSale } = mountPos();
+    ringUpAndConfirm(view, { saleType: "Order", deliveryDate: TOMORROW });
+    expect(createOrderFromSale).toHaveBeenCalledWith(
+      expect.objectContaining({ clientId: null })
+    );
   });
 });
 

@@ -80,6 +80,7 @@ export function buildSale(
   return {
     id: nextSaleId(),
     type: state.saleType,
+    clientId: state.clientId,
     customerName: state.customerName.trim(),
     customerContact: state.customerContact.trim(),
     paymentMethod: state.paymentMethod,
@@ -99,7 +100,7 @@ export function buildSale(
 export function buildOrderFromSale(sale: Sale, clock: Date = new Date()): OrderDraft {
   const today = todayISO(clock);
   return {
-    clientId: null,
+    clientId: sale.clientId ?? null,
     customerName: sale.customerName,
     customerContact: sale.customerContact,
     items: toOrderLines(sale.items),
