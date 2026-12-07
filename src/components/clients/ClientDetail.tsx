@@ -28,7 +28,7 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
           <li>
             <button
               onClick={onBack}
-              className="-my-2 py-2 hover:text-brand-strong transition-colors"
+              className="inline-flex items-center min-h-11 px-2 -mx-2 rounded hover:text-brand-strong transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
             >
               Clients
             </button>
@@ -39,14 +39,14 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
       </nav>
 
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 mb-6">
+        <button
+          onClick={onBack}
+          className="inline-flex items-center gap-2 min-h-11 mb-3 text-sm font-medium text-gray-600 rounded hover:text-brand-strong transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
+        >
+          <ArrowLeft02Icon className="w-4 h-4" aria-hidden="true" />
+          Back to clients
+        </button>
         <div className="flex items-center gap-4 mb-6">
-          <button
-            onClick={onBack}
-            aria-label="Back to clients"
-            className="w-10 h-10 flex items-center justify-center bg-gray-100 hover:bg-gray-300 rounded-lg transition-colors text-gray-700 flex-shrink-0"
-          >
-            <ArrowLeft02Icon className="w-5 h-5" />
-          </button>
           <div className="w-14 h-14 rounded-full bg-amber-disc text-espresso flex items-center justify-center font-bold text-xl flex-shrink-0">
             {client.name.charAt(0).toUpperCase()}
           </div>
