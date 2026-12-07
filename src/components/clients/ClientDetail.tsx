@@ -1,12 +1,13 @@
 import React, { useId } from "react";
 import { Link } from "react-router";
 import OrderStatusBadge from "../orders/OrderStatusBadge";
+import PaymentStatusBadge from "../orders/PaymentStatusBadge";
 import Table, { TableHead } from "../common/Table";
 import EmptyState from "../common/EmptyState";
 import { ArrowLeft02Icon } from "../icons";
 import { formatMoney } from "../../utils/money";
 import { formatDueDate } from "../../utils/dates";
-import { computeOrderTotal } from "../../utils/orders";
+import { computeOrderTotal, getPaymentStatus } from "../../utils/orders";
 import { orderPath } from "../../routes";
 import type { Client, Order } from "../../types/domain";
 
@@ -91,12 +92,13 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
               <th scope="col" className="px-5 py-3">Order #</th>
               <th scope="col" className="px-5 py-3">Requested Date</th>
               <th scope="col" className="px-5 py-3">Status</th>
+              <th scope="col" className="px-5 py-3">Payment</th>
               <th scope="col" className="px-5 py-3 text-right">Total</th>
             </TableHead>
             <tbody className="divide-y divide-gray-100 text-sm">
               {clientOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={4}>
+                  <td colSpan={5}>
                     <EmptyState title="No orders yet." hint="Orders placed for this client will appear here." />
                   </td>
                 </tr>
@@ -117,6 +119,9 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
                     <td className="px-5 py-4 text-gray-600">{formatDueDate(order.requestedDate)}</td>
                     <td className="px-5 py-4">
                       <OrderStatusBadge status={order.status} />
+                    </td>
+                    <td className="px-5 py-4">
+                      <PaymentStatusBadge status={getPaymentStatus(order)} />
                     </td>
                     <td className="px-5 py-4 text-right font-medium text-ink tabular-nums">
                       {formatMoney(computeOrderTotal(order))}
@@ -145,9 +150,12 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
                       {formatMoney(computeOrderTotal(order))}
                     </span>
                   </div>
-                  <div className="mt-2 flex items-center justify-between gap-3">
-                    <span className="text-sm text-gray-600">Requested {formatDueDate(order.requestedDate)}</span>
+                  <div className="mt-2 flex items-center flex-wrap gap-2">
                     <OrderStatusBadge status={order.status} />
+                    <PaymentStatusBadge status={getPaymentStatus(order)} />
+                    <span className="text-sm text-gray-600 ml-auto whitespace-nowrap">
+                      Requested {formatDueDate(order.requestedDate)}
+                    </span>
                   </div>
                 </Link>
               ))}
