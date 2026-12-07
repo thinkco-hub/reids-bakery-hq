@@ -76,7 +76,9 @@ export default function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
           {receipt.type === "Order" && (
             <div className="flex justify-between">
               <span>Delivery Date</span>
-              <span className="font-semibold text-gray-800">{receipt.deliveryDate}</span>
+              <span className="font-semibold text-gray-800">
+                {formatDate(receipt.deliveryDate)}
+              </span>
             </div>
           )}
           <div className="flex justify-between">
