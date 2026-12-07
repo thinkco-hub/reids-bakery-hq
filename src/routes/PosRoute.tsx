@@ -37,6 +37,7 @@ export default function PosRoute() {
     closeConfirmModal,
     completeSale,
     isConfirmOrderDisabled,
+    checkoutErrors,
     todayISO,
     isCustomerPickerOpen,
     closeCustomerPicker,
@@ -89,6 +90,7 @@ export default function PosRoute() {
           onClose={closeConfirmModal}
           onConfirm={completeSale}
           disabled={isConfirmOrderDisabled}
+          errors={checkoutErrors}
         />
       )}
 

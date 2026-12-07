@@ -1,9 +1,8 @@
 import React, { useId, useState } from "react";
 import Modal from "../common/Modal";
 import Button from "../common/Button";
-import Badge from "../common/Badge";
 import { CheckIcon } from "../icons";
-import { formatDateTime } from "../../utils/dates";
+import { formatDate, formatDateTime } from "../../utils/dates";
 import { formatMoney } from "../../utils/money";
 import type { Sale } from "../../types/domain";
 
@@ -46,11 +45,16 @@ export default function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
           <h2 id={headingId} className="text-xl font-bold text-ink">Sale Complete</h2>
           <p className="text-gray-500 text-sm mt-1">{receipt.id}</p>
           {receipt.type === "Order" && (
-            <p className="mt-2">
-              <Badge family="stock" tone="attention" className="whitespace-normal!">
-                Added to Orders — tracked through production &amp; delivery
-              </Badge>
-            </p>
+            <div className="mt-3 rounded-lg bg-gray-50 px-3 py-2">
+              <p className="text-sm font-semibold text-gray-800">
+                {receipt.orderId
+                  ? `Order ${receipt.orderId} created — delivery ${formatDate(receipt.deliveryDate)}`
+                  : "Added to Orders"}
+              </p>
+              <p className="mt-0.5 text-xs text-gray-500">
+                Tracked through production &amp; delivery
+              </p>
+            </div>
           )}
         </div>
 

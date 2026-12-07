@@ -2,14 +2,34 @@ import React, { useId } from "react";
 import type { FormEvent } from "react";
 import Modal from "../common/Modal";
 import Button from "../common/Button";
-import { ClipboardListIcon } from "../icons";
+import { ChevronRightIcon, ClipboardListIcon } from "../icons";
 import { TicketCustomerFields } from "./TicketCustomerInput";
 import { addDaysISO } from "../../utils/dates";
 import { formatMoney } from "../../utils/money";
 import { PAYMENT_METHODS } from "../../utils/orders";
-import type { CartItem, ConfirmModalState, ISODate, SaleType } from "../../types/domain";
+import type {
+  CartItem,
+  CheckoutError,
+  ConfirmModalState,
+  ISODate,
+  SaleType,
+} from "../../types/domain";
 
 const SALE_TYPES: SaleType[] = ["Walk-in", "Order"];
+
+/** How each checkout rule reads in the confirm-row summary. */
+const MISSING_RULE: Record<CheckoutError, string> = {
+  "customer-name": "a customer name",
+  "customer-contact": "an 11-digit contact number",
+  "payment-method": "a payment method",
+  "delivery-date": "a delivery date after today",
+};
+
+function listEnglish(items: string[]): string {
+  return items.length > 1
+    ? `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`
+    : items[0] ?? "";
+}
 
 interface OrderConfirmationModalProps {
   modal: ConfirmModalState;
@@ -26,6 +46,8 @@ interface OrderConfirmationModalProps {
   onClose: () => void;
   onConfirm: () => void;
   disabled: boolean;
+  /** The failing rules from validateCheckout; the footer names them. */
+  errors: CheckoutError[];
 }
 
 export default function OrderConfirmationModal({
@@ -39,6 +61,7 @@ export default function OrderConfirmationModal({
   onClose,
   onConfirm,
   disabled,
+  errors,
 }: OrderConfirmationModalProps) {
   // An Order must be delivered after today, so the earliest pickable date is tomorrow.
   const tomorrowISO = addDaysISO(todayISO, 1);
@@ -47,6 +70,7 @@ export default function OrderConfirmationModal({
   const notesFieldId = useId();
   const saleTypeLabelId = useId();
   const paymentLabelId = useId();
+  const paymentHelpId = `${paymentLabelId}-help`;
 
   // Arrow keys move the checked radio and focus with it, so each group is one
   // tab stop whose selection is reachable without a mouse.
@@ -164,6 +188,9 @@ export default function OrderConfirmationModal({
             contact={modal.customerContact}
             onNameChange={(value) => onFieldChange("customerName", value)}
             onContactChange={(value) => onFieldChange("customerContact", value)}
+            required
+            nameHint="Required for every sale."
+            contactHint="Required — 11 digits, e.g. 09171234567."
           />
           {linkedClientName && (
             <p
@@ -206,11 +233,12 @@ export default function OrderConfirmationModal({
           </div>
         )}
 
-        <div className="mb-8">
+        <div className="mb-6">
           <p id={paymentLabelId} className="text-sm font-semibold text-gray-700 mb-2">Payment Method</p>
           <div
             role="radiogroup"
             aria-labelledby={paymentLabelId}
+            aria-describedby={!modal.paymentMethod ? paymentHelpId : undefined}
             className="grid grid-cols-2 gap-2"
           >
             {PAYMENT_METHODS.map((method, index) => (
@@ -240,10 +268,19 @@ export default function OrderConfirmationModal({
               </button>
             ))}
           </div>
+          {!modal.paymentMethod && (
+            <p id={paymentHelpId} className="mt-1.5 text-xs text-gray-500">
+              Required to confirm the sale.
+            </p>
+          )}
         </div>
 
-        <div className="mb-8">
-          <label htmlFor={notesFieldId} className="block text-sm font-semibold text-gray-700 mb-2">
+        <details className="group mb-2">
+          <summary className="inline-flex min-h-[2.75rem] cursor-pointer select-none items-center gap-1.5 text-sm font-semibold text-brand-strong hover:underline list-none [&::-webkit-details-marker]:hidden">
+            <ChevronRightIcon className="h-4 w-4 transition-transform group-open:rotate-90" />
+            {modal.notes ? "Note" : "Add a note"}
+          </summary>
+          <label htmlFor={notesFieldId} className="sr-only">
             Notes on Order
           </label>
           <textarea
@@ -252,17 +289,24 @@ export default function OrderConfirmationModal({
             placeholder="Special instructions, allergies, packaging..."
             value={modal.notes}
             onChange={(e) => onFieldChange("notes", e.target.value)}
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none text-gray-800 resize-none"
+            className="mt-1 w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none text-gray-800 resize-none"
           />
-        </div>
+        </details>
 
-        <div className="flex gap-3">
-          <Button type="button" variant="secondary" size="lg" className="flex-1" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" variant="cta" size="lg" className="flex-1" disabled={disabled}>
-            Confirm Order
-          </Button>
+        <div className="sticky bottom-0 z-10 -mx-6 md:-mx-8 -mb-6 md:-mb-8 bg-gray-50 px-6 md:px-8 pt-4 pb-6 md:pb-8 shadow-[0_-4px_6px_-1px_rgb(0_0_0/0.05)]">
+          {errors.length > 0 && (
+            <p className="mb-3 text-sm font-medium text-gray-600">
+              To confirm, add {listEnglish(errors.map((error) => MISSING_RULE[error]))}.
+            </p>
+          )}
+          <div className="flex gap-3">
+            <Button type="button" variant="secondary" size="lg" className="flex-1" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="cta" size="lg" className="flex-1" disabled={disabled}>
+              Confirm Order
+            </Button>
+          </div>
         </div>
       </form>
     </Modal>

@@ -265,7 +265,8 @@ export function usePos({
       setConfirmModal(EMPTY_CONFIRM_MODAL);
     };
 
-    const isConfirmOrderDisabled = !validateCheckout(confirmModal).isValid;
+    const checkoutErrors = validateCheckout(confirmModal).errors;
+    const isConfirmOrderDisabled = checkoutErrors.length > 0;
 
     return {
       posCategory,
@@ -304,6 +305,7 @@ export function usePos({
       setReceipt,
       todayISO: today,
       isConfirmOrderDisabled,
+      checkoutErrors,
     };
   }, [
     posCategory,
