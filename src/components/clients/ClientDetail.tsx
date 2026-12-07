@@ -52,7 +52,9 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
           </div>
           <div>
             <h2 className="text-2xl font-bold text-ink">{client.name}</h2>
-            <p className="text-gray-500 text-sm">{clientOrders.length} order(s) on record</p>
+            <p className="text-gray-500 text-sm">
+              {clientOrders.length === 1 ? "1 order on record" : `${clientOrders.length} orders on record`}
+            </p>
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
