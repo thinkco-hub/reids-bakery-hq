@@ -81,7 +81,8 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
         <div className="p-5 border-b border-gray-100">
           <h3 id={ordersHeadingId} className="text-lg font-bold text-ink">Order History</h3>
         </div>
-        <div className="hidden min-[426px]:block">
+        {/* 634 = 600 table floor + 32 page padding + 2 card borders */}
+        <div className="hidden min-[634px]:block">
           <Table label="Order history" labelledBy={ordersHeadingId} bare minWidth="min-w-[600px]">
             <TableHead>
               <th scope="col" className="px-5 py-3">Order #</th>
@@ -123,7 +124,7 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
             </tbody>
           </Table>
         </div>
-        <div className="min-[426px]:hidden">
+        <div className="min-[634px]:hidden">
           {clientOrders.length === 0 ? (
             <EmptyState title="No orders yet." hint="Orders placed for this client will appear here." />
           ) : (
