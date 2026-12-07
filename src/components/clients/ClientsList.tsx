@@ -145,25 +145,28 @@ export default function ClientsList({ clients, orders, onAdd, onUpdate, onView }
             />
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="bg-white border border-gray-200 rounded-lg shadow-sm divide-y divide-gray-200">
             {filtered.map((client) => (
-              <div key={client.id} className="bg-white border border-gray-200 rounded-lg shadow-sm p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="font-semibold text-ink truncate">{client.name}</div>
-                    <div className="text-xs text-gray-500 mt-0.5">{client.contact || "—"}</div>
+              <div key={client.id} className="px-4 py-4">
+                <div className="flex items-baseline justify-between gap-3">
+                  <div className="font-semibold text-ink min-w-0 truncate">{client.name}</div>
+                  <div className="shrink-0 flex items-baseline gap-1.5">
+                    <span className="text-xl font-bold text-ink tabular-nums leading-none">{orderCount(client.id)}</span>
+                    <span className="text-xs text-gray-500">orders</span>
+                  </div>
+                </div>
+                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
+                  <div>
+                    <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Contact</div>
+                    <div className="text-sm text-gray-600">{client.contact || "—"}</div>
                     {client.email && <div className="text-xs text-gray-500">{client.email}</div>}
                   </div>
-                  <div className="shrink-0 text-right">
-                    <div className="text-xl font-bold text-ink tabular-nums leading-none">{orderCount(client.id)}</div>
-                    <div className="text-xs text-gray-500 mt-1">orders</div>
+                  <div>
+                    <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Standing order</div>
+                    <div className="text-sm text-gray-600">{client.standingOrder || "—"}</div>
                   </div>
                 </div>
-                <div className="mt-3">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Standing order</div>
-                  <p className="text-sm text-gray-600">{client.standingOrder || "—"}</p>
-                </div>
-                <div className="mt-3 pt-3 border-t border-gray-100 flex justify-end gap-1">
+                <div className="mt-3 flex justify-end gap-1">
                   <Button
                     size="sm"
                     variant="ghost"
