@@ -1,28 +1,55 @@
-import React, { useId } from "react";
+import React, { useId, useState } from "react";
 import { Link } from "react-router";
+import ClientFormModal from "./ClientFormModal";
 import OrderStatusBadge from "../orders/OrderStatusBadge";
+import PaymentStatusBadge from "../orders/PaymentStatusBadge";
 import Table, { TableHead } from "../common/Table";
 import EmptyState from "../common/EmptyState";
+import Button from "../common/Button";
 import { ArrowLeft02Icon } from "../icons";
 import { formatMoney } from "../../utils/money";
-import { computeOrderTotal } from "../../utils/orders";
+import { formatDueDate } from "../../utils/dates";
+import { computeOrderTotal, getPaymentStatus } from "../../utils/orders";
 import { orderPath } from "../../routes";
-import type { Client, Order } from "../../types/domain";
+import type { Client, ClientFormData, Order } from "../../types/domain";
 
 interface ClientDetailProps {
   client: Client;
   orders: Order[];
   onBack: () => void;
+  onUpdate: (data: ClientFormData) => void;
+  onNewOrder?: () => void;
 }
 
-export default function ClientDetail({ client, orders, onBack }: ClientDetailProps) {
+export default function ClientDetail({ client, orders, onBack, onUpdate, onNewOrder }: ClientDetailProps) {
   const ordersHeadingId = useId();
+  const [isEditing, setIsEditing] = useState(false);
   const clientOrders = [...orders]
     .filter((o) => o.clientId === client.id)
     .sort((a, b) => b.requestedDate.localeCompare(a.requestedDate));
+  const emptyOrders = (
+    <EmptyState
+      title="No orders yet."
+      hint="Orders placed for this client will appear here."
+      action={
+        onNewOrder ? (
+          <Button size="sm" onClick={onNewOrder}>
+            New order
+          </Button>
+        ) : undefined
+      }
+    />
+  );
 
   return (
     <div className="max-w-6xl mx-auto animate-fadeIn pb-10 w-full">
+      {isEditing && (
+        <ClientFormModal
+          initial={client}
+          onClose={() => setIsEditing(false)}
+          onSave={onUpdate}
+        />
+      )}
       <nav aria-label="Breadcrumb" className="mb-6">
         <ol className="flex items-center text-[0.9375rem] text-gray-500 font-medium tracking-wide">
           <li>
@@ -39,13 +66,29 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
       </nav>
 
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 mb-6">
-        <button
-          onClick={onBack}
-          className="inline-flex items-center gap-2 min-h-11 mb-3 text-sm font-medium text-gray-600 rounded hover:text-brand-strong transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
-        >
-          <ArrowLeft02Icon className="w-4 h-4" aria-hidden="true" />
-          Back to clients
-        </button>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <button
+            onClick={onBack}
+            className="inline-flex items-center gap-2 min-h-11 text-sm font-medium text-gray-600 rounded hover:text-brand-strong transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
+          >
+            <ArrowLeft02Icon className="w-4 h-4" aria-hidden="true" />
+            Back to clients
+          </button>
+          <div className="flex items-center gap-2">
+            {onNewOrder && (
+              <Button size="pill" onClick={onNewOrder}>
+                New order
+              </Button>
+            )}
+            <Button
+              size="pill"
+              variant="secondary"
+              onClick={() => setIsEditing(true)}
+            >
+              Edit client
+            </Button>
+          </div>
+        </div>
         <div className="flex items-center gap-4 mb-6">
           <div className="w-14 h-14 rounded-full bg-amber-disc text-espresso flex items-center justify-center font-bold text-xl flex-shrink-0">
             {client.name.charAt(0).toUpperCase()}
@@ -90,14 +133,13 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
               <th scope="col" className="px-5 py-3">Order #</th>
               <th scope="col" className="px-5 py-3">Requested Date</th>
               <th scope="col" className="px-5 py-3">Status</th>
+              <th scope="col" className="px-5 py-3">Payment</th>
               <th scope="col" className="px-5 py-3 text-right">Total</th>
             </TableHead>
             <tbody className="divide-y divide-gray-100 text-sm">
               {clientOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={4}>
-                    <EmptyState title="No orders yet." hint="Orders placed for this client will appear here." />
-                  </td>
+                  <td colSpan={5}>{emptyOrders}</td>
                 </tr>
               ) : (
                 clientOrders.map((order) => (
@@ -113,9 +155,12 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
                         {order.id}
                       </Link>
                     </th>
-                    <td className="px-5 py-4 text-gray-600">{order.requestedDate}</td>
+                    <td className="px-5 py-4 text-gray-600">{formatDueDate(order.requestedDate)}</td>
                     <td className="px-5 py-4">
                       <OrderStatusBadge status={order.status} />
+                    </td>
+                    <td className="px-5 py-4">
+                      <PaymentStatusBadge status={getPaymentStatus(order)} />
                     </td>
                     <td className="px-5 py-4 text-right font-medium text-ink tabular-nums">
                       {formatMoney(computeOrderTotal(order))}
@@ -128,7 +173,7 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
         </div>
         <div className="min-[634px]:hidden">
           {clientOrders.length === 0 ? (
-            <EmptyState title="No orders yet." hint="Orders placed for this client will appear here." />
+            emptyOrders
           ) : (
             <div className="divide-y divide-gray-100">
               {clientOrders.map((order) => (
@@ -144,9 +189,12 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
                       {formatMoney(computeOrderTotal(order))}
                     </span>
                   </div>
-                  <div className="mt-2 flex items-center justify-between gap-3">
-                    <span className="text-sm text-gray-600">{order.requestedDate}</span>
+                  <div className="mt-2 flex items-center flex-wrap gap-2">
                     <OrderStatusBadge status={order.status} />
+                    <PaymentStatusBadge status={getPaymentStatus(order)} />
+                    <span className="text-sm text-gray-600 ml-auto whitespace-nowrap">
+                      Requested {formatDueDate(order.requestedDate)}
+                    </span>
                   </div>
                 </Link>
               ))}

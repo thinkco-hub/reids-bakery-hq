@@ -6,16 +6,9 @@ import Button from "../common/Button";
 import EmptyState from "../common/EmptyState";
 import { ChevronDownIcon } from "../icons";
 import { formatMoney } from "../../utils/money";
+import { formatDueDate } from "../../utils/dates";
 import { computeOrderTotal, getPaymentStatus, hasShortfall } from "../../utils/orders";
 import type { MenuItemStock, Order } from "../../types/domain";
-
-/** "2026-03-04" -> "Mar 04". Kept locale-independent and short for the card slot. */
-export function formatDueDate(iso: string): string {
-  const [year, month, day] = iso.split("-").map((part) => parseInt(part, 10));
-  if (!year || !month || !day) return iso;
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  return `${months[month - 1]} ${String(day).padStart(2, "0")}`;
-}
 
 interface OrderCardListProps {
   orders: Order[];
