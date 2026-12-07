@@ -101,12 +101,12 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
                 clientOrders.map((order) => (
                   <tr
                     key={order.id}
-                    className="hover:bg-gray-50/50 transition-colors"
+                    className="relative hover:bg-gray-50/50 transition-colors"
                   >
                     <th scope="row" className="px-5 py-4 text-left font-medium text-ink">
                       <Link
                         to={orderPath(order.id)}
-                        className="rounded hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
+                        className="rounded after:absolute after:inset-0 after:content-[''] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
                       >
                         {order.id}
                       </Link>
@@ -130,15 +130,14 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
           ) : (
             <div className="divide-y divide-gray-100">
               {clientOrders.map((order) => (
-                <div key={order.id} className="px-5 py-4">
+                <Link
+                  key={order.id}
+                  to={orderPath(order.id)}
+                  aria-label={`Open order ${order.id}`}
+                  className="block px-5 py-4 hover:bg-gray-50/50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-strong"
+                >
                   <div className="flex items-baseline justify-between gap-3">
-                    <Link
-                      to={orderPath(order.id)}
-                      aria-label={`Open order ${order.id}`}
-                      className="font-medium text-ink rounded hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
-                    >
-                      {order.id}
-                    </Link>
+                    <span className="font-medium text-ink">{order.id}</span>
                     <span className="shrink-0 font-medium text-ink tabular-nums">
                       {formatMoney(computeOrderTotal(order))}
                     </span>
@@ -147,7 +146,7 @@ export default function ClientDetail({ client, orders, onBack }: ClientDetailPro
                     <span className="text-sm text-gray-600">{order.requestedDate}</span>
                     <OrderStatusBadge status={order.status} />
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           )}
