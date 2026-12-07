@@ -47,7 +47,7 @@ export default function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
           <p className="text-gray-500 text-sm mt-1">{receipt.id}</p>
           {receipt.type === "Order" && (
             <p className="mt-2">
-              <Badge family="stock" tone="attention">
+              <Badge family="stock" tone="attention" className="whitespace-normal!">
                 Added to Orders — tracked through production &amp; delivery
               </Badge>
             </p>
