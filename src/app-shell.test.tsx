@@ -578,7 +578,7 @@ describe("client record routes", () => {
     await signInAsAdmin(user);
     await screen.findByRole("heading", { name: "Cafe Luna" });
 
-    await user.click(screen.getByText("#1042"));
+    await user.click(screen.getByRole("link", { name: "#1042" }));
     await expectPath("/orders/%231042");
     expect(await screen.findByRole("heading", { name: "Order #1042" })).toBeInTheDocument();
 

@@ -8,7 +8,7 @@ import EmptyState from "../common/EmptyState";
 import Button from "../common/Button";
 import { ArrowLeft02Icon } from "../icons";
 import { formatMoney } from "../../utils/money";
-import { formatDueDate } from "../../utils/dates";
+import { formatDueDateWithYear } from "../../utils/dates";
 import { computeOrderTotal, getPaymentStatus } from "../../utils/orders";
 import { orderPath } from "../../routes";
 import type { Client, ClientFormData, Order } from "../../types/domain";
@@ -155,7 +155,7 @@ export default function ClientDetail({ client, orders, onBack, onUpdate, onNewOr
                         {order.id}
                       </Link>
                     </th>
-                    <td className="px-5 py-4 text-gray-600">{formatDueDate(order.requestedDate)}</td>
+                    <td className="px-5 py-4 text-gray-600">{formatDueDateWithYear(order.requestedDate)}</td>
                     <td className="px-5 py-4">
                       <OrderStatusBadge status={order.status} />
                     </td>
@@ -180,7 +180,6 @@ export default function ClientDetail({ client, orders, onBack, onUpdate, onNewOr
                 <Link
                   key={order.id}
                   to={orderPath(order.id)}
-                  aria-label={`Open order ${order.id}`}
                   className="block px-5 py-4 hover:bg-gray-50/50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-strong"
                 >
                   <div className="flex items-baseline justify-between gap-3">
@@ -193,7 +192,7 @@ export default function ClientDetail({ client, orders, onBack, onUpdate, onNewOr
                     <OrderStatusBadge status={order.status} />
                     <PaymentStatusBadge status={getPaymentStatus(order)} />
                     <span className="text-sm text-gray-600 ml-auto whitespace-nowrap">
-                      Requested {formatDueDate(order.requestedDate)}
+                      Requested {formatDueDateWithYear(order.requestedDate)}
                     </span>
                   </div>
                 </Link>
