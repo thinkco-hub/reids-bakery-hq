@@ -16,6 +16,8 @@ interface OrderConfirmationModalProps {
   cart: CartItem[];
   cartTotal: number;
   todayISO: ISODate;
+  /** The attached client's name, when the ticket started from a client record. */
+  linkedClientName: string | null;
   onFieldChange: (
     field: Exclude<keyof ConfirmModalState, "isOpen" | "saleType" | "clientId">,
     value: string
@@ -31,6 +33,7 @@ export default function OrderConfirmationModal({
   cart,
   cartTotal,
   todayISO,
+  linkedClientName,
   onFieldChange,
   onSaleTypeChange,
   onClose,
@@ -162,6 +165,18 @@ export default function OrderConfirmationModal({
             onNameChange={(value) => onFieldChange("customerName", value)}
             onContactChange={(value) => onFieldChange("customerContact", value)}
           />
+          {linkedClientName && (
+            <p
+              role="status"
+              className={`text-xs mt-1.5 ${
+                modal.clientId ? "text-gray-500" : "font-medium text-amber-700"
+              }`}
+            >
+              {modal.clientId
+                ? `Will be added to ${linkedClientName}'s client history.`
+                : `Details changed — this order will not appear in ${linkedClientName}'s history.`}
+            </p>
+          )}
         </div>
 
         {modal.saleType === "Order" && (

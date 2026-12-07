@@ -83,6 +83,7 @@ export default function PosRoute() {
           cart={cart}
           cartTotal={cartTotal}
           todayISO={todayISO}
+          linkedClientName={ticketCustomer?.clientId ? ticketCustomer.name.trim() : null}
           onFieldChange={updateConfirmField}
           onSaleTypeChange={setSaleType}
           onClose={closeConfirmModal}
