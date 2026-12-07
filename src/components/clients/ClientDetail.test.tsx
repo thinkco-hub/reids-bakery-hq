@@ -59,7 +59,7 @@ describe("ClientDetail", () => {
     const onUpdate = vi.fn();
     renderDetail({ onUpdate });
     expect(screen.queryByRole("button", { name: "New order" })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Edit Cafe Luna" }));
+    await user.click(screen.getByRole("button", { name: "Edit client" }));
     expect(screen.getByRole("heading", { name: "Edit Client" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Save Client" }));
     expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({ name: "Cafe Luna" }));

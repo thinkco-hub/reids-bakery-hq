@@ -76,7 +76,6 @@ export default function ClientDetail({ client, orders, onBack, onUpdate, onNewOr
               size="pill"
               variant="secondary"
               onClick={() => setIsEditing(true)}
-              aria-label={`Edit ${client.name}`}
             >
               Edit client
             </Button>
