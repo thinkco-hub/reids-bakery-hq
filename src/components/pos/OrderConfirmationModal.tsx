@@ -293,7 +293,7 @@ export default function OrderConfirmationModal({
           />
         </details>
 
-        <div className="sticky bottom-0 z-10 -mx-6 md:-mx-8 -mb-6 md:-mb-8 bg-gray-50 px-6 md:px-8 pt-4 pb-6 md:pb-8 shadow-[0_-4px_6px_-1px_rgb(0_0_0/0.05)]">
+        <div className="-mx-6 md:-mx-8 -mb-6 md:-mb-8 bg-gray-50 px-6 md:px-8 pt-4 pb-6 md:pb-8 shadow-[0_-4px_6px_-1px_rgb(0_0_0/0.05)]">
           {errors.length > 0 && (
             <p className="mb-3 text-sm font-medium text-gray-600">
               To confirm, add {listEnglish(errors.map((error) => MISSING_RULE[error]))}.
