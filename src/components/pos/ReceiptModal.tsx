@@ -121,11 +121,11 @@ export default function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
             <span className="text-brand-strong tabular-nums">{formatMoney(receipt.total)}</span>
           </div>
           {receipt.notes && (
-            <div className="flex justify-between text-sm pt-1">
-              <span className="text-gray-500">Notes</span>
-              <span className="font-semibold text-gray-800 text-right max-w-[60%]">
+            <div className="text-sm pt-1">
+              <span className="block text-gray-500">Notes</span>
+              <p className="mt-0.5 font-semibold text-gray-800 wrap-anywhere">
                 {receipt.notes}
-              </span>
+              </p>
             </div>
           )}
         </div>
