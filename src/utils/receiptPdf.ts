@@ -19,14 +19,8 @@ export function downloadReceiptPdf(sale: Sale): void {
   const x0 = MARGIN;
   const x1 = PAGE_W - MARGIN;
 
-  // Rough page-height estimate; generous buffer so nothing clips.
-  const notesLines = sale.notes
-    ? Math.ceil(sale.notes.length / 38)
-    : 0;
-  const height =
-    58 + sale.items.length * LINE_H * 1.4 + notesLines * LINE_H + 16;
-
-  const doc = new jsPDF({ unit: "mm", format: [PAGE_W, height] });
+  // Provisional height only: the page is resized to the drawn content before save.
+  const doc = new jsPDF({ unit: "mm", format: [PAGE_W, 100] });
   let y = 12;
 
   const divider = () => {
@@ -102,6 +96,9 @@ export function downloadReceiptPdf(sale: Sale): void {
   y += LINE_H;
   divider();
   doc.text("Thank you for your purchase!", PAGE_W / 2, y, { align: "center" });
+
+  // Fit the page to the content; a fixed estimate cut long notes and the footer off.
+  doc.internal.pageSize.height = y + MARGIN;
 
   doc.save(`receipt-${sale.id}.pdf`);
 }

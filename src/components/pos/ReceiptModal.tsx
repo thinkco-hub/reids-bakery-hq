@@ -1,9 +1,8 @@
 import React, { useId, useState } from "react";
 import Modal from "../common/Modal";
 import Button from "../common/Button";
-import Badge from "../common/Badge";
 import { CheckIcon } from "../icons";
-import { formatDateTime } from "../../utils/dates";
+import { formatDate, formatDateTime } from "../../utils/dates";
 import { formatMoney } from "../../utils/money";
 import type { Sale } from "../../types/domain";
 
@@ -46,11 +45,16 @@ export default function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
           <h2 id={headingId} className="text-xl font-bold text-ink">Sale Complete</h2>
           <p className="text-gray-500 text-sm mt-1">{receipt.id}</p>
           {receipt.type === "Order" && (
-            <p className="mt-2">
-              <Badge family="stock" tone="attention">
-                Added to Orders — tracked through production &amp; delivery
-              </Badge>
-            </p>
+            <div className="mt-3 rounded-lg bg-gray-50 px-3 py-2">
+              <p className="text-sm font-semibold text-gray-800">
+                {receipt.orderId
+                  ? `Order ${receipt.orderId} created — delivery ${formatDate(receipt.deliveryDate)}`
+                  : "Added to Orders"}
+              </p>
+              <p className="mt-0.5 text-xs text-gray-500">
+                Tracked through production &amp; delivery
+              </p>
+            </div>
           )}
         </div>
 
@@ -72,7 +76,9 @@ export default function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
           {receipt.type === "Order" && (
             <div className="flex justify-between">
               <span>Delivery Date</span>
-              <span className="font-semibold text-gray-800">{receipt.deliveryDate}</span>
+              <span className="font-semibold text-gray-800">
+                {formatDate(receipt.deliveryDate)}
+              </span>
             </div>
           )}
           <div className="flex justify-between">
@@ -115,11 +121,11 @@ export default function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
             <span className="text-brand-strong tabular-nums">{formatMoney(receipt.total)}</span>
           </div>
           {receipt.notes && (
-            <div className="flex justify-between text-sm pt-1">
-              <span className="text-gray-500">Notes</span>
-              <span className="font-semibold text-gray-800 text-right max-w-[60%]">
+            <div className="text-sm pt-1">
+              <span className="block text-gray-500">Notes</span>
+              <p className="mt-0.5 font-semibold text-gray-800 wrap-anywhere">
                 {receipt.notes}
-              </span>
+              </p>
             </div>
           )}
         </div>

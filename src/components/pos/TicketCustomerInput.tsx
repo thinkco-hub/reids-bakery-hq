@@ -11,6 +11,10 @@ interface TicketCustomerFieldsProps {
   contact: string;
   onNameChange: (value: string) => void;
   onContactChange: (value: string) => void;
+  /** Marks both fields required and exposes the persistent rule hints. */
+  required?: boolean;
+  nameHint?: string;
+  contactHint?: string;
 }
 
 /**
@@ -22,15 +26,21 @@ export function TicketCustomerFields({
   contact,
   onNameChange,
   onContactChange,
+  required = false,
+  nameHint,
+  contactHint,
 }: TicketCustomerFieldsProps) {
   const fieldId = useId();
   const nameId = `${fieldId}-name`;
   const contactId = `${fieldId}-contact`;
+  const nameHintId = `${fieldId}-name-hint`;
+  const contactHintId = `${fieldId}-contact-hint`;
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div>
         <label htmlFor={nameId} className="block text-sm font-semibold text-gray-700 mb-2">
           Customer Name
+          {required && <span aria-hidden="true"> *</span>}
         </label>
         <input
           id={nameId}
@@ -38,12 +48,20 @@ export function TicketCustomerFields({
           placeholder="Enter customer name..."
           value={name}
           onChange={(e) => onNameChange(e.target.value)}
+          aria-required={required || undefined}
+          aria-describedby={nameHint ? nameHintId : undefined}
           className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none text-gray-800"
         />
+        {nameHint && (
+          <p id={nameHintId} className="mt-1.5 text-xs text-gray-500">
+            {nameHint}
+          </p>
+        )}
       </div>
       <div>
         <label htmlFor={contactId} className="block text-sm font-semibold text-gray-700 mb-2">
           Customer Contact
+          {required && <span aria-hidden="true"> *</span>}
         </label>
         <input
           id={contactId}
@@ -52,8 +70,15 @@ export function TicketCustomerFields({
           placeholder="09XXXXXXXXX"
           value={contact}
           onChange={(e) => onContactChange(toContactDigits(e.target.value))}
+          aria-required={required || undefined}
+          aria-describedby={contactHint ? contactHintId : undefined}
           className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none text-gray-800"
         />
+        {contactHint && (
+          <p id={contactHintId} className="mt-1.5 text-xs text-gray-500">
+            {contactHint}
+          </p>
+        )}
       </div>
     </div>
   );

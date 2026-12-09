@@ -49,6 +49,26 @@ beforeEach(() => {
   pdf.release = () => {};
 });
 
+describe("receipt order banner", () => {
+  it("names the created order and its delivery date at the success moment", () => {
+    render(
+      <ReceiptModal
+        receipt={{ ...sale, type: "Order", orderId: "#1049", deliveryDate: "2026-12-08" }}
+        onClose={() => {}}
+      />
+    );
+    expect(
+      screen.getByText("Order #1049 created — delivery December 8, 2026")
+    ).toBeInTheDocument();
+    expect(screen.getByText("Tracked through production & delivery")).toBeInTheDocument();
+  });
+
+  it("keeps the generic order note when the sale has no linked order", () => {
+    render(<ReceiptModal receipt={{ ...sale, type: "Order" }} onClose={() => {}} />);
+    expect(screen.getByText("Added to Orders")).toBeInTheDocument();
+  });
+});
+
 describe("receipt PDF export", () => {
   it("disables the button and announces while the PDF is being prepared", async () => {
     pdf.hold();

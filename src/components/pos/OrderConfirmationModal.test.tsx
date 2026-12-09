@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import OrderConfirmationModal from "./OrderConfirmationModal";
-import type { ConfirmModalState } from "../../types/domain";
+import type { CheckoutError, ConfirmModalState } from "../../types/domain";
 
 const modal = (overrides: Partial<ConfirmModalState> = {}): ConfirmModalState => ({
   isOpen: true,
@@ -15,7 +15,11 @@ const modal = (overrides: Partial<ConfirmModalState> = {}): ConfirmModalState =>
   ...overrides,
 });
 
-function renderModal(state: Partial<ConfirmModalState> = {}, linkedClientName: string | null = "Cafe Luna") {
+function renderModal(
+  state: Partial<ConfirmModalState> = {},
+  linkedClientName: string | null = "Cafe Luna",
+  errors: CheckoutError[] = []
+) {
   return render(
     <OrderConfirmationModal
       modal={modal(state)}
@@ -27,7 +31,8 @@ function renderModal(state: Partial<ConfirmModalState> = {}, linkedClientName: s
       onSaleTypeChange={() => {}}
       onClose={() => {}}
       onConfirm={() => {}}
-      disabled
+      disabled={errors.length > 0}
+      errors={errors}
     />
   );
 }
@@ -50,5 +55,25 @@ describe("OrderConfirmationModal client hint", () => {
   it("shows no client hint without an attached client", () => {
     renderModal({ clientId: null }, null);
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("names every missing checkout rule above the confirm button", () => {
+    renderModal(
+      { clientId: null, customerName: "", customerContact: "", paymentMethod: "", deliveryDate: "" },
+      null,
+      ["customer-name", "customer-contact", "payment-method", "delivery-date"]
+    );
+    expect(
+      screen.getByText(
+        "To confirm, add a customer name, an 11-digit contact number, a payment method and a delivery date after today."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("lists only the rules still failing", () => {
+    renderModal({ customerName: "", paymentMethod: "" }, null, ["customer-name", "payment-method"]);
+    expect(
+      screen.getByText("To confirm, add a customer name and a payment method.")
+    ).toBeInTheDocument();
   });
 });
