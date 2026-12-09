@@ -2,6 +2,7 @@ import React, { useId, useState } from "react";
 import Modal from "../common/Modal";
 import InventoryStatsBar from "./InventoryStatsBar";
 import StockStatusBadge from "./StockStatusBadge";
+import RawMaterialsCardList from "./RawMaterialsCardList";
 import SearchField from "../common/SearchField";
 import Table, { TableHead } from "../common/Table";
 import EmptyState from "../common/EmptyState";
@@ -246,7 +247,7 @@ export default function RawMaterialsTable({ ingredients, onRestock, onAdd, onUpd
         />
       </div>
 
-      <div className="mb-6 md:mb-8">
+      <div className="mb-6 md:mb-8 max-[769px]:hidden">
         <Table
           label="Raw materials stock"
           labelledBy={headingId}
@@ -346,6 +347,16 @@ export default function RawMaterialsTable({ ingredients, onRestock, onAdd, onUpd
           </tbody>
         </Table>
       </div>
+
+      <RawMaterialsCardList
+        groups={groups}
+        statusFilter={statusFilter}
+        search={search}
+        onClearSearch={() => setSearch("")}
+        onRestock={onRestock}
+        onEdit={(item) => setModalState({ isOpen: true, editing: item })}
+        onAdd={() => setModalState({ isOpen: true, editing: null })}
+      />
     </div>
   );
 }

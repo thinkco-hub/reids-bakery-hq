@@ -5,6 +5,7 @@ import EmptyState from "../common/EmptyState";
 import StatCard from "../common/StatCard";
 import Badge from "../common/Badge";
 import Button from "../common/Button";
+import ReconciliationCompactList from "./ReconciliationCompactList";
 import { discrepancyLabel, flaggedPendingCounts } from "../../utils/counts";
 import {
   COUNT_RESOLUTION_LABELS,
@@ -76,6 +77,13 @@ export default function ReconciliationReview({
 
   const sorted = [...visible].sort((a, b) => b.date.localeCompare(a.date));
 
+  const emptyTitle =
+    filter === "flagged" ? "No flagged discrepancies right now." : "No records in this view.";
+  const emptyHint =
+    filter === "flagged"
+      ? "Counts that match system stock stay out of this list."
+      : "Switch the filter to see flagged or resolved counts.";
+
   return (
     <div className="max-w-6xl mx-auto animate-fadeIn pb-10 w-full">
       <header className="mb-6 md:mb-8">
@@ -121,6 +129,7 @@ export default function ReconciliationReview({
         closes the count.
       </p>
 
+      <div className="max-[769px]:hidden">
       <Table label="Inventory counts" labelledBy={headingId} minWidth="min-w-[760px]">
         <TableHead>
           <th scope="col" className="px-6 py-4">Date</th>
@@ -137,12 +146,8 @@ export default function ReconciliationReview({
             <tr>
               <td colSpan={8}>
                 <EmptyState
-                  title={filter === "flagged" ? "No flagged discrepancies right now." : "No records in this view."}
-                  hint={
-                    filter === "flagged"
-                      ? "Counts that match system stock stay out of this list."
-                      : "Switch the filter to see flagged or resolved counts."
-                  }
+                  title={emptyTitle}
+                  hint={emptyHint}
                 />
               </td>
             </tr>
@@ -201,6 +206,16 @@ export default function ReconciliationReview({
           )}
         </tbody>
       </Table>
+      </div>
+
+      <ReconciliationCompactList
+        records={sorted}
+        itemName={itemName}
+        flaggedPending={flaggedPending}
+        onResolve={onResolve}
+        emptyTitle={emptyTitle}
+        emptyHint={emptyHint}
+      />
 
       {confirmingApplyAll && (
         <DeleteConfirmDialog

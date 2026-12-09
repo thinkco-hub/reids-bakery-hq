@@ -1,6 +1,7 @@
 import React, { useId, useState } from "react";
 import InventoryStatsBar from "./InventoryStatsBar";
 import StockStatusBadge from "./StockStatusBadge";
+import FinishedGoodsCardList from "./FinishedGoodsCardList";
 import SearchField from "../common/SearchField";
 import Table, { TableHead } from "../common/Table";
 import EmptyState from "../common/EmptyState";
@@ -50,7 +51,7 @@ export default function FinishedGoodsTable({ menuInventory, onRestock }: Finishe
         />
       </div>
 
-      <div className="mb-6 md:mb-8">
+      <div className="mb-6 md:mb-8 max-[769px]:hidden">
         <Table
           label="Finished goods stock"
           labelledBy={headingId}
@@ -130,6 +131,14 @@ export default function FinishedGoodsTable({ menuInventory, onRestock }: Finishe
             </tbody>
         </Table>
       </div>
+
+      <FinishedGoodsCardList
+        groups={groups}
+        statusFilter={statusFilter}
+        search={search}
+        onClearSearch={() => setSearch("")}
+        onRestock={onRestock}
+      />
     </div>
   );
 }
