@@ -75,7 +75,8 @@ describe("apply all pending counts", () => {
     expect(onApplyAll).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
     expect(screen.getByRole("button", { name: "Apply All (0)" })).toBeDisabled();
-    expect(screen.getByText("No flagged discrepancies right now.")).toBeInTheDocument();
+    // Table and compact card view each render the empty state.
+    expect(screen.getAllByText("No flagged discrepancies right now.")).toHaveLength(2);
   });
 
   it("leaves stock alone and returns focus when cancelled", async () => {
