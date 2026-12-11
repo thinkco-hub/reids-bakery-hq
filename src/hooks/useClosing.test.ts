@@ -25,6 +25,7 @@ function mountClosing() {
           amount,
         })
       ),
+    remove: (id: string) => act(() => view.result.current.deleteExpense(id)),
   };
 }
 
@@ -45,5 +46,15 @@ describe("addExpense amount bound", () => {
     for (const amount of [0, -350, Number.NaN, Number.POSITIVE_INFINITY]) add(amount);
     expect(expenses()).toHaveLength(0);
     expect(expenseEvents()).toHaveLength(0);
+  });
+
+  it("does not give a live expense's number to a new one after a delete", () => {
+    const { expenses, add, remove } = mountClosing();
+    add(100);
+    add(100);
+    remove("EXP-0001");
+    add(100);
+
+    expect(expenses().map((expense) => expense.id)).toEqual(["EXP-0002", "EXP-0003"]);
   });
 });

@@ -158,8 +158,6 @@ export interface EditOrderInput {
   customerName: string;
   customerContact: string;
   items: OrderItem[];
-  /** Renders one line in the history summary; names are resolved by the caller. */
-  describeItem: (line: OrderItem) => string;
 }
 
 // ---------- Edit history ----------

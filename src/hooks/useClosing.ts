@@ -3,6 +3,7 @@ import { computeDiscrepancy, flaggedPendingCounts } from "../utils/counts";
 import { isPayableAmount } from "../utils/orders";
 import { initialInventoryCounts } from "../data/initialInventory";
 import { recordAuditEvent } from "../utils/auditLog";
+import { nextRecordId } from "../utils/ids";
 import type {
   ClosingCountSubmission,
   CountResolutionAction,
@@ -74,23 +75,28 @@ export function useClosing({
 
     // --- INVENTORY RECONCILIATION (FR-4.4, FR-4.5) ---
     const submitClosingCount = ({ date, entries }: ClosingCountSubmission) => {
-      setInventoryCounts((prev) => [
-        ...entries.map((entry, idx): InventoryCount => {
-          const discrepancy = computeDiscrepancy(entry.countedQty, entry.systemQty);
-          return {
-            id: `IC-${String(prev.length + idx + 1).padStart(3, "0")}`,
-            itemId: entry.itemId,
-            itemType: entry.itemType,
-            date,
-            systemQty: entry.systemQty,
-            countedQty: entry.countedQty,
-            discrepancy,
-            status: discrepancy === 0 ? "resolved" : "pending",
-            resolution: discrepancy === 0 ? "match" : undefined,
-          };
-        }),
-        ...prev,
-      ]);
+      setInventoryCounts((prev) => {
+        const ids = prev.map((count) => count.id);
+        return [
+          ...entries.map((entry): InventoryCount => {
+            const id = nextRecordId("IC", ids, { width: 3 });
+            ids.push(id);
+            const discrepancy = computeDiscrepancy(entry.countedQty, entry.systemQty);
+            return {
+              id,
+              itemId: entry.itemId,
+              itemType: entry.itemType,
+              date,
+              systemQty: entry.systemQty,
+              countedQty: entry.countedQty,
+              discrepancy,
+              status: discrepancy === 0 ? "resolved" : "pending",
+              resolution: discrepancy === 0 ? "match" : undefined,
+            };
+          }),
+          ...prev,
+        ];
+      });
       logClosingEvent(
         "inventory.count_submitted",
         "ClosingCount",
@@ -149,7 +155,11 @@ export function useClosing({
       // The bound lives here, not in the form: the closing totals and the audit
       // entry below both take the amount as given.
       if (!isPayableAmount(data.amount)) return;
-      const id: ExpenseId = `EXP-${String(expenses.length + 1).padStart(4, "0")}`;
+      const id: ExpenseId = nextRecordId(
+        "EXP",
+        expenses.map((expense) => expense.id),
+        { width: 4 }
+      );
       setExpenses((prev) => [...prev, { id, ...data }]);
       logClosingEvent("closing.expense_added", "Expense", id, `Added expense ${id} (${data.description}: ${data.amount})`);
     };
@@ -161,7 +171,11 @@ export function useClosing({
 
     const closeDay = (data: DayClosingData) => {
       if (dayClosings.some((c) => c.date === data.date)) return;
-      const id = `EOD-${String(dayClosings.length + 1).padStart(4, "0")}`;
+      const id = nextRecordId(
+        "EOD",
+        dayClosings.map((closing) => closing.id),
+        { width: 4 }
+      );
       setDayClosings((prev) => [
         ...prev,
         { id, closedAt: new Date().toISOString(), ...data },

@@ -203,7 +203,11 @@ interface OrderDetailProps {
   onScheduleDelivery: (id: OrderId, data: OrderDeliveryInput) => void;
   onMarkDelivered: (id: OrderId) => void;
   onRecordPayment: (id: OrderId, data: OrderPaymentInput) => void;
-  onEditOrder: (id: OrderId, input: EditOrderInput) => void;
+  onEditOrder: (
+    id: OrderId,
+    input: EditOrderInput,
+    describeItem: (line: OrderItem) => string
+  ) => void;
   onGoToProduction: () => void;
 }
 
@@ -257,7 +261,7 @@ export default function OrderDetail({
           menuInventory={menuInventory}
           onClose={() => setIsEditing(false)}
           onSave={(input) => {
-            onEditOrder(order.id, input);
+            onEditOrder(order.id, input, itemName);
             setIsEditing(false);
           }}
         />

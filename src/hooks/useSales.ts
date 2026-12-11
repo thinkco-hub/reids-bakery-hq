@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { recordAuditEvent } from "../utils/auditLog";
 import { buildSaleEdit, linkedSaleView } from "../utils/checkout";
+import { nextRecordId } from "../utils/ids";
 import { formatMoney } from "../utils/money";
 import type { EditSaleInput, Order, Sale, SaleId, User } from "../types/domain";
 
@@ -40,6 +41,14 @@ export function useSales({ currentUser, orders, sales: seededSales }: UseSalesOp
       });
     };
 
+    /** The number the next receipt prints, derived from the recorded ledger. */
+    const nextSaleId = (): SaleId =>
+      nextRecordId(
+        "SALE",
+        sales.map((sale) => sale.id),
+        { width: 4 }
+      );
+
     const recordSale = (sale: Sale) => {
       setSales((prev) => [sale, ...prev]);
       logSale(
@@ -67,6 +76,6 @@ export function useSales({ currentUser, orders, sales: seededSales }: UseSalesOp
     // currently stands. The raw ledger stays private to this module.
     const reportSales = sales.map((sale) => linkedSaleView(sale, orders));
 
-    return { reportSales, recordSale, editSale, receipt, setReceipt };
+    return { reportSales, nextSaleId, recordSale, editSale, receipt, setReceipt };
   }, [sales, receipt, orders, currentUser]);
 }

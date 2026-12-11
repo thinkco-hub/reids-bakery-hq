@@ -80,12 +80,7 @@ export default function EditOrderModal({ order, client, menuInventory, onClose, 
       qty: parseFloat(l.qty) || 0,
       unitPrice: l.unitPrice,
     }));
-    onSave({
-      customerName,
-      customerContact,
-      items,
-      describeItem: (line) => `${line.qty} × ${lineName(line, menuInventory)}`,
-    });
+    onSave({ customerName, customerContact, items });
   };
 
   return (

@@ -14,10 +14,18 @@ type PosHook = ReturnType<typeof usePos>;
 function mountPos() {
   const createOrderFromSale = vi.fn<(sale: Sale) => string>(() => "#9001");
   const deductOrderLines = vi.fn<(lines: OrderItem[]) => void>();
+  const nextSaleId = () => "SALE-0001";
   const recordSale = vi.fn<(sale: Sale) => void>();
   const setReceipt = vi.fn<(sale: Sale | null) => void>();
   const view = renderHook(() =>
-    usePos({ posProducts, createOrderFromSale, deductOrderLines, recordSale, setReceipt })
+    usePos({
+      posProducts,
+      createOrderFromSale,
+      deductOrderLines,
+      nextSaleId,
+      recordSale,
+      setReceipt,
+    })
   );
   return { view, createOrderFromSale, deductOrderLines, recordSale, setReceipt };
 }

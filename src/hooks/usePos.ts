@@ -15,6 +15,7 @@ import type {
   PosCategory,
   PosProduct,
   Sale,
+  SaleId,
   SaleType,
   TicketCustomer,
 } from "../types/domain";
@@ -44,6 +45,8 @@ interface UsePosOptions {
    * Injected by the app shell so stock updates stay with their one owner.
    */
   deductOrderLines: (lines: OrderItem[]) => void;
+  /** Sales-owned allocation of the next receipt number. */
+  nextSaleId: () => SaleId;
   /**
    * Sales-owned ledger write for the completed sale. Injected by the app shell
    * so the ledger stays with its one owner.
@@ -61,6 +64,7 @@ export function usePos({
   posProducts,
   createOrderFromSale,
   deductOrderLines,
+  nextSaleId,
   recordSale,
   setReceipt,
 }: UsePosOptions) {
@@ -167,7 +171,7 @@ export function usePos({
 
     // --- CHECKOUT (FR-5, FR-8) ---
     const completeSale = () => {
-      const sale = buildSale(confirmModal, cart);
+      const sale = buildSale(confirmModal, cart, nextSaleId());
       // The same checkout rule disables the confirm button; re-checking here
       // closes the window between the render and the click.
       if (!sale) return;
@@ -273,6 +277,7 @@ export function usePos({
     posProducts,
     createOrderFromSale,
     deductOrderLines,
+    nextSaleId,
     recordSale,
     setReceipt,
   ]);

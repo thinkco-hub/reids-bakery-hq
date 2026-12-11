@@ -9,6 +9,7 @@ import type {
 } from "../types/domain";
 import { computeDiscrepancy } from "./counts";
 import { monthKey, shiftMonthKey } from "./dates";
+import { nextRecordId } from "./ids";
 
 interface MonthRecord {
   branchId: string;
@@ -39,7 +40,10 @@ export function upsertByPeriod<T extends MonthRecord & { id: string }>(
   }
   return [
     ...list,
-    { id: `${idPrefix}-${String(list.length + 1).padStart(4, "0")}`, ...data } as T,
+    {
+      id: nextRecordId(idPrefix, list.map((record) => record.id), { width: 4 }),
+      ...data,
+    } as T,
   ];
 }
 

@@ -79,6 +79,33 @@ describe("recordOrderPayment amount bound", () => {
   });
 });
 
+describe("editOrder", () => {
+  it("applies the built edit and audits the changed order", () => {
+    const view = renderHook(() => useOrders({ deductOrderLines: vi.fn(), currentUser: cashier }));
+
+    act(() =>
+      view.result.current.editOrder(
+        TARGET,
+        {
+          customerName: "",
+          customerContact: "",
+          items: [{ menuItemId: "B-101", name: "Butter Croissants", qty: 99, unitPrice: 120 }],
+        },
+        (line) => `${line.qty} × ${line.menuItemId}`
+      )
+    );
+
+    const order = view.result.current.orders.find((o) => o.id === TARGET);
+    expect(order?.items).toEqual([
+      { menuItemId: "B-101", name: "Butter Croissants", qty: 99, unitPrice: 120 },
+    ]);
+    expect(order?.editHistory).toHaveLength(1);
+    expect(
+      getAuditLog().filter((entry) => entry.action === "order.edited" && entry.entityId === TARGET)
+    ).toHaveLength(1);
+  });
+});
+
 const TOMORROW = addDaysISO(todayISO(), 1);
 
 const posSale: Sale = {

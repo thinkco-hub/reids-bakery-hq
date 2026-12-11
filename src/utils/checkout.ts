@@ -20,13 +20,6 @@ import type {
 /** VAT applied to every sale subtotal. */
 export const SALES_TAX_RATE = 0.05;
 
-/**
- * Monotonic sale-number counter. Unlike a `sales.length` index it survives
- * deletions and cannot repeat a number a receipt has already printed.
- */
-let nextSaleSeq = 1;
-const nextSaleId = (): SaleId => `SALE-${String(nextSaleSeq++).padStart(4, "0")}`;
-
 export function computeSaleTotals(lines: CartItem[]): SaleTotals {
   const subtotal = roundMoney(lines.reduce((sum, line) => sum + line.price * line.qty, 0));
   const tax = roundMoney(subtotal * SALES_TAX_RATE);
@@ -63,12 +56,13 @@ export function toOrderLines(lines: CartItem[]): OrderItem[] {
 
 /**
  * Builds the sale record from a validated confirm modal; returns null when the
- * checkout rule rejects the state. The caller adds the order link after the
- * order exists.
+ * checkout rule rejects the state. The ledger allocates `saleId`; the caller
+ * adds the order link after the order exists.
  */
 export function buildSale(
   state: ConfirmModalState,
   cart: CartItem[],
+  saleId: SaleId,
   clock: Date = new Date()
 ): Sale | null {
   if (!validateCheckout(state, clock).isValid) return null;
@@ -78,7 +72,7 @@ export function buildSale(
 
   const isOrder = state.saleType === "Order";
   return {
-    id: nextSaleId(),
+    id: saleId,
     type: state.saleType,
     clientId: state.clientId,
     customerName: state.customerName.trim(),
