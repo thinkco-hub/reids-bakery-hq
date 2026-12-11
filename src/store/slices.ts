@@ -8,6 +8,7 @@ import {
   OrdersContext,
   PosContext,
   ProductionContext,
+  SalesContext,
 } from "./BakeryProvider";
 import { canAccessIngredients, canViewRecipeCosts } from "../utils/permissions";
 import type {
@@ -17,6 +18,7 @@ import type {
   OrdersSlice,
   PosSlice,
   ProductionSlice,
+  SalesSlice,
 } from "./BakeryProvider";
 import type { IngredientStock, User } from "../types/domain";
 
@@ -27,6 +29,7 @@ export type {
   OrdersSlice,
   PosSlice,
   ProductionSlice,
+  SalesSlice,
 };
 
 /** A slice a component asked for outside the provider is a wiring bug, not a type. */
@@ -44,6 +47,7 @@ export const useClientsSlice = (): ClientsSlice => useRequired(ClientsContext, "
 export const useProductionSlice = (): ProductionSlice =>
   useRequired(ProductionContext, "useProductionSlice");
 export const useOrdersSlice = (): OrdersSlice => useRequired(OrdersContext, "useOrdersSlice");
+export const useSalesSlice = (): SalesSlice => useRequired(SalesContext, "useSalesSlice");
 export const useClosingSlice = (): ClosingSlice => useRequired(ClosingContext, "useClosingSlice");
 export const usePosSlice = (): PosSlice => useRequired(PosContext, "usePosSlice");
 

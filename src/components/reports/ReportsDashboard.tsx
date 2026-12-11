@@ -13,7 +13,6 @@ import {
   PrinterIcon,
   Search02Icon,
 } from "../icons";
-import { linkedSaleView } from "../../utils/checkout";
 import { formatDateTime } from "../../utils/dates";
 import { formatMoney } from "../../utils/money";
 import {
@@ -31,7 +30,6 @@ import {
 import type {
   DatePresetId,
   EditSaleInput,
-  Order,
   PaymentMethod,
   PosProduct,
   RevenueByPaymentMethod,
@@ -104,8 +102,8 @@ function PaymentDonut({ data }: { data: RevenueByPaymentMethod[] }) {
 }
 
 interface ReportsDashboardProps {
-  sales: Sale[];
-  orders: Order[];
+  /** The Sale ledger projected for reporting: an Order sale follows its linked Order. */
+  reportSales: Sale[];
   /** POS projection of the catalogue, for the edit-sale item picker. */
   products: PosProduct[];
   onReprintSale?: (sale: Sale) => void;
@@ -113,8 +111,7 @@ interface ReportsDashboardProps {
 }
 
 export default function ReportsDashboard({
-  sales,
-  orders,
+  reportSales,
   products,
   onReprintSale,
   onSaveSaleEdit,
@@ -130,13 +127,6 @@ export default function ReportsDashboard({
     if (preset === "custom") return { start: customStart, end: customEnd };
     return getPresetRange(preset);
   }, [preset, customStart, customEnd]);
-
-  // An Order-type sale reports as its linked order currently stands; a walk-in
-  // reports as recorded.
-  const reportSales = useMemo(
-    () => sales.map((sale) => linkedSaleView(sale, orders)),
-    [sales, orders]
-  );
 
   const filteredSales = useMemo(() => {
     return filterSalesByRange(reportSales, range.start, range.end).slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));

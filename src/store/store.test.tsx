@@ -10,6 +10,7 @@ import {
   useClosingSlice,
   useOrdersSlice,
   usePosSlice,
+  useSalesSlice,
 } from "./slices";
 import { renderWithBakery } from "../test/render-bakery";
 import type {
@@ -55,9 +56,10 @@ function StoreProbe() {
   const { orders, markOrderDelivered } = useOrdersSlice();
   const { stockItems } = useCatalogueSlice();
   const pos = usePosSlice();
+  const { reportSales } = useSalesSlice();
   const { inventoryCounts, applyAllPendingCounts } = useClosingSlice();
 
-  const linked = pos.sales[0]?.orderId;
+  const linked = reportSales[0]?.orderId;
   const fillCheckout = () => {
     pos.updateConfirmField("customerName", "Ana Reyes");
     pos.updateConfirmField("customerContact", "09171234567");
@@ -74,7 +76,7 @@ function StoreProbe() {
         {stockItems.map((item) => `${item.id}:${item.qty}`).join("|")}
       </div>
       <div data-testid="sales">
-        {pos.sales.map((sale) => `${sale.id}:${sale.orderId ?? "walk-in"}`).join("|")}
+        {reportSales.map((sale) => `${sale.id}:${sale.orderId ?? "walk-in"}`).join("|")}
       </div>
       <div data-testid="counts">
         {inventoryCounts.map((count) => `${count.id}:${count.status}`).join("|")}
