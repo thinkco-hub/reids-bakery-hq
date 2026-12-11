@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { initialCatalogue } from "../data/initialCatalogue";
 import {
   initialIngredients,
@@ -6,10 +6,10 @@ import {
 } from "../data/initialInventory";
 import { recordAuditEvent } from "../utils/auditLog";
 import { DEFAULT_POS_COLOR, toPosProducts, trackedItems } from "../utils/catalogue";
+import { nextRecordId } from "../utils/ids";
 import type {
   CatalogueItem,
   IngredientFormData,
-  IngredientId,
   IngredientStock,
   InventoryCount,
   InventoryItemCategory,
@@ -25,7 +25,6 @@ import type {
   RestockModalState,
   RestockReminder,
   RestockReminderData,
-  RestockReminderId,
   User,
 } from "../types/domain";
 
@@ -70,18 +69,6 @@ export function useCatalogue({
   );
   const [restockModal, setRestockModal] = useState<RestockModalState>(EMPTY_RESTOCK_MODAL);
 
-  // Monotonic ID counters per provider instance, seeded past the highest seeded
-  // record so new IDs keep the display formats (ING-xx, RR-xxx) and never
-  // collide — even after deletes.
-  const idSeq = useRef({
-    ingredient: (seededIngredients ?? initialIngredients).length + 1,
-    reminder: (seededRestockReminders ?? initialRestockReminders).length + 1,
-  });
-  const nextIngredientId = (): IngredientId =>
-    `ING-${String(idSeq.current.ingredient++).padStart(2, "0")}`;
-  const nextReminderId = (): RestockReminderId =>
-    `RR-${String(idSeq.current.reminder++).padStart(3, "0")}`;
-
   // One memoized slice object. The derived arrays are built here too, so two
   // renders with unchanged state hand consumers the same identities.
   return useMemo(() => {
@@ -93,7 +80,7 @@ export function useCatalogue({
       const existing = catalogue.find((item) => item.id === recipe.id);
       const savedId = existing
         ? (recipe.id as string)
-        : `REC-${String(catalogue.length + 1).padStart(2, "0")}`;
+        : nextRecordId("REC", catalogue.map((item) => item.id), { width: 2 });
 
       setCatalogue((prev) => {
         if (existing) {
@@ -276,7 +263,7 @@ export function useCatalogue({
 
     // --- INGREDIENTS & RESTOCK REMINDERS (FR-1.2) ---
     const addIngredient = (data: IngredientFormData) => {
-      const id = nextIngredientId();
+      const id = nextRecordId("ING", ingredients.map((item) => item.id), { width: 2 });
       setIngredients((prev) => [...prev, { id, type: "Ingredient", ...data }]);
       logInventoryEvent("inventory.ingredient_added", id, `Added ingredient ${id} (${data.name})`);
     };
@@ -291,7 +278,11 @@ export function useCatalogue({
     const addRestockReminder = (data: RestockReminderData) => {
       setRestockReminders((prev) => [
         ...prev,
-        { id: nextReminderId(), done: false, ...data },
+        {
+          id: nextRecordId("RR", restockReminders.map((reminder) => reminder.id), { width: 3 }),
+          done: false,
+          ...data,
+        },
       ]);
     };
 

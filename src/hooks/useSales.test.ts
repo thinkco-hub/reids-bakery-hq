@@ -61,6 +61,16 @@ const linked: Sale = {
   deliveryDate: TOMORROW,
 };
 
+describe("nextSaleId", () => {
+  it("continues after the highest recorded sale number", () => {
+    const { result } = renderHook(() =>
+      useSales({ currentUser: cashier, orders: [], sales: [walkIn, linked] })
+    );
+
+    expect(result.current.nextSaleId()).toBe("SALE-0003");
+  });
+});
+
 describe("recordSale", () => {
   it("appends the money event and audits sale.completed", () => {
     const { result } = renderHook(() => useSales({ currentUser: cashier, orders: [] }));

@@ -1,7 +1,11 @@
+import { buildEditHistoryEntry, diffField, diffLines } from "./editHistory";
 import { roundMoney } from "./money";
 import type {
+  EditOrderInput,
+  FieldEdit,
   MenuItemStock,
   Order,
+  OrderItem,
   OrderShortfall,
   OrderStatus,
   PaymentMethod,
@@ -88,6 +92,62 @@ export function canSaveOrderEdit(
   if (order.status === "Delivered" || itemCount === 0) return false;
   if (order.clientId !== null) return true;
   return !!customerName.trim() && isValidCustomerContact(customerContact);
+}
+
+export interface OrderEditResult {
+  order: Order;
+  changes: FieldEdit[];
+}
+
+/**
+ * The order edit as data: guard, field diff and history entry. The caller
+ * supplies the item name because names resolve against the catalogue.
+ */
+export function buildOrderEdit(
+  order: Order,
+  input: EditOrderInput,
+  editedBy: string,
+  itemName: (line: OrderItem) => string
+): OrderEditResult | null {
+  const canSave = canSaveOrderEdit(order, {
+    customerName: input.customerName,
+    customerContact: input.customerContact,
+    itemCount: input.items.length,
+  });
+  if (!canSave) return null;
+  const isClientOrder = order.clientId !== null;
+
+  const changes: FieldEdit[] = [];
+  if (!isClientOrder) {
+    const name = diffField("customerName", "Customer name", order.customerName || "", input.customerName);
+    if (name) changes.push(name);
+    const contact = diffField("customerContact", "Contact number", order.customerContact || "", input.customerContact);
+    if (contact) changes.push(contact);
+  }
+  const items = diffLines(
+    "items",
+    "Ordered items",
+    order.items,
+    input.items,
+    (line) => `${line.qty} × ${itemName(line)}`
+  );
+  if (items) changes.push(items);
+  if (changes.length === 0) return null;
+
+  return {
+    order: {
+      ...order,
+      ...(isClientOrder
+        ? {}
+        : {
+            customerName: input.customerName.trim(),
+            customerContact: input.customerContact.trim(),
+          }),
+      items: input.items,
+      editHistory: [...(order.editHistory ?? []), buildEditHistoryEntry(editedBy, changes)],
+    },
+    changes,
+  };
 }
 
 export function computeAmountDue(order: Order): number {

@@ -3,6 +3,7 @@ import { initialProductionRuns } from "../data/initialProductionRuns";
 import { computeBatches } from "../utils/production";
 import { recordAuditEvent } from "../utils/auditLog";
 import { todayISO } from "../utils/dates";
+import { nextRecordId } from "../utils/ids";
 import type {
   MenuItemId,
   ProductionRun,
@@ -63,7 +64,11 @@ export function useProduction({
     };
 
     const scheduleProductionRun = (data: ScheduleRunData) => {
-      const id: ProductionRunId = `PR-${String(productionRuns.length + 1).padStart(3, "0")}`;
+      const id: ProductionRunId = nextRecordId(
+        "PR",
+        productionRuns.map((run) => run.id),
+        { width: 3 }
+      );
       setProductionRuns((prev) => [
         ...prev,
         {

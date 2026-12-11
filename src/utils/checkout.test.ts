@@ -40,7 +40,7 @@ const state = (overrides: Partial<ConfirmModalState> = {}): ConfirmModalState =>
 });
 
 const builtSale = (overrides: Partial<ConfirmModalState> = {}): Sale => {
-  const sale = buildSale(state(overrides), CART, CLOCK);
+  const sale = buildSale(state(overrides), CART, "SALE-0001", CLOCK);
   if (!sale) throw new Error("Fixture checkout state is supposed to be valid");
   return sale;
 };
@@ -100,8 +100,10 @@ describe("computeSaleTotals", () => {
 
 describe("buildSale", () => {
   it("returns null when the checkout rule rejects the state", () => {
-    expect(buildSale(state({ customerContact: "" }), CART, CLOCK)).toBeNull();
-    expect(buildSale(state({ saleType: "Order", deliveryDate: TODAY }), CART, CLOCK)).toBeNull();
+    expect(buildSale(state({ customerContact: "" }), CART, "SALE-0001", CLOCK)).toBeNull();
+    expect(
+      buildSale(state({ saleType: "Order", deliveryDate: TODAY }), CART, "SALE-0001", CLOCK)
+    ).toBeNull();
   });
 
   it("writes a walk-in handed over on the clock's date", () => {
@@ -120,7 +122,7 @@ describe("buildSale", () => {
       notes: "Gift wrap",
       createdAt: CLOCK.toISOString(),
     });
-    expect(sale.id).toMatch(/^SALE-\d{4,}$/);
+    expect(sale.id).toBe("SALE-0001");
     expect(sale.orderId).toBeUndefined();
   });
 
@@ -131,11 +133,8 @@ describe("buildSale", () => {
     });
   });
 
-  it("mints increasing sale numbers instead of reusing the sales length", () => {
-    const first = builtSale();
-    const second = builtSale();
-    const numberOf = (sale: Sale) => Number(sale.id.slice("SALE-".length));
-    expect(numberOf(second)).toBe(numberOf(first) + 1);
+  it("carries the sale number the ledger allocated", () => {
+    expect(buildSale(state(), CART, "SALE-0042", CLOCK)?.id).toBe("SALE-0042");
   });
 });
 

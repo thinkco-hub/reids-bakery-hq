@@ -3,9 +3,9 @@ import { initialOrders } from "../data/initialOrders";
 import { recordAuditEvent } from "../utils/auditLog";
 import { buildOrderFromSale } from "../utils/checkout";
 import { todayISO } from "../utils/dates";
-import { buildEditHistoryEntry, diffField, diffLines } from "../utils/editHistory";
+import { nextRecordId } from "../utils/ids";
 import {
-  canSaveOrderEdit,
+  buildOrderEdit,
   computeAmountDue,
   computeOrderTotal,
   isPayableAmount,
@@ -13,7 +13,6 @@ import {
 import type {
   AuditActionType,
   EditOrderInput,
-  FieldEdit,
   Order,
   OrderDeliveryInput,
   OrderId,
@@ -24,10 +23,8 @@ import type {
   User,
 } from "../types/domain";
 
-// Monotonic order-number counter. Seeds past the highest seeded order so new
-// IDs never collide with the initial data (or with each other after deletes).
-let nextOrderSeq = 1048 + initialOrders.length;
-const nextOrderId = (): OrderId => `#${nextOrderSeq++}`;
+/** Seeded orders end at #1047; even an empty fixture keeps the display shape. */
+const ORDER_ID_FLOOR = 1048;
 
 interface UseOrdersOptions {
   /**
@@ -55,6 +52,13 @@ export function useOrders({
   // One memoized slice object: consumers re-render only when orders state,
   // the session or the injected stock deduction changes.
   return useMemo(() => {
+    const nextOrderId = (): OrderId =>
+      nextRecordId(
+        "#",
+        orders.map((order) => order.id),
+        { separator: "", floor: ORDER_ID_FLOOR }
+      );
+
     const logOrderEvent = (
       action: AuditActionType,
       orderId: OrderId,
@@ -103,42 +107,29 @@ export function useOrders({
     /**
      * Applies customer-detail and item edits to an order, appending a history
      * entry describing every changed field. Delivered orders keep their
-     * recorded items (stock was already deducted at delivery).
+     * recorded items (stock was already deducted at delivery). The screen
+     * supplies the item name because names resolve against the catalogue.
      */
-    const editOrder = (id: OrderId, input: EditOrderInput) => {
+    const editOrder = (
+      id: OrderId,
+      input: EditOrderInput,
+      itemName: (line: OrderItem) => string
+    ) => {
       const order = orders.find((o) => o.id === id);
       if (!order) return;
-      const canSave = canSaveOrderEdit(order, {
-        customerName: input.customerName,
-        customerContact: input.customerContact,
-        itemCount: input.items.length,
-      });
-      if (!canSave) return;
-      const isClientOrder = order.clientId !== null;
+      const result = buildOrderEdit(
+        order,
+        input,
+        currentUser?.name || "Unknown",
+        itemName
+      );
+      if (!result) return;
 
-      const changes: FieldEdit[] = [];
-      if (!isClientOrder) {
-        const name = diffField("customerName", "Customer name", order.customerName || "", input.customerName);
-        if (name) changes.push(name);
-        const contact = diffField("customerContact", "Contact number", order.customerContact || "", input.customerContact);
-        if (contact) changes.push(contact);
-      }
-      const items = diffLines("items", "Ordered items", order.items, input.items, input.describeItem);
-      if (items) changes.push(items);
-      if (changes.length === 0) return;
-
-      const entry = buildEditHistoryEntry(currentUser?.name || "Unknown", changes);
-      patchOrder(id, (o) => ({
-        ...(isClientOrder
-          ? {}
-          : { customerName: input.customerName.trim(), customerContact: input.customerContact.trim() }),
-        items: input.items,
-        editHistory: [...(o.editHistory || []), entry],
-      }));
+      patchOrder(id, result.order);
       logOrderEvent(
         "order.edited",
         id,
-        `Edited order ${id}: ${changes.map((c) => `${c.label} "${c.from}" -> "${c.to}"`).join("; ")}`
+        `Edited order ${id}: ${result.changes.map((c) => `${c.label} "${c.from}" -> "${c.to}"`).join("; ")}`
       );
     };
 

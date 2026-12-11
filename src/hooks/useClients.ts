@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { initialClients } from "../data/initialClients";
 import { recordAuditEvent } from "../utils/auditLog";
+import { nextRecordId } from "../utils/ids";
 import { canAccessTab } from "../utils/permissions";
 import type { Client, ClientFormData, ClientId, User } from "../types/domain";
 
@@ -42,7 +43,11 @@ export function useClients({ currentUser, clients: seededClients }: UseClientsOp
       // re-checks canAssignRole: a hidden picker is presentation, and the client
       // collection is the thing being written.
       if (!currentUser || !canAccessTab(currentUser.role, "clients")) return;
-      const id: ClientId = `CL-${String(clients.length + 1).padStart(3, "0")}`;
+      const id: ClientId = nextRecordId(
+        "CL",
+        clients.map((client) => client.id),
+        { width: 3 }
+      );
       setClients((prev) => [...prev, { id, ...data }]);
       logClientEvent("client.created", id, `Added client ${id} (${data.name})`);
       return id;

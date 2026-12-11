@@ -104,6 +104,7 @@ export function BakeryProvider({ currentUser, seed, children }: BakeryProviderPr
     posProducts: catalogue.posProducts,
     createOrderFromSale: orders.createOrderFromSale,
     deductOrderLines: catalogue.deductOrderLines,
+    nextSaleId: sales.nextSaleId,
     recordSale: sales.recordSale,
     setReceipt: sales.setReceipt,
   });
