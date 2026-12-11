@@ -104,8 +104,6 @@ describe("ingredient projection", () => {
     expect(screen.queryByText("Pricing Rule")).not.toBeInTheDocument();
     // The catalogue record still lists the recipe under its own name.
     expect(screen.getAllByText("Butter Croissants").length).toBeGreaterThan(0);
-    // The card carries a role-independent ingredient count for the kitchen.
-    expect(screen.getAllByText(/^\d+ ingredients?$/).length).toBeGreaterThan(0);
   });
 
   /** FR-3.2.3: R&D owns recipe costing, so the COGS columns are its grant. */

@@ -59,7 +59,6 @@ export default function RecipeCardList({
             ingredients,
             targetMarginPercent
           );
-          const ingredientCount = recipe.ingredients.length;
           return (
             <article
               key={recipe.id}
@@ -92,11 +91,6 @@ export default function RecipeCardList({
                 </div>
               </div>
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                <span className="text-xs text-gray-600">
-                  {ingredientCount === 0
-                    ? "No ingredients"
-                    : `${ingredientCount} ingredient${ingredientCount === 1 ? "" : "s"}`}
-                </span>
                 {canViewIngredientCosts && hasBom && (
                   <>
                     <span className="text-xs text-gray-600">
