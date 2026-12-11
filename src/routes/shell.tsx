@@ -18,7 +18,7 @@ export interface ShellContextValue {
   activeTab: NavTabId | null;
   backToList: (listPath: string) => void;
   goToTab: (tab: NavTabId) => void;
-  openPath: (path: string, options?: { replace?: boolean }) => void;
+  openPath: (path: string, options?: { replace?: boolean; state?: unknown }) => void;
   isSidebarOpen: boolean;
   setIsSidebarOpen: Dispatch<SetStateAction<boolean>>;
   isInventoryExpanded: boolean;

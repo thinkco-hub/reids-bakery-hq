@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import SelectField from "../common/SelectField";
 import Button from "../common/Button";
+import DeleteConfirmDialog from "../common/DeleteConfirmDialog";
 import { Cancel01Icon } from "../icons";
 import { formatMoney } from "../../utils/money";
 import { computeRecipeCost, suggestedPrice } from "../../utils/pricing";
@@ -47,7 +48,11 @@ type RecipeEditorForm = Omit<RecipeInput, "yieldQty" | "ingredients" | "price" |
 };
 
 /** The same required set gates the Save button and explains a blocked submit. */
-const missingFields = (form: RecipeEditorForm, hasBom: boolean) => {
+const missingFields = (
+  form: RecipeEditorForm,
+  hasBom: boolean,
+  ingredients: IngredientStock[]
+) => {
   const missing: Array<{ key: string; label: string }> = [];
   if (!form.name) missing.push({ key: "name", label: "a recipe name" });
   if (form.price === "") missing.push({ key: "price", label: "a price" });
@@ -59,6 +64,17 @@ const missingFields = (form: RecipeEditorForm, hasBom: boolean) => {
       missing.push({ key: "yieldQty", label: "a yield quantity" });
     if (!form.yieldUnit) missing.push({ key: "yieldUnit", label: "a yield unit" });
   }
+  form.ingredients.forEach((line) => {
+    if (line.ingredientId && line.qty === "") {
+      const name = ingredients.find((i) => i.id === line.ingredientId)?.name;
+      missing.push({
+        key: `qty-${line.key}`,
+        label: name ? `a quantity for ${name}` : "a quantity for every ingredient",
+      });
+    } else if (!line.ingredientId && line.qty !== "") {
+      missing.push({ key: `ingredient-${line.key}`, label: "an ingredient for every quantity" });
+    }
+  });
   return missing;
 };
 
@@ -108,10 +124,18 @@ export default function RecipeEditor({
     null
   );
   const formErrorId = useId();
+  const missingId = useId();
   const formErrorRef = useRef<HTMLParagraphElement>(null);
+  const initialForm = useRef(JSON.stringify(form));
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   // A yield is required exactly while the recipe has a bill of materials.
   const hasBom = form.ingredients.some((line) => line.ingredientId && line.qty !== "");
-  const missing = missingFields(form, hasBom);
+  const missing = missingFields(form, hasBom, ingredients);
+
+  const requestCancel = () => {
+    if (JSON.stringify(form) === initialForm.current) onCancel();
+    else setConfirmDiscard(true);
+  };
 
   useEffect(() => {
     if (!formError) return;
@@ -208,12 +232,12 @@ export default function RecipeEditor({
   const describedBy = formError ? formErrorId : undefined;
 
   return (
-    <div className="max-w-6xl mx-auto animate-fadeIn pb-24 lg:pb-10 w-full">
+    <div className="max-w-6xl mx-auto animate-fadeIn pb-40 lg:pb-10 w-full">
       <nav aria-label="Breadcrumb" className="mb-6">
         <ol className="flex items-center text-[0.9375rem] text-gray-500 font-medium tracking-wide">
           <li>
             <button
-              onClick={onCancel}
+              onClick={requestCancel}
               className="-my-2 py-2 hover:text-brand-strong transition-colors"
             >
               Recipes
@@ -293,7 +317,7 @@ export default function RecipeEditor({
                           </span>
                         </>
                       ) : (
-                        "Not costed yet"
+                        "Not costed yet — add ingredients."
                       )}
                     </p>
                   )}
@@ -397,7 +421,7 @@ export default function RecipeEditor({
                 {form.ingredients.map((line, idx) => {
                   const ingredient = ingredients.find((i) => i.id === line.ingredientId);
                   return (
-                    <div key={line.key} className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+                    <div key={line.key} className="flex flex-col gap-3 sm:flex-row sm:items-center">
                       <SelectField
                         value={line.ingredientId}
                         onChange={(e) => {
@@ -416,28 +440,30 @@ export default function RecipeEditor({
                           </option>
                         ))}
                       </SelectField>
-                      <input
-                        type="number"
-                        min="0"
-                        step="any"
-                        placeholder="Qty"
-                        aria-label={`Quantity for ingredient ${idx + 1}`}
-                        value={line.qty}
-                        onChange={(e) => updateLine(idx, "qty", e.target.value)}
-                        className="w-full sm:w-28 px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none text-gray-800"
-                      />
-                      <span className="w-16 text-sm text-gray-500 font-medium">
-                        {ingredient?.unit || line.unit || ""}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => removeLine(idx)}
-                        className="text-gray-500 hover:text-red-500 p-2 transition-colors"
-                        title="Remove"
-                        aria-label={`Remove ingredient ${idx + 1}`}
-                      >
-                        <Cancel01Icon className="w-5 h-5" />
-                      </button>
+                      <div className="flex items-center gap-2 sm:flex-none">
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          placeholder="Qty"
+                          aria-label={`Quantity for ingredient ${idx + 1}`}
+                          value={line.qty}
+                          onChange={(e) => updateLine(idx, "qty", e.target.value)}
+                          className="w-full flex-1 sm:w-28 sm:flex-none px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none text-gray-800"
+                        />
+                        <span className="w-12 shrink-0 text-sm text-gray-500 font-medium sm:w-16">
+                          {ingredient?.unit || line.unit || ""}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removeLine(idx)}
+                          className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-center text-gray-500 hover:text-red-500 p-2 transition-colors sm:ml-0"
+                          title="Remove"
+                          aria-label={`Remove ingredient ${idx + 1}`}
+                        >
+                          <Cancel01Icon className="w-5 h-5" />
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
@@ -450,7 +476,9 @@ export default function RecipeEditor({
             {canViewIngredientCosts && (
               <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 lg:min-h-0 lg:overflow-y-auto">
                 <h3 className="text-lg font-bold text-ink mb-4">Live Cost Summary</h3>
-                <div className="space-y-3 text-sm">
+                {hasBom ? (
+                  <>
+                    <div className="space-y-3 text-sm">
                   <div className="flex justify-between text-gray-600 font-medium">
                     <span>Total Batch Cost</span>
                     <span className="text-ink">{formatMoney(totalCost)}</span>
@@ -496,20 +524,55 @@ export default function RecipeEditor({
                     })}
                   </div>
                 </div>
+                  </>
+                ) : (
+                  <p className="text-sm text-gray-500">
+                    Not costed yet — add ingredients to calculate.
+                  </p>
+                )}
               </div>
             )}
 
-            <div className="fixed inset-x-0 bottom-0 z-10 flex gap-3 border-t border-gray-200 bg-cream/95 px-4 py-3 backdrop-blur-sm md:px-8 lg:static lg:z-auto lg:shrink-0 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-              <Button type="button" variant="secondary" size="lg" className="flex-1" onClick={onCancel}>
-                Cancel
-              </Button>
-              <Button type="submit" size="lg" className="flex-1" disabled={missing.length > 0}>
-                Save Recipe
-              </Button>
+            <div className="fixed inset-x-0 bottom-0 z-10 border-t border-gray-200 bg-cream/95 px-4 py-3 backdrop-blur-sm md:px-8 lg:static lg:z-auto lg:shrink-0 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+              {missing.length > 0 && (
+                <p id={missingId} className="mb-2 text-xs font-medium text-gray-600">
+                  Add {joinLabels(missing.map((m) => m.label))} to save.
+                </p>
+              )}
+              <div className="flex gap-3">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="lg"
+                  className="flex-1"
+                  onClick={requestCancel}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="flex-1"
+                  disabled={missing.length > 0}
+                  aria-describedby={missing.length > 0 ? missingId : undefined}
+                >
+                  Save Recipe
+                </Button>
+              </div>
             </div>
           </div>
         </div>
       </form>
+
+      {confirmDiscard && (
+        <DeleteConfirmDialog
+          title="Discard changes?"
+          message="Your edits to this recipe will be lost."
+          confirmLabel="Discard"
+          onConfirm={onCancel}
+          onCancel={() => setConfirmDiscard(false)}
+        />
+      )}
     </div>
   );
 }
