@@ -33,7 +33,7 @@ const editInput = (overrides: Partial<EditOrderInput> = {}): EditOrderInput => (
   ...overrides,
 });
 
-const describeItem = (line: OrderItem) => `${line.qty} × ${line.name}`;
+const itemName = (line: OrderItem) => line.name ?? line.menuItemId;
 
 describe("canSaveOrderEdit", () => {
   it("accepts a walk-in edit with a name, a full contact and one line", () => {
@@ -64,7 +64,7 @@ describe("canSaveOrderEdit", () => {
 
 describe("buildOrderEdit", () => {
   it("patches the order, appends its history and names every changed field", () => {
-    const result = buildOrderEdit(order(), editInput(), "Ana Cashier", describeItem);
+    const result = buildOrderEdit(order(), editInput(), "Ana Cashier", itemName);
 
     expect(result?.order.customerName).toBe("Ana R.");
     expect(result?.order.items[0].qty).toBe(2);
@@ -78,7 +78,7 @@ describe("buildOrderEdit", () => {
 
   it("renders item summaries through the resolver the screen supplies", () => {
     const result = buildOrderEdit(order(), editInput(), "Ana Cashier", (line) =>
-      `${line.qty} × ${(line.name ?? line.menuItemId).toUpperCase()}`
+      (line.name ?? line.menuItemId).toUpperCase()
     );
 
     expect(result?.changes.find((change) => change.field === "items")).toMatchObject({
@@ -97,11 +97,28 @@ describe("buildOrderEdit", () => {
       clientOrder,
       editInput({ customerName: "Ignored", customerContact: "09170000000" }),
       "Ana Cashier",
-      describeItem
+      itemName
     );
 
     expect(result?.order.customerName).toBeUndefined();
     expect(result?.changes.map((change) => change.label)).toEqual(["Ordered items"]);
+  });
+
+  it("records a quantity-only change through a name resolver", () => {
+    const current = order();
+    const result = buildOrderEdit(
+      current,
+      editInput({
+        customerName: current.customerName ?? "",
+        customerContact: current.customerContact ?? "",
+        items: [{ ...current.items[0], qty: 2 }],
+      }),
+      "Ana Cashier",
+      (line) => line.name ?? line.menuItemId
+    );
+
+    expect(result?.changes.map((change) => change.label)).toEqual(["Ordered items"]);
+    expect(result?.order.items[0].qty).toBe(2);
   });
 
   it("returns nothing when the edit changes no field", () => {
@@ -112,15 +129,15 @@ describe("buildOrderEdit", () => {
       items: current.items,
     });
 
-    expect(buildOrderEdit(current, unchanged, "Ana Cashier", describeItem)).toBeNull();
+    expect(buildOrderEdit(current, unchanged, "Ana Cashier", itemName)).toBeNull();
   });
 
   it("returns nothing for a delivered order or an empty line set", () => {
     expect(
-      buildOrderEdit(order({ status: "Delivered" }), editInput(), "Ana Cashier", describeItem)
+      buildOrderEdit(order({ status: "Delivered" }), editInput(), "Ana Cashier", itemName)
     ).toBeNull();
     expect(
-      buildOrderEdit(order(), editInput({ items: [] }), "Ana Cashier", describeItem)
+      buildOrderEdit(order(), editInput({ items: [] }), "Ana Cashier", itemName)
     ).toBeNull();
   });
 });

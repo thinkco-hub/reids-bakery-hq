@@ -91,7 +91,7 @@ describe("editOrder", () => {
           customerContact: "",
           items: [{ menuItemId: "B-101", name: "Butter Croissants", qty: 99, unitPrice: 120 }],
         },
-        (line) => `${line.qty} × ${line.menuItemId}`
+        (line) => line.menuItemId
       )
     );
 

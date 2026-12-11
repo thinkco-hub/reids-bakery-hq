@@ -101,13 +101,13 @@ export interface OrderEditResult {
 
 /**
  * The order edit as data: guard, field diff and history entry. The caller
- * supplies how a line reads, because names resolve against the catalogue.
+ * supplies the item name because names resolve against the catalogue.
  */
 export function buildOrderEdit(
   order: Order,
   input: EditOrderInput,
   editedBy: string,
-  describeItem: (line: OrderItem) => string
+  itemName: (line: OrderItem) => string
 ): OrderEditResult | null {
   const canSave = canSaveOrderEdit(order, {
     customerName: input.customerName,
@@ -124,7 +124,13 @@ export function buildOrderEdit(
     const contact = diffField("customerContact", "Contact number", order.customerContact || "", input.customerContact);
     if (contact) changes.push(contact);
   }
-  const items = diffLines("items", "Ordered items", order.items, input.items, describeItem);
+  const items = diffLines(
+    "items",
+    "Ordered items",
+    order.items,
+    input.items,
+    (line) => `${line.qty} × ${itemName(line)}`
+  );
   if (items) changes.push(items);
   if (changes.length === 0) return null;
 

@@ -108,12 +108,12 @@ export function useOrders({
      * Applies customer-detail and item edits to an order, appending a history
      * entry describing every changed field. Delivered orders keep their
      * recorded items (stock was already deducted at delivery). The screen
-     * supplies the item wording because names resolve against the catalogue.
+     * supplies the item name because names resolve against the catalogue.
      */
     const editOrder = (
       id: OrderId,
       input: EditOrderInput,
-      describeItem: (line: OrderItem) => string
+      itemName: (line: OrderItem) => string
     ) => {
       const order = orders.find((o) => o.id === id);
       if (!order) return;
@@ -121,7 +121,7 @@ export function useOrders({
         order,
         input,
         currentUser?.name || "Unknown",
-        describeItem
+        itemName
       );
       if (!result) return;
 

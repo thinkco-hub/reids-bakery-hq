@@ -206,7 +206,7 @@ interface OrderDetailProps {
   onEditOrder: (
     id: OrderId,
     input: EditOrderInput,
-    describeItem: (line: OrderItem) => string
+    itemName: (line: OrderItem) => string
   ) => void;
   onGoToProduction: () => void;
 }
