@@ -62,7 +62,7 @@
 /* The recipe editor's commit bar is fixed below lg; keep focused fields clear of it. */
 @media (max-width: 1023px) {
   main {
-    scroll-padding-bottom: 5.5rem;
+    scroll-padding-bottom: 10rem;
   }
 }
 

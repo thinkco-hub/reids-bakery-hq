@@ -21,7 +21,10 @@ export default function RecipeDetailRoute() {
 
   const saveAndReturn = (recipe: RecipeInput) => {
     saveRecipe(recipe);
-    openPath(PATH_BY_TAB.recipes, { replace: true });
+    openPath(PATH_BY_TAB.recipes, {
+      replace: true,
+      state: { savedRecipeName: recipe.name },
+    });
   };
 
   return (

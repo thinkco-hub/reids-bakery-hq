@@ -25,6 +25,8 @@ interface RecipesListProps {
   onEditRule: (data: PricingRuleInput) => void;
   onEdit: (recipe: Recipe) => void;
   onCreate: () => void;
+  /** Set after a save so the return to the list confirms what changed. */
+  savedMessage?: string;
 }
 
 export default function RecipesList({
@@ -35,6 +37,7 @@ export default function RecipesList({
   onEditRule,
   onEdit,
   onCreate,
+  savedMessage,
 }: RecipesListProps) {
   const headingId = useId();
   const [search, setSearch] = useState("");
@@ -60,6 +63,14 @@ export default function RecipesList({
   );
   return (
     <div className="max-w-6xl mx-auto animate-fadeIn pb-10 w-full">
+      {savedMessage && (
+        <p
+          role="status"
+          className="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-700"
+        >
+          {savedMessage}
+        </p>
+      )}
       <header className="mb-6 md:mb-8 flex flex-col md:flex-row md:justify-between md:items-end gap-4">
         <div>
           <h2 id={headingId} className="text-3xl font-bold text-ink">Recipes / BOM</h2>
@@ -181,7 +192,7 @@ export default function RecipesList({
                           ) : (
                             <>
                               <span aria-hidden="true" className="font-medium text-gray-400">—</span>
-                              <span className="sr-only">Not costed yet</span>
+                              <span className="sr-only">No ingredients</span>
                             </>
                           )}
                         </td>
@@ -191,7 +202,7 @@ export default function RecipesList({
                           ) : (
                             <>
                               <span aria-hidden="true" className="font-medium text-gray-400">—</span>
-                              <span className="sr-only">Not costed yet</span>
+                              <span className="sr-only">No ingredients</span>
                             </>
                           )}
                         </td>

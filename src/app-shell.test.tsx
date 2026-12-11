@@ -621,6 +621,7 @@ describe("recipe record routes", () => {
 
     await user.click(screen.getByRole("button", { name: "Save Recipe" }));
     await expectPath("/recipes");
+    expect(await screen.findByText("Butter Croissants saved.")).toBeInTheDocument();
 
     // The save replaced the editor entry. A push would put Back on a form that
     // has already been saved.
@@ -646,7 +647,7 @@ describe("recipe record routes", () => {
     await signInAsAdmin(user);
     await screen.findByRole("heading", { name: "Recipes / BOM" });
 
-    expect(screen.getAllByText("Not costed yet").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("No ingredients").length).toBeGreaterThan(0);
     expect(screen.queryByText("₱0.00")).not.toBeInTheDocument();
   });
 
@@ -663,6 +664,36 @@ describe("recipe record routes", () => {
     expect(margin).toHaveValue(95);
     expect(screen.getByText("95% margin")).toBeInTheDocument();
     expect(screen.getByText("Pricing rule updated to 95 percent.")).toBeInTheDocument();
+  });
+
+  it("blocks Save and names the row when an ingredient has no quantity", async () => {
+    const user = userEvent.setup();
+    renderShellAt("/recipes/B-101");
+    await signInAsAdmin(user);
+    await screen.findByText("Edit Recipe");
+
+    await user.click(screen.getByRole("button", { name: "+ Add Ingredient" }));
+    const select = screen.getByLabelText("Ingredient 5");
+    const option = Array.from(select.querySelectorAll("option")).find((o) => o.value !== "");
+    if (!option) throw new Error("No ingredient option");
+    await user.selectOptions(select, option.value);
+
+    expect(screen.getByRole("button", { name: "Save Recipe" })).toBeDisabled();
+    expect(screen.getByText(/a quantity for .+ to save/)).toBeInTheDocument();
+  });
+
+  it("asks before discarding edited fields", async () => {
+    const user = userEvent.setup();
+    renderShellAt("/recipes/B-101");
+    await signInAsAdmin(user);
+    await screen.findByText("Edit Recipe");
+
+    await user.type(screen.getByDisplayValue("Butter Croissants"), " XL");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    const dialog = await screen.findByRole("alertdialog");
+    await user.click(within(dialog).getByRole("button", { name: "Discard" }));
+    await expectPath("/recipes");
   });
 });
 

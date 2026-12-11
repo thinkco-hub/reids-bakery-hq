@@ -2,7 +2,6 @@ import React from "react";
 import { formatMoney } from "../../utils/money";
 import { recipePriceSummary } from "../../utils/pricing";
 import EmptyState from "../common/EmptyState";
-import Badge from "../common/Badge";
 import Button from "../common/Button";
 import type { IngredientStock, Recipe } from "../../types/domain";
 
@@ -60,6 +59,7 @@ export default function RecipeCardList({
             ingredients,
             targetMarginPercent
           );
+          const ingredientCount = recipe.ingredients.length;
           return (
             <article
               key={recipe.id}
@@ -79,29 +79,37 @@ export default function RecipeCardList({
                     {formatMoney(recipe.price)}
                   </p>
                   <p className="text-xs font-medium text-gray-500">actual price</p>
+                  {canViewIngredientCosts && hasBom && (
+                    <p
+                      className={`mt-1 text-xs font-bold tabular-nums ${
+                        delta >= 0 ? "text-green-700" : "text-red-700"
+                      }`}
+                    >
+                      {delta >= 0 ? "+" : ""}
+                      {formatMoney(delta)} {delta >= 0 ? "over" : "under"} suggested
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                {canViewIngredientCosts &&
-                  (hasBom ? (
-                    <>
-                      <span className="text-xs text-gray-600">
-                        Cost {formatMoney(costPerUnit)}
+                <span className="text-xs text-gray-600">
+                  {ingredientCount === 0
+                    ? "No ingredients"
+                    : `${ingredientCount} ingredient${ingredientCount === 1 ? "" : "s"}`}
+                </span>
+                {canViewIngredientCosts && hasBom && (
+                  <>
+                    <span className="text-xs text-gray-600">
+                      Cost {formatMoney(costPerUnit)}
+                    </span>
+                    <span className="text-xs text-gray-600">
+                      Suggested{" "}
+                      <span className="font-bold text-brand-strong">
+                        {formatMoney(suggested)}
                       </span>
-                      <span className="text-xs text-gray-600">
-                        Suggested{" "}
-                        <span className="font-bold text-brand-strong">
-                          {formatMoney(suggested)}
-                        </span>
-                      </span>
-                      <Badge family="micro" tone={delta >= 0 ? "success" : "danger"} size="xs">
-                        {delta >= 0 ? "+" : ""}
-                        {formatMoney(delta)}
-                      </Badge>
-                    </>
-                  ) : (
-                    <span className="text-xs font-medium text-gray-500">Not costed yet</span>
-                  ))}
+                    </span>
+                  </>
+                )}
                 <Button
                   size="sm"
                   variant="ghostBrand"

@@ -1,4 +1,5 @@
 import React from "react";
+import { useLocation } from "react-router";
 import RecipesList from "../components/recipes/RecipesList";
 import { RequireTab } from "../components/RequireAccess";
 import {
@@ -14,6 +15,10 @@ export default function RecipesRoute() {
   const { stockItems, pricingRules, updatePricingRule } = useCatalogueSlice();
   const ingredients = useVisibleIngredients();
   const canViewIngredientCosts = useCanViewIngredientCosts();
+  const location = useLocation();
+  const savedRecipeName = (
+    location.state as { savedRecipeName?: string } | null
+  )?.savedRecipeName;
 
   return (
     <RequireTab role={currentUser.role} tab="recipes">
@@ -25,6 +30,7 @@ export default function RecipesRoute() {
         onEditRule={updatePricingRule}
         onEdit={(recipe) => openPath(`${PATH_BY_TAB.recipes}/${recipe.id}`)}
         onCreate={() => openPath(`${PATH_BY_TAB.recipes}/new`)}
+        savedMessage={savedRecipeName ? `${savedRecipeName} saved.` : undefined}
       />
     </RequireTab>
   );
