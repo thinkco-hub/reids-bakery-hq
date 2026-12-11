@@ -639,6 +639,31 @@ describe("recipe record routes", () => {
     await expectPath("/recipes");
     expect(await screen.findByRole("heading", { name: "Recipes / BOM" })).toBeInTheDocument();
   });
+
+  it("marks a recipe without a bill of materials instead of pricing it at zero", async () => {
+    const user = userEvent.setup();
+    renderShellAt("/recipes");
+    await signInAsAdmin(user);
+    await screen.findByRole("heading", { name: "Recipes / BOM" });
+
+    expect(screen.getAllByText("Not costed yet").length).toBeGreaterThan(0);
+    expect(screen.queryByText("₱0.00")).not.toBeInTheDocument();
+  });
+
+  it("clamps a committed pricing rule to the range the price formula honours", async () => {
+    const user = userEvent.setup();
+    renderShellAt("/recipes");
+    await signInAsAdmin(user);
+    await screen.findByRole("heading", { name: "Recipes / BOM" });
+
+    const margin = screen.getByLabelText("Target margin percent");
+    fireEvent.change(margin, { target: { value: "200" } });
+    fireEvent.blur(margin);
+
+    expect(margin).toHaveValue(95);
+    expect(screen.getByText("95% margin")).toBeInTheDocument();
+    expect(screen.getByText("Pricing rule updated to 95 percent.")).toBeInTheDocument();
+  });
 });
 
 /**

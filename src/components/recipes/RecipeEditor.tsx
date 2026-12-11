@@ -1,4 +1,4 @@
-import React, { useId, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import SelectField from "../common/SelectField";
 import Button from "../common/Button";
 import { Cancel01Icon } from "../icons";
@@ -44,6 +44,22 @@ type RecipeEditorForm = Omit<RecipeInput, "yieldQty" | "ingredients" | "price" |
   qty: string | number;
   target: string | number;
   ingredients: Array<{ key: string; ingredientId: string; qty: string | number; unit: string }>;
+};
+
+/** The same required set gates the Save button and explains a blocked submit. */
+const missingFields = (form: RecipeEditorForm, hasBom: boolean) => {
+  const missing: Array<{ key: string; label: string }> = [];
+  if (!form.name) missing.push({ key: "name", label: "a recipe name" });
+  if (form.price === "") missing.push({ key: "price", label: "a price" });
+  if (form.qty === "") missing.push({ key: "qty", label: "an initial quantity" });
+  if (form.target === "") missing.push({ key: "target", label: "a target stock" });
+  if (!form.shelfLife) missing.push({ key: "shelfLife", label: "a shelf life" });
+  if (hasBom) {
+    if (!form.yieldQty || Number(form.yieldQty) <= 0)
+      missing.push({ key: "yieldQty", label: "a yield quantity" });
+    if (!form.yieldUnit) missing.push({ key: "yieldUnit", label: "a yield unit" });
+  }
+  return missing;
 };
 
 export default function RecipeEditor({
@@ -92,8 +108,16 @@ export default function RecipeEditor({
     null
   );
   const formErrorId = useId();
+  const formErrorRef = useRef<HTMLParagraphElement>(null);
   // A yield is required exactly while the recipe has a bill of materials.
   const hasBom = form.ingredients.some((line) => line.ingredientId && line.qty !== "");
+  const missing = missingFields(form, hasBom);
+
+  useEffect(() => {
+    if (!formError) return;
+    formErrorRef.current?.scrollIntoView({ block: "center" });
+    formErrorRef.current?.focus();
+  }, [formError]);
 
   const [marginTiers, setMarginTiers] = useState<Array<number | "">>(() => {
     const base = Number(pricingRules.targetMarginPercent) || 40;
@@ -155,17 +179,6 @@ export default function RecipeEditor({
         qty: parseFloat(String(l.qty)) || 0,
         unit: l.unit,
       }));
-    const missing: Array<{ key: string; label: string }> = [];
-    if (!form.name) missing.push({ key: "name", label: "a recipe name" });
-    if (form.price === "") missing.push({ key: "price", label: "a price" });
-    if (form.qty === "") missing.push({ key: "qty", label: "an initial quantity" });
-    if (form.target === "") missing.push({ key: "target", label: "a target stock" });
-    if (!form.shelfLife) missing.push({ key: "shelfLife", label: "a shelf life" });
-    if (hasBom) {
-      if (!form.yieldQty || Number(form.yieldQty) <= 0)
-        missing.push({ key: "yieldQty", label: "a yield quantity" });
-      if (!form.yieldUnit) missing.push({ key: "yieldUnit", label: "a yield unit" });
-    }
     if (missing.length > 0) {
       setFormError({
         message: `Recipe not saved — add ${joinLabels(missing.map((m) => m.label))}.`,
@@ -195,7 +208,7 @@ export default function RecipeEditor({
   const describedBy = formError ? formErrorId : undefined;
 
   return (
-    <div className="max-w-6xl mx-auto animate-fadeIn pb-10 w-full">
+    <div className="max-w-6xl mx-auto animate-fadeIn pb-24 lg:pb-10 w-full">
       <nav aria-label="Breadcrumb" className="mb-6">
         <ol className="flex items-center text-[0.9375rem] text-gray-500 font-medium tracking-wide">
           <li>
@@ -215,6 +228,8 @@ export default function RecipeEditor({
         {formError && (
           <p
             id={formErrorId}
+            ref={formErrorRef}
+            tabIndex={-1}
             role="alert"
             className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"
           >
@@ -268,6 +283,20 @@ export default function RecipeEditor({
                     className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none text-gray-800"
                     required
                   />
+                  {canViewIngredientCosts && (
+                    <p className="mt-1 text-xs text-gray-500">
+                      {hasBom ? (
+                        <>
+                          Cost/unit {formatMoney(costPerUnit)} · Suggested{" "}
+                          <span className="font-bold text-brand-strong">
+                            {formatMoney(suggestedPrice(costPerUnit, pricingRules.targetMarginPercent))}
+                          </span>
+                        </>
+                      ) : (
+                        "Not costed yet"
+                      )}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label htmlFor={qtyFieldId} className="block text-sm font-semibold text-gray-700 mb-1">Initial Qty on Hand</label>
@@ -470,11 +499,11 @@ export default function RecipeEditor({
               </div>
             )}
 
-            <div className="flex gap-3 lg:shrink-0">
+            <div className="fixed inset-x-0 bottom-0 z-10 flex gap-3 border-t border-gray-200 bg-cream/95 px-4 py-3 backdrop-blur-sm md:px-8 lg:static lg:z-auto lg:shrink-0 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
               <Button type="button" variant="secondary" size="lg" className="flex-1" onClick={onCancel}>
                 Cancel
               </Button>
-              <Button type="submit" size="lg" className="flex-1">
+              <Button type="submit" size="lg" className="flex-1" disabled={missing.length > 0}>
                 Save Recipe
               </Button>
             </div>

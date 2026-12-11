@@ -21,3 +21,28 @@ export function suggestedPrice(
   if (margin >= 1) return costPerUnit;
   return costPerUnit / (1 - margin);
 }
+
+/** The Pricing Rule input clamps to the same 0–95 range the price formula honours. */
+export function clampMarginPercent(value: string | number): number {
+  return Math.min(Math.max(parseFloat(String(value)) || 0, 0), 95);
+}
+
+export interface RecipePriceSummary {
+  /** False when the recipe has no bill of materials, so cost and suggested price are unknown. */
+  hasBom: boolean;
+  costPerUnit: number;
+  suggested: number;
+  delta: number;
+}
+
+/** One reading of a recipe's cost position, shared by the list table and the compact cards. */
+export function recipePriceSummary(
+  recipe: Recipe,
+  ingredients: IngredientStock[],
+  targetMarginPercent: number | ""
+): RecipePriceSummary {
+  const hasBom = recipe.ingredients.length > 0;
+  const { costPerUnit } = computeRecipeCost(recipe, ingredients);
+  const suggested = suggestedPrice(costPerUnit, targetMarginPercent);
+  return { hasBom, costPerUnit, suggested, delta: Number(recipe.price) - suggested };
+}
