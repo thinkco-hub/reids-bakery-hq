@@ -9,6 +9,7 @@ import {
   computeAmountDue,
   computeOrderTotal,
   isPayableAmount,
+  isValidDeliveryDate,
 } from "../utils/orders";
 import type {
   AuditActionType,
@@ -156,6 +157,7 @@ export function useOrders({
       id: OrderId,
       { deliveryDate, assignedTo }: OrderDeliveryInput
     ) => {
+      if (!isValidDeliveryDate(deliveryDate)) return;
       patchOrder(id, { deliveryDate, assignedTo });
       logOrderEvent("order.delivery_scheduled", id, `Scheduled delivery for order ${id} on ${deliveryDate}`);
     };

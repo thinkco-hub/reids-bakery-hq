@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import InventoryView from "../components/views/InventoryView";
 import RestockModal from "../components/inventory/RestockModal";
 import { useAnnounce } from "../components/common/Announcer";
@@ -9,33 +9,63 @@ import {
   useVisibleIngredients,
 } from "../store/slices";
 import { useShell } from "./shell";
+import type { RestockCategory, RestockModalState } from "../types/domain";
+
+const EMPTY_RESTOCK_MODAL: RestockModalState = {
+  isOpen: false,
+  category: "menu",
+  selectedItemId: "",
+  amountToAdd: "",
+};
 
 export default function InventoryRoute() {
   const { currentUser, goToTab } = useShell();
   const {
     stockItems,
     restockReminders,
-    restockModal,
-    setRestockModal,
+    restockItem,
     addIngredient,
     updateIngredient,
     addRestockReminder,
     toggleReminderDone,
-    openRestock,
-    handleRestockQuickAdd,
-    closeRestockModal,
-    submitRestock,
-    restockItems,
-    isRestockConfirmDisabled,
   } = useCatalogueSlice();
   const canViewIngredients = useCanViewIngredients();
   const visibleIngredients = useVisibleIngredients();
   const announce = useAnnounce();
+  const [restockModal, setRestockModal] = useState<RestockModalState>(EMPTY_RESTOCK_MODAL);
+
+  const restockItems = restockModal.category === "menu" ? stockItems : visibleIngredients;
+  const isRestockConfirmDisabled =
+    !restockModal.selectedItemId ||
+    !restockModal.amountToAdd ||
+    parseInt(restockModal.amountToAdd) <= 0;
+
+  const openRestock = (category: RestockCategory, itemId = "") => {
+    const items = category === "menu" ? stockItems : visibleIngredients;
+    setRestockModal({
+      isOpen: true,
+      category,
+      selectedItemId: itemId || items[0]?.id || "",
+      amountToAdd: "",
+    });
+  };
+
+  const handleRestockQuickAdd = (delta: number) => {
+    setRestockModal((prev) => ({
+      ...prev,
+      amountToAdd: (parseInt(prev.amountToAdd || "0") + delta).toString(),
+    }));
+  };
+
+  const closeRestockModal = () => setRestockModal(EMPTY_RESTOCK_MODAL);
 
   const confirmRestock = () => {
+    const amount = parseInt(restockModal.amountToAdd);
+    if (isNaN(amount) || amount <= 0) return;
     const item = restockItems.find((entry) => entry.id === restockModal.selectedItemId);
-    submitRestock();
-    if (item) announce(`Restocked ${item.name} by ${restockModal.amountToAdd}.`);
+    restockItem(restockModal.category, restockModal.selectedItemId, amount);
+    if (item) announce(`Restocked ${item.name} by ${amount}.`);
+    closeRestockModal();
   };
 
   return (
@@ -59,10 +89,10 @@ export default function InventoryRoute() {
           modal={restockModal}
           items={restockItems}
           onItemChange={(itemId) =>
-            setRestockModal({ ...restockModal, selectedItemId: itemId })
+            setRestockModal((prev) => ({ ...prev, selectedItemId: itemId }))
           }
           onAmountChange={(amount) =>
-            setRestockModal({ ...restockModal, amountToAdd: amount })
+            setRestockModal((prev) => ({ ...prev, amountToAdd: amount }))
           }
           onQuickAdd={handleRestockQuickAdd}
           onClose={closeRestockModal}

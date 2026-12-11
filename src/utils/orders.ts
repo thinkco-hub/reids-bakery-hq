@@ -1,3 +1,4 @@
+import { todayISO } from "./dates";
 import { buildEditHistoryEntry, diffField, diffLines } from "./editHistory";
 import { roundMoney } from "./money";
 import type {
@@ -76,6 +77,11 @@ export function toContactDigits(value: string): string {
 
 export function isValidCustomerContact(value: string): boolean {
   return value.length === CUSTOMER_CONTACT_DIGITS && /^\d+$/.test(value);
+}
+
+/** A delivery promise must fall after today; checkout and scheduling share it. */
+export function isValidDeliveryDate(deliveryDate: string, clock: Date = new Date()): boolean {
+  return deliveryDate > todayISO(clock);
 }
 
 /** Whether an order edit is submittable; the edit modal's disabled state and

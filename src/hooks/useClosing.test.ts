@@ -17,20 +17,32 @@ function mountClosing() {
 
   return {
     expenses: () => view.result.current.expenses,
-    add: (amount: number) =>
+    add: (amount: number, date = "2026-10-23") =>
       act(() =>
         view.result.current.addExpense({
-          date: "2026-10-23",
+          date,
           description: "Flour delivery",
           amount,
         })
       ),
     remove: (id: string) => act(() => view.result.current.deleteExpense(id)),
+    close: (date = "2026-10-23") =>
+      act(() =>
+        view.result.current.closeDay({
+          date,
+          grossSales: 0,
+          totalExpenses: 0,
+          netProfit: 0,
+        })
+      ),
   };
 }
 
 const expenseEvents = () =>
   getAuditLog().filter((entry) => entry.action === "closing.expense_added");
+
+const deleteEvents = () =>
+  getAuditLog().filter((entry) => entry.action === "closing.expense_deleted");
 
 describe("addExpense amount bound", () => {
   it("logs a positive expense", () => {
@@ -56,5 +68,27 @@ describe("addExpense amount bound", () => {
     add(100);
 
     expect(expenses().map((expense) => expense.id)).toEqual(["EXP-0002", "EXP-0003"]);
+  });
+});
+
+describe("closed-day guard", () => {
+  it("refuses an expense added to a closed date", () => {
+    const { expenses, add, close } = mountClosing();
+    close();
+    add(350);
+
+    expect(expenses()).toHaveLength(0);
+    expect(expenseEvents()).toHaveLength(0);
+  });
+
+  it("refuses deleting an expense after its date is closed", () => {
+    const { expenses, add, remove, close } = mountClosing();
+    add(350);
+    const id = expenses()[0].id;
+    close();
+    remove(id);
+
+    expect(expenses()).toHaveLength(1);
+    expect(deleteEvents()).toHaveLength(0);
   });
 });

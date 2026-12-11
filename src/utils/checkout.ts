@@ -1,7 +1,7 @@
 import { todayISO } from "./dates";
 import { buildEditHistoryEntry, diffField, diffLines } from "./editHistory";
 import { roundMoney } from "./money";
-import { isValidCustomerContact } from "./orders";
+import { isValidCustomerContact, isValidDeliveryDate } from "./orders";
 import type {
   CartItem,
   CheckoutError,
@@ -39,7 +39,7 @@ export function validateCheckout(
   if (!state.customerName.trim()) errors.push("customer-name");
   if (!isValidCustomerContact(state.customerContact)) errors.push("customer-contact");
   if (!state.paymentMethod) errors.push("payment-method");
-  if (state.saleType === "Order" && !(state.deliveryDate > todayISO(clock))) {
+  if (state.saleType === "Order" && !isValidDeliveryDate(state.deliveryDate, clock)) {
     errors.push("delivery-date");
   }
   return { isValid: errors.length === 0, errors };
