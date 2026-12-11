@@ -101,6 +101,7 @@ describe("ingredient projection", () => {
     );
     expect(screen.queryByText("COGS / Unit")).not.toBeInTheDocument();
     expect(screen.queryByText("Suggested Price")).not.toBeInTheDocument();
+    expect(screen.queryByText("Pricing Rule")).not.toBeInTheDocument();
     // The catalogue record still lists the recipe under its own name.
     expect(screen.getAllByText("Butter Croissants").length).toBeGreaterThan(0);
   });

@@ -59,6 +59,13 @@
   }
 }
 
+/* The recipe editor's commit bar is fixed below lg; keep focused fields clear of it. */
+@media (max-width: 1023px) {
+  main {
+    scroll-padding-bottom: 5.5rem;
+  }
+}
+
 /* Restores the fade-in entrance animation that was lost when the project
    migrated to Tailwind CSS v4 (animate-fadeIn is used across the app).
    Keyframes live inside @theme so Tailwind emits them with the utility.
