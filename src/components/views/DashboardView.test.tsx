@@ -37,7 +37,7 @@ function renderDashboard(sales: Sale[], orders: Order[] = []) {
       <DashboardView
         orders={orders}
         clients={[]}
-        sales={sales}
+        reportSales={sales}
         lowStockAlerts={[]}
         pendingOrdersCount={0}
         readyOrdersCount={0}

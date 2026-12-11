@@ -24,7 +24,7 @@ function Harness() {
   return (
     <AnnouncerProvider>
       <EndOfDayClosing
-        sales={[]}
+        reportSales={[]}
         expenses={expenses}
         dayClosings={dayClosings}
         onAddExpense={(data) =>

@@ -2,20 +2,18 @@ import React from "react";
 import ReceiptModal from "../components/pos/ReceiptModal";
 import ReportsDashboard from "../components/reports/ReportsDashboard";
 import { RequireTab } from "../components/RequireAccess";
-import { useCatalogueSlice, useOrdersSlice, usePosSlice } from "../store/slices";
+import { useCatalogueSlice, useSalesSlice } from "../store/slices";
 import { useShell } from "./shell";
 
 export default function ReportsRoute() {
   const { currentUser } = useShell();
-  const { sales, editSale, receipt, setReceipt } = usePosSlice();
-  const { orders } = useOrdersSlice();
+  const { reportSales, editSale, receipt, setReceipt } = useSalesSlice();
   const { posProducts } = useCatalogueSlice();
 
   return (
     <RequireTab role={currentUser.role} tab="reports-dashboard">
       <ReportsDashboard
-        sales={sales}
-        orders={orders}
+        reportSales={reportSales}
         products={posProducts}
         onReprintSale={setReceipt}
         onSaveSaleEdit={editSale}

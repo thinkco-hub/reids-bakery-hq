@@ -20,8 +20,8 @@ import type { Client, NavTabId, Order, Quantity, Sale } from "../../types/domain
 interface DashboardViewProps {
   orders: Order[];
   clients: Client[];
-  /** The sale ledger, so Today's Revenue matches the Reports screens. */
-  sales: Sale[];
+  /** The Sale ledger projected for reporting, so Today's Revenue matches Reports. */
+  reportSales: Sale[];
   /** Merged finished-goods and raw-material stock below target. */
   lowStockAlerts: Array<{
     id: string;
@@ -39,7 +39,7 @@ interface DashboardViewProps {
 export default function DashboardView({
   orders,
   clients,
-  sales,
+  reportSales,
   lowStockAlerts,
   pendingOrdersCount,
   readyOrdersCount,
@@ -50,7 +50,7 @@ export default function DashboardView({
   const todayLabel = formatDate(today);
   const todayKey = toISODate(today);
   const yesterdayKey = addDaysISO(todayKey, -1);
-  const revenueByDay = getRevenueByDay(sales);
+  const revenueByDay = getRevenueByDay(reportSales);
   const revenueOn = (date: string) =>
     revenueByDay.find((entry) => entry.date === date)?.revenue ?? 0;
   const todayRevenue = revenueOn(todayKey);

@@ -5,6 +5,7 @@ import { useClosing } from "../hooks/useClosing";
 import { useOrders } from "../hooks/useOrders";
 import { usePos } from "../hooks/usePos";
 import { useProduction } from "../hooks/useProduction";
+import { useSales } from "../hooks/useSales";
 import type {
   CatalogueItem,
   Client,
@@ -36,6 +37,7 @@ export type CatalogueSlice = ReturnType<typeof useCatalogue>;
 export type ClientsSlice = ReturnType<typeof useClients>;
 export type ProductionSlice = ReturnType<typeof useProduction>;
 export type OrdersSlice = ReturnType<typeof useOrders>;
+export type SalesSlice = ReturnType<typeof useSales>;
 export type ClosingSlice = ReturnType<typeof useClosing>;
 export type PosSlice = ReturnType<typeof usePos>;
 
@@ -49,6 +51,7 @@ export const CatalogueContext = createContext<CatalogueSlice | null>(null);
 export const ClientsContext = createContext<ClientsSlice | null>(null);
 export const ProductionContext = createContext<ProductionSlice | null>(null);
 export const OrdersContext = createContext<OrdersSlice | null>(null);
+export const SalesContext = createContext<SalesSlice | null>(null);
 export const ClosingContext = createContext<ClosingSlice | null>(null);
 export const PosContext = createContext<PosSlice | null>(null);
 
@@ -62,8 +65,9 @@ interface BakeryProviderProps {
  * Calls every feature hook once and exposes the slices. It lives above the
  * router outlet, so swapping routes changes what reads the state, never the
  * state itself. The hooks are ordered by dependency: the catalogue feeds stock
- * movements to orders, production and closing, and the POS reads its products
- * from the same records.
+ * movements to orders, production and closing; orders feed the sales reporting
+ * view; and the POS reads its products from the catalogue and records through
+ * sales.
  */
 export function BakeryProvider({ currentUser, seed, children }: BakeryProviderProps) {
   const catalogue = useCatalogue({
@@ -85,6 +89,11 @@ export function BakeryProvider({ currentUser, seed, children }: BakeryProviderPr
     currentUser,
     orders: seed?.orders,
   });
+  const sales = useSales({
+    currentUser,
+    orders: orders.orders,
+    sales: seed?.sales,
+  });
   const closing = useClosing({
     applyCountedQty: catalogue.applyCountedQty,
     applyPendingCounts: catalogue.applyPendingCounts,
@@ -95,8 +104,8 @@ export function BakeryProvider({ currentUser, seed, children }: BakeryProviderPr
     posProducts: catalogue.posProducts,
     createOrderFromSale: orders.createOrderFromSale,
     deductOrderLines: catalogue.deductOrderLines,
-    currentUser,
-    sales: seed?.sales,
+    recordSale: sales.recordSale,
+    setReceipt: sales.setReceipt,
   });
 
   return (
@@ -105,9 +114,11 @@ export function BakeryProvider({ currentUser, seed, children }: BakeryProviderPr
         <ClientsContext.Provider value={clients}>
           <ProductionContext.Provider value={production}>
             <OrdersContext.Provider value={orders}>
-              <ClosingContext.Provider value={closing}>
-                <PosContext.Provider value={pos}>{children}</PosContext.Provider>
-              </ClosingContext.Provider>
+              <SalesContext.Provider value={sales}>
+                <ClosingContext.Provider value={closing}>
+                  <PosContext.Provider value={pos}>{children}</PosContext.Provider>
+                </ClosingContext.Provider>
+              </SalesContext.Provider>
             </OrdersContext.Provider>
           </ProductionContext.Provider>
         </ClientsContext.Provider>

@@ -5,7 +5,7 @@ import {
   useCatalogueSlice,
   useClientsSlice,
   useOrdersSlice,
-  usePosSlice,
+  useSalesSlice,
   useVisibleIngredients,
 } from "../store/slices";
 import { useShell } from "./shell";
@@ -14,7 +14,7 @@ export default function DashboardRoute() {
   const { currentUser, goToTab } = useShell();
   const { orders } = useOrdersSlice();
   const { clients } = useClientsSlice();
-  const { sales } = usePosSlice();
+  const { reportSales } = useSalesSlice();
   const { stockItems } = useCatalogueSlice();
   const ingredients = useVisibleIngredients();
 
@@ -29,7 +29,7 @@ export default function DashboardRoute() {
       <DashboardView
         orders={orders}
         clients={clients}
-        sales={sales}
+        reportSales={reportSales}
         lowStockAlerts={lowStockAlerts}
         pendingOrdersCount={pendingOrdersCount}
         readyOrdersCount={readyOrdersCount}

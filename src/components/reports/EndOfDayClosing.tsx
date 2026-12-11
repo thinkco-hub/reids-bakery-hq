@@ -15,7 +15,7 @@ import type { FormEvent } from "react";
 import type { DayClosing, Expense, ExpenseData, ExpenseId, Sale, DayClosingData } from "../../types/domain";
 
 interface EndOfDayClosingProps {
-  sales: Sale[];
+  reportSales: Sale[];
   expenses: Expense[];
   dayClosings: DayClosing[];
   onAddExpense: (data: ExpenseData) => void;
@@ -24,7 +24,7 @@ interface EndOfDayClosingProps {
 }
 
 export default function EndOfDayClosing({
-  sales,
+  reportSales,
   expenses,
   dayClosings,
   onAddExpense,
@@ -50,7 +50,10 @@ export default function EndOfDayClosing({
     expensesHeadingRef.current?.focus();
   }, [pendingExpense, confirmingClose]);
 
-  const closing = useMemo(() => computeDailyClosing(date, sales, expenses), [date, sales, expenses]);
+  const closing = useMemo(
+    () => computeDailyClosing(date, reportSales, expenses),
+    [date, reportSales, expenses]
+  );
   const alreadyClosed = dayClosings.find((c) => c.date === date);
   const paymentBreakdown = useMemo(() => getRevenueByPaymentMethod(closing.daySales), [closing.daySales]);
 

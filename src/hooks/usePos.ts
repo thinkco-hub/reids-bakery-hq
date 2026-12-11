@@ -1,28 +1,22 @@
 import { useMemo, useState } from "react";
-import { recordAuditEvent } from "../utils/auditLog";
 import {
   buildSale,
-  buildSaleEdit,
   computeSaleTotals,
   toOrderLines,
   validateCheckout,
 } from "../utils/checkout";
 import { todayISO } from "../utils/dates";
-import { formatMoney } from "../utils/money";
 import { toContactDigits } from "../utils/orders";
 import type {
   CartItem,
   ConfirmModalState,
-  EditSaleInput,
   OrderId,
   OrderItem,
   PosCategory,
   PosProduct,
   Sale,
-  SaleId,
   SaleType,
   TicketCustomer,
-  User,
 } from "../types/domain";
 
 const EMPTY_CONFIRM_MODAL: ConfirmModalState = {
@@ -50,22 +44,25 @@ interface UsePosOptions {
    * Injected by the app shell so stock updates stay with their one owner.
    */
   deductOrderLines: (lines: OrderItem[]) => void;
-  currentUser: User | null;
-  /** Seeded sales; a test fixture replaces the empty ledger. */
-  sales?: Sale[];
+  /**
+   * Sales-owned ledger write for the completed sale. Injected by the app shell
+   * so the ledger stays with its one owner.
+   */
+  recordSale: (sale: Sale) => void;
+  /** Sales-owned receipt opened after checkout. */
+  setReceipt: (sale: Sale | null) => void;
 }
 
 /**
- * Owns the POS feature: product category and text filters, cart, the customer
- * attached to the open ticket, checkout confirmation modal, completed sales and
- * receipts.
+ * Owns the POS ticket: product filters, cart, the attached customer and the
+ * checkout that hands a completed sale to Sales and opens its receipt.
  */
 export function usePos({
   posProducts,
   createOrderFromSale,
   deductOrderLines,
-  currentUser,
-  sales: seededSales,
+  recordSale,
+  setReceipt,
 }: UsePosOptions) {
   const [posCategory, setPosCategory] = useState<PosCategory>("All");
   const [posSearch, setPosSearch] = useState("");
@@ -86,8 +83,6 @@ export function usePos({
    */
   const [isTicketViewOpen, setIsTicketViewOpen] = useState(false);
   const [confirmModal, setConfirmModal] = useState<ConfirmModalState>(EMPTY_CONFIRM_MODAL);
-  const [sales, setSales] = useState<Sale[]>(seededSales ?? []);
-  const [receipt, setReceipt] = useState<Sale | null>(null);
 
   // One memoized slice object: a search keystroke re-renders POS consumers,
   // never the catalogue, orders or closing screens.
@@ -182,18 +177,7 @@ export function usePos({
       const finalSale: Sale =
         sale.type === "Order" ? { ...sale, orderId: createOrderFromSale(sale) } : sale;
 
-      setSales((prev) => [finalSale, ...prev]);
-      if (currentUser) {
-        recordAuditEvent({
-          userId: currentUser.id,
-          userName: currentUser.name,
-          userRole: currentUser.role,
-          action: "sale.completed",
-          entityType: "Sale",
-          entityId: finalSale.id,
-          details: `${finalSale.type} sale ${finalSale.id} completed (${finalSale.items.length} line${finalSale.items.length === 1 ? "" : "s"}, ${formatMoney(finalSale.total)}, ${finalSale.paymentMethod})`,
-        });
-      }
+      recordSale(finalSale);
       // A linked order's stock waits for delivery (markOrderDelivered); a
       // walk-in's goods leave stock now (FR-8).
       if (!finalSale.orderId) deductOrderLines(toOrderLines(finalSale.items));
@@ -203,32 +187,6 @@ export function usePos({
       setIsTicketViewOpen(false);
       setConfirmModal(EMPTY_CONFIRM_MODAL);
       setReceipt(finalSale);
-    };
-
-    /**
-     * Edits a walk-in sale's customer details or items from the sales log,
-     * appending a history entry per changed field. Linked sales are refused:
-     * their order is the only editor. Totals are recomputed from the saved
-     * lines; reports, CSV export and reprinted receipts follow.
-     */
-    const editSale = (id: SaleId, input: EditSaleInput) => {
-      const sale = sales.find((s) => s.id === id);
-      if (!sale) return;
-      const result = buildSaleEdit(sale, input, currentUser?.name || "Unknown");
-      if (!result) return;
-
-      setSales((prev) => prev.map((s) => (s.id === id ? result.sale : s)));
-      if (currentUser) {
-        recordAuditEvent({
-          userId: currentUser.id,
-          userName: currentUser.name,
-          userRole: currentUser.role,
-          action: "sale.edited",
-          entityType: "Sale",
-          entityId: id,
-          details: `Edited sale ${id}: ${result.changes.map((c) => `${c.label} "${c.from}" -> "${c.to}"`).join("; ")}`,
-        });
-      }
     };
 
     const updateConfirmField = (
@@ -299,10 +257,6 @@ export function usePos({
       setSaleType,
       closeConfirmModal,
       completeSale,
-      editSale,
-      sales,
-      receipt,
-      setReceipt,
       todayISO: today,
       isConfirmOrderDisabled,
       checkoutErrors,
@@ -316,11 +270,10 @@ export function usePos({
     isCustomerPickerOpen,
     isTicketViewOpen,
     confirmModal,
-    sales,
-    receipt,
     posProducts,
     createOrderFromSale,
     deductOrderLines,
-    currentUser,
+    recordSale,
+    setReceipt,
   ]);
 }

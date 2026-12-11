@@ -5,7 +5,7 @@ import ReceiptModal from "../components/pos/ReceiptModal";
 import TicketCustomerInput from "../components/pos/TicketCustomerInput";
 import PosView from "../components/views/PosView";
 import { RequireTab } from "../components/RequireAccess";
-import { useClientsSlice, usePosSlice } from "../store/slices";
+import { useClientsSlice, usePosSlice, useSalesSlice } from "../store/slices";
 import { canAccessTab } from "../utils/permissions";
 import { useShell } from "./shell";
 
@@ -42,11 +42,10 @@ export default function PosRoute() {
     isCustomerPickerOpen,
     closeCustomerPicker,
     attachTicketCustomer,
-    receipt,
-    setReceipt,
     customerDraft,
     updateCustomerDraft,
   } = usePosSlice();
+  const { receipt, setReceipt } = useSalesSlice();
   const { clients, addClient } = useClientsSlice();
 
   // The roster overlay is the one the top bar can open too; RequireAccess
