@@ -68,7 +68,7 @@ export default function AuditLogsView() {
   });
 
   const today = todayISO();
-  const hasFilters = !!search || !!dateFilter;
+  const hasFilters = !!search || (!!dateFilter && dateFilter !== today);
 
   return (
     <div className="max-w-6xl mx-auto animate-fadeIn pb-10 w-full">
@@ -118,7 +118,13 @@ export default function AuditLogsView() {
       {filtered.length === 0 ? (
         <div className="bg-white rounded-lg shadow-sm border border-gray-200">
           <EmptyState
-            title={hasFilters ? "No activity found for the selected filters." : "No activity logged yet."}
+            title={
+              hasFilters
+                ? "No activity found for the selected filters."
+                : dateFilter
+                  ? "No activity logged today."
+                  : "No activity logged yet."
+            }
             hint={hasFilters ? "Try another date or clear the search." : undefined}
             action={
               hasFilters ? (
