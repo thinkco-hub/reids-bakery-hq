@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildOrderEdit, canSaveOrderEdit } from "./orders";
+import { addDaysISO, todayISO } from "./dates";
+import { buildOrderEdit, canSaveOrderEdit, isValidDeliveryDate } from "./orders";
 import type { EditOrderInput, Order, OrderItem } from "../types/domain";
 
 const order = (overrides: Partial<Order> = {}): Order => ({
@@ -34,6 +35,24 @@ const editInput = (overrides: Partial<EditOrderInput> = {}): EditOrderInput => (
 });
 
 const itemName = (line: OrderItem) => line.name ?? line.menuItemId;
+
+describe("isValidDeliveryDate", () => {
+  const clock = new Date(2026, 9, 23, 10);
+  const today = todayISO(clock);
+
+  it("accepts a date after the clock's day", () => {
+    expect(isValidDeliveryDate(addDaysISO(today, 1), clock)).toBe(true);
+  });
+
+  it("refuses today and earlier dates", () => {
+    expect(isValidDeliveryDate(today, clock)).toBe(false);
+    expect(isValidDeliveryDate(addDaysISO(today, -1), clock)).toBe(false);
+  });
+
+  it("refuses an empty value", () => {
+    expect(isValidDeliveryDate("", clock)).toBe(false);
+  });
+});
 
 describe("canSaveOrderEdit", () => {
   it("accepts a walk-in edit with a name, a full contact and one line", () => {

@@ -151,10 +151,13 @@ export function useClosing({
     };
 
     // --- EXPENSES & END-OF-DAY CLOSING (FR-8.1) ---
+    const isDayClosed = (date: string) =>
+      dayClosings.some((closing) => closing.date === date);
+
     const addExpense = (data: ExpenseData) => {
       // The bound lives here, not in the form: the closing totals and the audit
       // entry below both take the amount as given.
-      if (!isPayableAmount(data.amount)) return;
+      if (isDayClosed(data.date) || !isPayableAmount(data.amount)) return;
       const id: ExpenseId = nextRecordId(
         "EXP",
         expenses.map((expense) => expense.id),
@@ -165,12 +168,14 @@ export function useClosing({
     };
 
     const deleteExpense = (id: ExpenseId) => {
+      const expense = expenses.find((e) => e.id === id);
+      if (!expense || isDayClosed(expense.date)) return;
       setExpenses((prev) => prev.filter((e) => e.id !== id));
       logClosingEvent("closing.expense_deleted", "Expense", id, `Deleted expense ${id}`);
     };
 
     const closeDay = (data: DayClosingData) => {
-      if (dayClosings.some((c) => c.date === data.date)) return;
+      if (isDayClosed(data.date)) return;
       const id = nextRecordId(
         "EOD",
         dayClosings.map((closing) => closing.id),

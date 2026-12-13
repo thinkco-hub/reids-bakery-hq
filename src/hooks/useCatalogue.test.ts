@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { initialUsers } from "../data/initialUsers";
+import { getAuditLog } from "../utils/auditLog";
 import { computeClosingInventory } from "../utils/closingInventory";
 import { useCatalogue } from "./useCatalogue";
 import { useProduction } from "./useProduction";
@@ -118,7 +119,29 @@ describe("catalogue projections", () => {
   });
 });
 
+const restockEvents = () =>
+  getAuditLog().filter((entry) => entry.action === "inventory.restocked");
+
 describe("catalogue stock movements", () => {
+  it("restocks a menu item through the command and audits the write", () => {
+    const { result } = mountCatalogue();
+
+    act(() => result.current.restockItem("menu", "B-101", 5));
+
+    expect(result.current.stockItems.find((item) => item.id === "B-101")?.qty).toBe(15);
+    expect(restockEvents()).toHaveLength(1);
+  });
+
+  it("refuses a non-positive restock amount", () => {
+    const { result } = mountCatalogue();
+
+    act(() => result.current.restockItem("menu", "B-101", 0));
+    act(() => result.current.restockItem("menu", "B-101", -5));
+
+    expect(result.current.stockItems.find((item) => item.id === "B-101")?.qty).toBe(10);
+    expect(restockEvents()).toHaveLength(0);
+  });
+
   it("deducts a tracked item's stock on the record the POS sells", () => {
     const { result } = mountCatalogue();
 

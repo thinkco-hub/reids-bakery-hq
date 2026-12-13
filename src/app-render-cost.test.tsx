@@ -3,7 +3,16 @@ import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { initialUsers } from "./data/initialUsers";
 import { useNavigation } from "./hooks/useNavigation";
+import { BakeryProvider } from "./store/BakeryProvider";
+import {
+  useCatalogueSlice,
+  useClosingSlice,
+  useOrdersSlice,
+  usePosSlice,
+  useProductionSlice,
+} from "./store/slices";
 import { setFinePointer, setViewportWidth } from "./test/media";
 import { renderShell, signInAsCashier } from "./test/render-shell";
 
@@ -93,6 +102,86 @@ function LayoutProbe() {
   const { canUseSidebarRail, isPhoneViewport } = useNavigation();
   return <div data-testid="layout-state">{`${canUseSidebarRail}:${isPhoneViewport}`}</div>;
 }
+
+const admin = initialUsers.find((u) => u.email === "admin@rbc.test") ?? initialUsers[0];
+
+const sliceCommits = { orders: 0, production: 0, closing: 0, pos: 0 };
+
+function OrdersProbe() {
+  useOrdersSlice();
+  useEffect(() => {
+    sliceCommits.orders += 1;
+  });
+  return null;
+}
+
+function ProductionProbe() {
+  useProductionSlice();
+  useEffect(() => {
+    sliceCommits.production += 1;
+  });
+  return null;
+}
+
+function ClosingProbe() {
+  useClosingSlice();
+  useEffect(() => {
+    sliceCommits.closing += 1;
+  });
+  return null;
+}
+
+function PosProbe() {
+  usePosSlice();
+  useEffect(() => {
+    sliceCommits.pos += 1;
+  });
+  return null;
+}
+
+function CatalogueQtyProbe() {
+  const { ingredients } = useCatalogueSlice();
+  return <span data-testid="ingredient-qty">{ingredients[0]?.qty}</span>;
+}
+
+function RestockTrigger() {
+  const { restockItem, ingredients } = useCatalogueSlice();
+  return (
+    <button type="button" onClick={() => restockItem("ingredient", ingredients[0].id, 1)}>
+      Restock ingredient
+    </button>
+  );
+}
+
+describe("catalogue command seam", () => {
+  it("commits zero non-catalogue slices for an ingredient restock", async () => {
+    const user = userEvent.setup();
+    render(
+      <BakeryProvider currentUser={admin}>
+        <OrdersProbe />
+        <ProductionProbe />
+        <ClosingProbe />
+        <PosProbe />
+        <CatalogueQtyProbe />
+        <RestockTrigger />
+      </BakeryProvider>
+    );
+
+    sliceCommits.orders = 0;
+    sliceCommits.production = 0;
+    sliceCommits.closing = 0;
+    sliceCommits.pos = 0;
+    const before = Number(screen.getByTestId("ingredient-qty").textContent);
+
+    await user.click(screen.getByRole("button", { name: "Restock ingredient" }));
+
+    console.log(
+      `[store] non-catalogue commits for an ingredient restock: ${JSON.stringify(sliceCommits)}`
+    );
+    expect(screen.getByTestId("ingredient-qty")).toHaveTextContent(String(before + 1));
+    expect(sliceCommits).toEqual({ orders: 0, production: 0, closing: 0, pos: 0 });
+  });
+});
 
 describe("drawer/rail predicate", () => {
   const cases: { width: number; fine: boolean; expected: string; why: string }[] = [

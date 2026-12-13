@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { initialCatalogue } from "../data/initialCatalogue";
 import {
   initialIngredients,
@@ -22,18 +22,10 @@ import type {
   RecipeIngredientLine,
   RecipeInput,
   RestockCategory,
-  RestockModalState,
   RestockReminder,
   RestockReminderData,
   User,
 } from "../types/domain";
-
-const EMPTY_RESTOCK_MODAL: RestockModalState = {
-  isOpen: false,
-  category: "menu",
-  selectedItemId: "",
-  amountToAdd: "",
-};
 
 interface UseCatalogueOptions {
   currentUser: User | null;
@@ -67,65 +59,36 @@ export function useCatalogue({
   const [restockReminders, setRestockReminders] = useState<RestockReminder[]>(
     seededRestockReminders ?? initialRestockReminders
   );
-  const [restockModal, setRestockModal] = useState<RestockModalState>(EMPTY_RESTOCK_MODAL);
 
-  // One memoized slice object. The derived arrays are built here too, so two
-  // renders with unchanged state hand consumers the same identities.
-  return useMemo(() => {
-    const stockItems = trackedItems(catalogue);
-    const posProducts = toPosProducts(catalogue);
+  // Projections live on their own memo: an ingredient-only write must not hand
+  // the dependent slices a new stock or POS array.
+  const stockItems = useMemo(() => trackedItems(catalogue), [catalogue]);
+  const posProducts = useMemo(() => toPosProducts(catalogue), [catalogue]);
 
-    // --- RECIPES (FR-1.1, FR-2.x) ---
-    const saveRecipe = (recipe: RecipeInput) => {
-      const existing = catalogue.find((item) => item.id === recipe.id);
-      const savedId = existing
-        ? (recipe.id as string)
-        : nextRecordId("REC", catalogue.map((item) => item.id), { width: 2 });
-
-      setCatalogue((prev) => {
-        if (existing) {
-          // A recipe edit rewrites the catalogue record in place; the POS swatch
-          // and stock participation belong to the record, not the editor form.
-          return prev.map((item) =>
-            item.id === recipe.id
-              ? {
-                  ...(recipe as Recipe),
-                  id: item.id,
-                  color: item.color,
-                  trackedStock: item.trackedStock,
-                }
-              : item
-          );
-        }
-        return [
-          ...prev,
-          { ...(recipe as Recipe), id: savedId, color: DEFAULT_POS_COLOR, trackedStock: true },
-        ];
+  const logInventoryEvent = useCallback(
+    (
+      action: "inventory.ingredient_added" | "inventory.ingredient_updated" | "inventory.restocked",
+      entityId: string,
+      details: string
+    ) => {
+      if (!currentUser) return;
+      recordAuditEvent({
+        userId: currentUser.id,
+        userName: currentUser.name,
+        userRole: currentUser.role,
+        action,
+        entityType: "Inventory",
+        entityId,
+        details,
       });
+    },
+    [currentUser]
+  );
 
-      if (currentUser) {
-        recordAuditEvent({
-          userId: currentUser.id,
-          userName: currentUser.name,
-          userRole: currentUser.role,
-          action: "recipe.saved",
-          entityType: "Recipe",
-          entityId: savedId,
-          details: `${existing ? "Updated" : "Created"} recipe ${savedId} (${recipe.name})`,
-        });
-      }
-    };
-
-    const updatePricingRule = (data: PricingRuleInput) => {
-      setPricingRules((prev) => ({
-        ...prev,
-        targetMarginPercent:
-          data.targetMarginPercent === "" ? "" : parseFloat(data.targetMarginPercent) || 0,
-      }));
-    };
-
-    // --- STOCK MOVEMENTS (consumed by orders, production and closing) ---
-
+  // One commands seam, built once per session. Every command writes through a
+  // functional updater, so a catalogue data change cannot re-create the
+  // identities the orders, production, closing and POS slices depend on.
+  const commands = useMemo(() => {
     const setMenuQty = (id: string, qty: (prev: Quantity) => Quantity) => {
       setCatalogue((prev) =>
         prev.map((item) =>
@@ -206,59 +169,78 @@ export function useCatalogue({
       }
     };
 
-    const logInventoryEvent = (
-      action: "inventory.ingredient_added" | "inventory.ingredient_updated" | "inventory.restocked",
-      entityId: string,
-      details: string
-    ) => {
-      if (!currentUser) return;
-      recordAuditEvent({
-        userId: currentUser.id,
-        userName: currentUser.name,
-        userRole: currentUser.role,
-        action,
-        entityType: "Inventory",
-        entityId,
-        details,
-      });
-    };
-
-    // --- RESTOCKING (FR-1.2) ---
-    const openRestock = (category: RestockCategory, itemId = "") => {
-      const items = category === "menu" ? stockItems : ingredients;
-      const defaultId = itemId || items[0].id;
-      setRestockModal({
-        isOpen: true,
-        category: category,
-        selectedItemId: defaultId,
-        amountToAdd: "",
-      });
-    };
-
-    const submitRestock = () => {
-      const amount = parseInt(restockModal.amountToAdd);
-      if (isNaN(amount) || amount <= 0) return;
-
-      const setQty = restockModal.category === "menu" ? setMenuQty : setIngredientQty;
-      setQty(restockModal.selectedItemId, (qty) => qty + amount);
+    // Adds received stock and its audit entry (FR-1.2).
+    const restockItem = (category: RestockCategory, itemId: string, amount: number) => {
+      if (!Number.isFinite(amount) || amount <= 0) return;
+      const setQty = category === "menu" ? setMenuQty : setIngredientQty;
+      setQty(itemId, (qty) => qty + amount);
       logInventoryEvent(
         "inventory.restocked",
-        restockModal.selectedItemId,
-        `Restocked ${restockModal.selectedItemId} (${restockModal.category}) by ${amount}`
+        itemId,
+        `Restocked ${itemId} (${category}) by ${amount}`
       );
-
-      setRestockModal(EMPTY_RESTOCK_MODAL);
     };
 
-    const handleRestockQuickAdd = (delta: number) => {
-      setRestockModal({
-        ...restockModal,
-        amountToAdd: (parseInt(restockModal.amountToAdd || "0") + delta).toString(),
+    return {
+      deductOrderLines,
+      deductRecipeLines,
+      addMenuStock,
+      applyCountedQty,
+      applyPendingCounts,
+      restockItem,
+    };
+  }, [logInventoryEvent]);
+
+  // One memoized slice object; the commands above and both projections keep
+  // their identities across unrelated catalogue writes.
+  return useMemo(() => {
+    // --- RECIPES (FR-1.1, FR-2.x) ---
+    const saveRecipe = (recipe: RecipeInput) => {
+      const existing = catalogue.find((item) => item.id === recipe.id);
+      const savedId = existing
+        ? (recipe.id as string)
+        : nextRecordId("REC", catalogue.map((item) => item.id), { width: 2 });
+
+      setCatalogue((prev) => {
+        if (existing) {
+          // A recipe edit rewrites the catalogue record in place; the POS swatch
+          // and stock participation belong to the record, not the editor form.
+          return prev.map((item) =>
+            item.id === recipe.id
+              ? {
+                  ...(recipe as Recipe),
+                  id: item.id,
+                  color: item.color,
+                  trackedStock: item.trackedStock,
+                }
+              : item
+          );
+        }
+        return [
+          ...prev,
+          { ...(recipe as Recipe), id: savedId, color: DEFAULT_POS_COLOR, trackedStock: true },
+        ];
       });
+
+      if (currentUser) {
+        recordAuditEvent({
+          userId: currentUser.id,
+          userName: currentUser.name,
+          userRole: currentUser.role,
+          action: "recipe.saved",
+          entityType: "Recipe",
+          entityId: savedId,
+          details: `${existing ? "Updated" : "Created"} recipe ${savedId} (${recipe.name})`,
+        });
+      }
     };
 
-    const closeRestockModal = () => {
-      setRestockModal(EMPTY_RESTOCK_MODAL);
+    const updatePricingRule = (data: PricingRuleInput) => {
+      setPricingRules((prev) => ({
+        ...prev,
+        targetMarginPercent:
+          data.targetMarginPercent === "" ? "" : parseFloat(data.targetMarginPercent) || 0,
+      }));
     };
 
     // --- INGREDIENTS & RESTOCK REMINDERS (FR-1.2) ---
@@ -292,11 +274,6 @@ export function useCatalogue({
       );
     };
 
-    // --- DERIVED VALUES ---
-    const restockItems = restockModal.category === "menu" ? stockItems : ingredients;
-    const isRestockConfirmDisabled =
-      !restockModal.amountToAdd || parseInt(restockModal.amountToAdd) <= 0;
-
     return {
       catalogue,
       stockItems,
@@ -306,23 +283,21 @@ export function useCatalogue({
       updatePricingRule,
       ingredients,
       restockReminders,
-      restockModal,
-      setRestockModal,
       addIngredient,
       updateIngredient,
       addRestockReminder,
       toggleReminderDone,
-      openRestock,
-      handleRestockQuickAdd,
-      closeRestockModal,
-      submitRestock,
-      restockItems,
-      isRestockConfirmDisabled,
-      deductOrderLines,
-      deductRecipeLines,
-      addMenuStock,
-      applyCountedQty,
-      applyPendingCounts,
+      ...commands,
     };
-  }, [catalogue, currentUser, ingredients, pricingRules, restockModal, restockReminders]);
+  }, [
+    catalogue,
+    stockItems,
+    posProducts,
+    pricingRules,
+    ingredients,
+    restockReminders,
+    currentUser,
+    logInventoryEvent,
+    commands,
+  ]);
 }

@@ -30,6 +30,13 @@ function mountOrders() {
       act(() =>
         view.result.current.recordOrderPayment(TARGET, { method: "Cash", amount })
       ),
+    schedule: (deliveryDate: string) =>
+      act(() =>
+        view.result.current.scheduleOrderDelivery(TARGET, {
+          deliveryDate,
+          assignedTo: "Ana Rider",
+        })
+      ),
   };
 }
 
@@ -107,6 +114,32 @@ describe("editOrder", () => {
 });
 
 const TOMORROW = addDaysISO(todayISO(), 1);
+
+const deliveryEvents = () =>
+  getAuditLog().filter((entry) => entry.action === "order.delivery_scheduled");
+
+describe("scheduleOrderDelivery date rule", () => {
+  it("refuses today and earlier dates", () => {
+    const { orderOf, schedule } = mountOrders();
+
+    schedule(todayISO());
+    schedule(addDaysISO(todayISO(), -1));
+
+    expect(orderOf().deliveryDate).toBeNull();
+    expect(orderOf().assignedTo).toBeNull();
+    expect(deliveryEvents()).toHaveLength(0);
+  });
+
+  it("schedules a date after today", () => {
+    const { orderOf, schedule } = mountOrders();
+
+    schedule(TOMORROW);
+
+    expect(orderOf().deliveryDate).toBe(TOMORROW);
+    expect(orderOf().assignedTo).toBe("Ana Rider");
+    expect(deliveryEvents()).toHaveLength(1);
+  });
+});
 
 const posSale: Sale = {
   id: "SALE-9001",

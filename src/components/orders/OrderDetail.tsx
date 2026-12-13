@@ -15,6 +15,7 @@ import {
   PhilippinePesoIcon,
   User02Icon,
 } from "../icons";
+import { addDaysISO, todayISO } from "../../utils/dates";
 import { formatMoney } from "../../utils/money";
 import {
   computeAmountDue,
@@ -22,6 +23,7 @@ import {
   getOrderShortfalls,
   getPaymentStatus,
   isPayableAmount,
+  isValidDeliveryDate,
   nextStatus,
   ORDER_STATUSES,
   PAYMENT_METHODS,
@@ -62,7 +64,7 @@ function ScheduleDeliveryModal({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!deliveryDate || !assignedTo) return;
+    if (!deliveryDate || !assignedTo || !isValidDeliveryDate(deliveryDate)) return;
     onSchedule({ deliveryDate, assignedTo });
     onClose();
   };
@@ -84,6 +86,7 @@ function ScheduleDeliveryModal({
               type="date"
               value={deliveryDate}
               onChange={(e) => setDeliveryDate(e.target.value)}
+              min={addDaysISO(todayISO(), 1)}
               className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none text-gray-800"
               required
             />
