@@ -1,6 +1,7 @@
 import React, { useId, useState } from "react";
 import ScheduleRunModal from "./ScheduleRunModal";
 import RunDetailModal from "./RunDetailModal";
+import CompleteRunDialog from "./CompleteRunDialog";
 import DeleteConfirmDialog from "../common/DeleteConfirmDialog";
 import { useAnnounce } from "../common/Announcer";
 import SearchField from "../common/SearchField";
@@ -52,6 +53,7 @@ export default function ProductionRunsList({
   const [isScheduling, setIsScheduling] = useState(false);
   const [selectedRunId, setSelectedRunId] = useState<ProductionRunId | null>(null);
   const [pendingDelete, setPendingDelete] = useState<ProductionRun | null>(null);
+  const [pendingComplete, setPendingComplete] = useState<ProductionRun | null>(null);
   const announce = useAnnounce();
   const tableHeadingBase = useId();
 
@@ -114,6 +116,10 @@ export default function ProductionRunsList({
     ? catalogue.find((recipe) => recipe.id === pendingDelete.recipeId)
     : undefined;
 
+  const pendingCompleteRecipe = pendingComplete
+    ? catalogue.find((recipe) => recipe.id === pendingComplete.recipeId)
+    : undefined;
+
   const confirmPendingDelete = () => {
     if (!pendingDelete) return;
     onDelete(pendingDelete.id);
@@ -133,8 +139,19 @@ export default function ProductionRunsList({
           recipe={selectedModalEntry.recipe}
           ingredients={ingredients}
           onClose={() => setSelectedRunId(null)}
-          onComplete={handleComplete}
+          onComplete={() => setPendingComplete(selectedModalEntry.run)}
           onDelete={() => setPendingDelete(selectedModalEntry.run)}
+        />
+      )}
+      {pendingComplete && pendingCompleteRecipe && (
+        <CompleteRunDialog
+          run={pendingComplete}
+          recipe={pendingCompleteRecipe}
+          runs={productionRuns}
+          recipes={catalogue}
+          ingredients={ingredients}
+          onConfirm={() => handleComplete(pendingComplete.id)}
+          onCancel={() => setPendingComplete(null)}
         />
       )}
       {pendingDelete && (
@@ -221,7 +238,8 @@ export default function ProductionRunsList({
           />
         </div>
       ) : (
-        <div className="space-y-6">
+        <>
+          <div className="space-y-6 max-[769px]:hidden">
           {groupedByDate.map((group, groupIndex) => {
             const groupHeadingId = `${tableHeadingBase}-${groupIndex}`;
             return (
@@ -278,7 +296,51 @@ export default function ProductionRunsList({
               </Table>
             );
           })}
-        </div>
+          </div>
+          <div className="hidden max-[769px]:grid gap-6">
+            {groupedByDate.map((group) => (
+              <div key={group.date} className="grid gap-3">
+                <p className="px-1 text-xs font-bold uppercase tracking-wider text-gray-700">{group.date}</p>
+                {group.entries.map(({ run, recipe, status }) => (
+                  <article
+                    key={run.id}
+                    className="rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-sm"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="min-w-0 font-medium text-ink">{recipe ? recipe.name : "—"}</p>
+                      <p className="shrink-0 text-sm tabular-nums text-gray-600">
+                        {run.plannedQty} {recipe ? recipe.yieldUnit : ""}
+                      </p>
+                    </div>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                      <Badge tone={RUN_STATUS_TONES[status]}>{RUN_STATUS_LABELS[status]}</Badge>
+                      <Button
+                        size="sm"
+                        variant="ghostBrand"
+                        className="ml-auto min-h-[2.75rem]"
+                        onClick={() => setSelectedRunId(run.id)}
+                        aria-label={`${status === "completed" ? "View" : "View / Complete"} ${recipe ? recipe.name : "run"} for ${run.plannedDate}`}
+                      >
+                        {status === "completed" ? "View" : "View / Complete"}
+                      </Button>
+                      {status !== "completed" && (
+                        <Button
+                          size="sm"
+                          variant="ghostDanger"
+                          className="min-h-[2.75rem]"
+                          onClick={() => setPendingDelete(run)}
+                          aria-label={`Delete ${recipe ? recipe.name : "run"} for ${run.plannedDate}`}
+                        >
+                          Delete
+                        </Button>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );
