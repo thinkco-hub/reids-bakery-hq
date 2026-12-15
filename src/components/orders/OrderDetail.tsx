@@ -7,6 +7,8 @@ import EditHistoryList from "../common/EditHistoryList";
 import SelectField from "../common/SelectField";
 import Button from "../common/Button";
 import Table from "../common/Table";
+import Toast from "../common/Toast";
+import { useAnnounce } from "../common/Announcer";
 import {
   ArrowLeft02Icon,
   Calendar03Icon,
@@ -210,7 +212,7 @@ interface OrderDetailProps {
     id: OrderId,
     input: EditOrderInput,
     itemName: (line: OrderItem) => string
-  ) => void;
+  ) => boolean;
   onGoToProduction: () => void;
 }
 
@@ -229,7 +231,9 @@ export default function OrderDetail({
   const [isScheduling, setIsScheduling] = useState(false);
   const [isRecordingPayment, setIsRecordingPayment] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const itemsHeadingId = useId();
+  const announce = useAnnounce();
   const shortfalls = order.status !== "Delivered" ? getOrderShortfalls(order, menuInventory) : [];
   const total = computeOrderTotal(order);
   const amountDue = computeAmountDue(order);
@@ -239,13 +243,21 @@ export default function OrderDetail({
   const itemName = (line: OrderItem) =>
     menuInventory.find((m) => m.id === line.menuItemId)?.name || line.name || line.menuItemId;
 
+  const showToast = (message: string) => {
+    announce(message);
+    setToast(message);
+  };
+
   return (
     <div className="max-w-6xl mx-auto animate-fadeIn pb-10 w-full">
       {isScheduling && (
         <ScheduleDeliveryModal
           order={order}
           onClose={() => setIsScheduling(false)}
-          onSchedule={(data) => onScheduleDelivery(order.id, data)}
+          onSchedule={(data) => {
+            onScheduleDelivery(order.id, data);
+            showToast(`Delivery scheduled for ${data.deliveryDate}.`);
+          }}
         />
       )}
 
@@ -253,7 +265,10 @@ export default function OrderDetail({
         <RecordPaymentModal
           order={order}
           onClose={() => setIsRecordingPayment(false)}
-          onRecord={(data) => onRecordPayment(order.id, data)}
+          onRecord={(data) => {
+            onRecordPayment(order.id, data);
+            showToast(`Payment of ${formatMoney(data.amount)} recorded.`);
+          }}
         />
       )}
 
@@ -264,8 +279,9 @@ export default function OrderDetail({
           menuInventory={menuInventory}
           onClose={() => setIsEditing(false)}
           onSave={(input) => {
-            onEditOrder(order.id, input, itemName);
+            const updated = onEditOrder(order.id, input, itemName);
             setIsEditing(false);
+            if (updated) showToast(`Order ${order.id} updated.`);
           }}
         />
       )}
@@ -329,7 +345,12 @@ export default function OrderDetail({
               <Button
                 variant="secondary"
                 size="pill"
-                onClick={() => onAdvanceStatus(order.id, nextStatus(order.status))}
+                onClick={() => {
+                  const next = nextStatus(order.status);
+                  if (!next) return;
+                  onAdvanceStatus(order.id, next);
+                  showToast(`Order ${order.id} is now ${next}.`);
+                }}
               >
                 {advanceLabel}
               </Button>
@@ -339,7 +360,13 @@ export default function OrderDetail({
                 <Button variant="secondary" size="pill" onClick={() => setIsScheduling(true)}>
                   {order.deliveryDate ? "Reschedule Delivery" : "Schedule Delivery"}
                 </Button>
-                <Button size="pill" onClick={() => onMarkDelivered(order.id)}>
+                <Button
+                  size="pill"
+                  onClick={() => {
+                    onMarkDelivered(order.id);
+                    showToast(`Order ${order.id} marked delivered. Stock deducted.`);
+                  }}
+                >
                   Mark Delivered
                 </Button>
               </>
@@ -536,6 +563,8 @@ export default function OrderDetail({
           <EditHistoryList entries={order.editHistory} />
         </div>
       )}
+
+      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
     </div>
   );
 }

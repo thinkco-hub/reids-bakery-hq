@@ -115,16 +115,16 @@ export function useOrders({
       id: OrderId,
       input: EditOrderInput,
       itemName: (line: OrderItem) => string
-    ) => {
+    ): boolean => {
       const order = orders.find((o) => o.id === id);
-      if (!order) return;
+      if (!order) return false;
       const result = buildOrderEdit(
         order,
         input,
         currentUser?.name || "Unknown",
         itemName
       );
-      if (!result) return;
+      if (!result) return false;
 
       patchOrder(id, result.order);
       logOrderEvent(
@@ -132,6 +132,7 @@ export function useOrders({
         id,
         `Edited order ${id}: ${result.changes.map((c) => `${c.label} "${c.from}" -> "${c.to}"`).join("; ")}`
       );
+      return true;
     };
 
     const recordOrderPayment = (id: OrderId, { method, amount }: OrderPaymentInput) => {
