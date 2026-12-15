@@ -38,14 +38,14 @@ export default function Toast({ message, onClose }: ToastProps) {
       {...({ popover: "manual" } as Record<string, string>)}
       role="region"
       aria-label="Notifications"
-      className="fixed top-auto bottom-4 left-4 right-4 m-0 w-auto z-[120] rounded-xl border border-green-200 bg-green-50 px-4 py-3 shadow-lg animate-fadeIn sm:left-auto sm:w-96"
+      className="fixed top-auto bottom-4 left-4 right-4 m-0 w-auto z-[120] rounded-xl bg-ink px-4 py-3 text-white shadow-lg animate-fadeIn sm:left-auto sm:w-96"
     >
-      <div className="flex items-start gap-3">
-        <p className="min-w-0 flex-1 text-sm font-medium text-green-700">{message}</p>
+      <div className="flex items-center gap-3">
+        <p className="min-w-0 flex-1 text-sm font-medium">{message}</p>
         <button
           type="button"
           onClick={handleClose}
-          className="shrink-0 rounded-md px-2 py-1 text-sm font-semibold text-green-700 transition-colors hover:bg-green-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong pointer-coarse:min-h-[2.75rem]"
+          className="shrink-0 rounded-md bg-white px-2.5 py-1 text-sm font-semibold text-ink transition-colors hover:bg-caramel focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink pointer-coarse:min-h-[2.75rem]"
         >
           Close
         </button>
