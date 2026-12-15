@@ -43,6 +43,30 @@ export function isRunFeasible(
   );
 }
 
+/**
+ * Scheduled runs that stock covers today and would go short once `run` is
+ * completed. Deducting is irreversible, so the confirm shows this before it.
+ */
+export function runsShortAfterCompletion(
+  run: ProductionRun,
+  recipe: Recipe,
+  runs: ProductionRun[],
+  recipes: Recipe[],
+  ingredients: IngredientStock[]
+): ProductionRun[] {
+  const required = computeRequiredIngredients(run, recipe, ingredients);
+  const after = ingredients.map((stock) => ({
+    ...stock,
+    qty: stock.qty - (required.find((line) => line.ingredientId === stock.id)?.requiredQty ?? 0),
+  }));
+  return runs.filter((other) => {
+    if (other.id === run.id || other.status === "completed") return false;
+    const otherRecipe = recipes.find((candidate) => candidate.id === other.recipeId);
+    if (!otherRecipe) return false;
+    return isRunFeasible(other, otherRecipe, ingredients) && !isRunFeasible(other, otherRecipe, after);
+  });
+}
+
 export function getRunStatus(
   run: Pick<ProductionRun, "plannedQty" | "status">,
   recipe: Recipe,

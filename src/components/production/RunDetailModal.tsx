@@ -67,7 +67,7 @@ export default function RunDetailModal({ run, recipe, ingredients, onClose, onCo
           )}
 
           <h3 id={requiredHeadingId} className="text-sm font-bold text-gray-700 mb-3">Required Ingredients</h3>
-          <div className="border border-gray-200 rounded-lg overflow-hidden">
+          <div className="border border-gray-200 rounded-lg overflow-hidden max-[769px]:hidden">
             <table aria-labelledby={requiredHeadingId} className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -100,6 +100,36 @@ export default function RunDetailModal({ run, recipe, ingredients, onClose, onCo
               </tbody>
             </table>
           </div>
+          {/* The table needs 370px; on a phone the stock column is the reason to open the run. */}
+          <ul
+            aria-labelledby={requiredHeadingId}
+            className="hidden max-[769px]:block divide-y divide-gray-100 rounded-lg border border-gray-200 overflow-hidden"
+          >
+            {required.map((line) => (
+              <li key={line.ingredientId} className={`px-4 py-3 ${line.shortfall > 0 ? "bg-red-50/50" : ""}`}>
+                <p className="font-medium text-gray-800">{line.name}</p>
+                <dl className="mt-1 grid grid-cols-2 gap-x-3 text-sm">
+                  <dt className="text-gray-500">Required</dt>
+                  <dd className="text-right tabular-nums text-gray-700">
+                    {line.requiredQty} {line.unit}
+                  </dd>
+                  <dt className="text-gray-500">In Stock</dt>
+                  <dd
+                    className={`text-right tabular-nums font-semibold ${
+                      line.shortfall > 0 ? "text-red-700" : "text-gray-700"
+                    }`}
+                  >
+                    {line.inStock} {line.unit}
+                    {line.shortfall > 0 && (
+                      <span className="block text-xs font-normal text-red-700">
+                        short {line.shortfall} {line.unit}
+                      </span>
+                    )}
+                  </dd>
+                </dl>
+              </li>
+            ))}
+          </ul>
 
           {!isCompleted && !feasible && (
             <p className="mt-4 text-xs text-red-700 font-medium">

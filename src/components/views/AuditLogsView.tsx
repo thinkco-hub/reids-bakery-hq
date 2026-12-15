@@ -68,7 +68,7 @@ export default function AuditLogsView() {
   });
 
   const today = todayISO();
-  const hasFilters = !!search || dateFilter !== today;
+  const hasFilters = !!search || (!!dateFilter && dateFilter !== today);
 
   return (
     <div className="max-w-6xl mx-auto animate-fadeIn pb-10 w-full">
@@ -102,78 +102,134 @@ export default function AuditLogsView() {
               Today
             </Button>
           )}
+          {dateFilter && (
+            <Button variant="secondary" size="sm" onClick={() => setDateFilter("")}>
+              All dates
+            </Button>
+          )}
         </div>
       </div>
 
       <p role="status" className="text-sm text-gray-500 mb-3">
         {filtered.length} {filtered.length === 1 ? "entry" : "entries"}
-        {dateFilter ? ` on ${dateFilter}` : ""}
+        {dateFilter ? ` on ${dateFilter}` : " across all dates"}
       </p>
 
-      <Table label="Audit log entries" labelledBy={headingId} minWidth="min-w-[860px]">
-        <TableHead>
-          <th scope="col" className="px-6 py-4">Time</th>
-          <th scope="col" className="px-6 py-4">User</th>
-          <th scope="col" className="px-6 py-4">Action</th>
-          <th scope="col" className="px-6 py-4">Entity</th>
-          <th scope="col" className="px-6 py-4">Details</th>
-        </TableHead>
-        <tbody className="divide-y divide-gray-200 text-sm">
-          {filtered.length === 0 ? (
-            <tr>
-              <td colSpan={5}>
-                <EmptyState
-                  title={hasFilters ? "No activity found for the selected filters." : "No activity logged today."}
-                  hint={hasFilters ? "Try another date or clear the search." : undefined}
-                  action={
-                    hasFilters ? (
-                      <Button
-                        size="sm"
-                        variant="ghostBrand"
-                        onClick={() => {
-                          setSearch("");
-                          setDateFilter(today);
-                        }}
+      {filtered.length === 0 ? (
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+          <EmptyState
+            title={
+              hasFilters
+                ? "No activity found for the selected filters."
+                : dateFilter
+                  ? "No activity logged today."
+                  : "No activity logged yet."
+            }
+            hint={hasFilters ? "Try another date or clear the search." : undefined}
+            action={
+              hasFilters ? (
+                <Button
+                  size="sm"
+                  variant="ghostBrand"
+                  onClick={() => {
+                    setSearch("");
+                    setDateFilter(today);
+                  }}
+                >
+                  Clear filters
+                </Button>
+              ) : undefined
+            }
+          />
+        </div>
+      ) : (
+        <>
+          <div className="max-[769px]:hidden">
+            <Table label="Audit log entries" labelledBy={headingId} minWidth="min-w-[860px]">
+              <TableHead>
+                <th scope="col" className="px-6 py-4">Time</th>
+                <th scope="col" className="px-6 py-4">User</th>
+                <th scope="col" className="px-6 py-4">Action</th>
+                <th scope="col" className="px-6 py-4">Entity</th>
+                <th scope="col" className="px-6 py-4">Details</th>
+              </TableHead>
+              <tbody className="divide-y divide-gray-200 text-sm">
+                {filtered.map((entry) => (
+                  <tr key={entry.id} className="hover:bg-gray-50/50 transition-colors">
+                    <td className="px-6 py-4 text-gray-600 whitespace-nowrap tabular-nums">
+                      {formatTime(entry.timestamp)}
+                      {!dateFilter && (
+                        <span className="block text-xs text-gray-500">
+                          {toISODate(new Date(entry.timestamp))}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="font-medium text-ink">{entry.userName}</div>
+                      {entry.userRole && (
+                        <div className="text-xs text-gray-500">{roleLabel(entry.userRole)}</div>
+                      )}
+                    </td>
+                    <td className="px-6 py-4">
+                      <Badge
+                        family="micro"
+                        tone={WARNING_ACTIONS.has(entry.action) ? "danger" : "attention"}
+                        className="whitespace-nowrap"
                       >
-                        Clear filters
-                      </Button>
-                    ) : undefined
-                  }
-                />
-              </td>
-            </tr>
-          ) : (
-            filtered.map((entry) => (
-              <tr key={entry.id} className="hover:bg-gray-50/50 transition-colors">
-                <td className="px-6 py-4 text-gray-600 whitespace-nowrap tabular-nums">
-                  {formatTime(entry.timestamp)}
-                </td>
-                <td className="px-6 py-4">
-                  <div className="font-medium text-ink">{entry.userName}</div>
-                  {entry.userRole && (
-                    <div className="text-xs text-gray-500">{roleLabel(entry.userRole)}</div>
-                  )}
-                </td>
-                <td className="px-6 py-4">
+                        {ACTION_LABELS[entry.action]}
+                      </Badge>
+                    </td>
+                    <td className="px-6 py-4 text-gray-600 whitespace-nowrap">
+                      {entry.entityType
+                        ? `${entry.entityType}${entry.entityId ? ` ${entry.entityId}` : ""}`
+                        : "—"}
+                    </td>
+                    <td className="px-6 py-4 text-gray-800">{entry.details ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </div>
+          <div className="hidden max-[769px]:grid gap-3">
+            {filtered.map((entry) => (
+              <article
+                key={entry.id}
+                className="rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-sm"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-medium text-ink">{entry.userName}</p>
+                    {entry.userRole && (
+                      <p className="text-xs text-gray-500">{roleLabel(entry.userRole)}</p>
+                    )}
+                  </div>
+                  <p className="shrink-0 text-right text-xs tabular-nums text-gray-500">
+                    {formatTime(entry.timestamp)}
+                    {!dateFilter && (
+                      <span className="block">{toISODate(new Date(entry.timestamp))}</span>
+                    )}
+                  </p>
+                </div>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
                   <Badge
                     family="micro"
                     tone={WARNING_ACTIONS.has(entry.action) ? "danger" : "attention"}
-                    className="whitespace-nowrap"
                   >
                     {ACTION_LABELS[entry.action]}
                   </Badge>
-                </td>
-                <td className="px-6 py-4 text-gray-600 whitespace-nowrap">
-                  {entry.entityType
-                    ? `${entry.entityType}${entry.entityId ? ` ${entry.entityId}` : ""}`
-                    : "—"}
-                </td>
-                <td className="px-6 py-4 text-gray-800">{entry.details ?? "—"}</td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </Table>
+                  {entry.entityType && (
+                    <span className="text-xs text-gray-500">
+                      {entry.entityType}
+                      {entry.entityId ? ` ${entry.entityId}` : ""}
+                    </span>
+                  )}
+                </div>
+                {entry.details && <p className="mt-2 text-sm text-gray-800">{entry.details}</p>}
+              </article>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
