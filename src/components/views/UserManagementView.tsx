@@ -6,6 +6,8 @@ import Table, { TableHead } from "../common/Table";
 import EmptyState from "../common/EmptyState";
 import Badge from "../common/Badge";
 import Button from "../common/Button";
+import Toast from "../common/Toast";
+import { useAnnounce } from "../common/Announcer";
 import { ALL_ROLES, ROLE_LABELS, canAssignRole, canManageRoles } from "../../utils/permissions";
 import type { RoleChangeResult, UserActiveResult } from "../../hooks/useAuth";
 import type { User, UserId, UserRole } from "../../types/domain";
@@ -33,6 +35,7 @@ export default function UserManagementView({
   const [pendingDeactivate, setPendingDeactivate] = useState<User | null>(null);
   const [search, setSearch] = useState("");
   const mayManage = canManageRoles(currentUser.role);
+  const announce = useAnnounce();
 
   const activeUsers = users.filter((u) => u.active);
 
@@ -48,25 +51,20 @@ export default function UserManagementView({
 
   const handleChange = (user: User, newRole: UserRole) => {
     const result = onChangeRole(user.id, newRole);
-    setFeedback(
-      result.ok
-        ? { type: "success", message: `${user.name} is now ${ROLE_LABELS[newRole]}.` }
-        : { type: "error", message: result.error }
-    );
+    const message = result.ok ? `${user.name} is now ${ROLE_LABELS[newRole]}.` : result.error;
+    if (result.ok) announce(message);
+    setFeedback({ type: result.ok ? "success" : "error", message });
   };
 
   const handleSetActive = (user: User, active: boolean) => {
     const result = onSetActive(user.id, active);
-    setFeedback(
-      result.ok
-        ? {
-            type: "success",
-            message: active
-              ? `${user.name}'s account has been reactivated.`
-              : `${user.name}'s account has been deactivated.`
-          }
-        : { type: "error", message: result.error }
-    );
+    const message = result.ok
+      ? active
+        ? `${user.name}'s account has been reactivated.`
+        : `${user.name}'s account has been deactivated.`
+      : result.error;
+    if (result.ok) announce(message);
+    setFeedback({ type: result.ok ? "success" : "error", message });
   };
 
   const roleState = (user: User) => {
@@ -112,14 +110,10 @@ export default function UserManagementView({
         </p>
       </header>
 
-      {feedback && (
+      {feedback?.type === "error" && (
         <div
-          role={feedback.type === "error" ? "alert" : "status"}
-          className={`mb-4 px-4 py-3 rounded-lg text-sm font-medium border ${
-            feedback.type === "error"
-              ? "bg-red-50 text-red-700 border-red-200"
-              : "bg-green-50 text-green-700 border-green-200"
-          }`}
+          role="alert"
+          className="mb-4 px-4 py-3 rounded-lg text-sm font-medium border bg-red-50 text-red-700 border-red-200"
         >
           {feedback.message}
         </div>
@@ -266,6 +260,10 @@ export default function UserManagementView({
             })}
           </div>
         </>
+      )}
+
+      {feedback?.type === "success" && (
+        <Toast message={feedback.message} onClose={() => setFeedback(null)} />
       )}
 
       {pendingDeactivate && (
