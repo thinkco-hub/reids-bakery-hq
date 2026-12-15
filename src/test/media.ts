@@ -1,9 +1,9 @@
 /**
  * A controllable window.matchMedia for jsdom. It evaluates the queries the app
- * uses against window.innerWidth plus one pointer capability, and fires change
- * listeners only when an answer flips — the browser's own contract. The app
- * listens at the 768 and 1024 thresholds, so a resize sweep only re-renders on
- * those crossings.
+ * uses against window.innerWidth, one pointer capability and the reduced-motion
+ * preference, and fires change listeners only when an answer flips — the
+ * browser's own contract. The app listens at the 768 and 1024 thresholds, so a
+ * resize sweep only re-renders on those crossings.
  */
 
 type ChangeHandler = (event: MediaQueryListEvent) => void;
