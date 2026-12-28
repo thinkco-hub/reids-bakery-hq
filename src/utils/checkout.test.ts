@@ -70,6 +70,13 @@ describe("validateCheckout", () => {
   it("ignores the delivery date on a walk-in", () => {
     expect(validateCheckout(state({ deliveryDate: TODAY }), CLOCK).isValid).toBe(true);
   });
+
+  it("rejects a payment method that is not a supported member", () => {
+    const bogus = state({
+      paymentMethod: "Bitcoin" as unknown as ConfirmModalState["paymentMethod"],
+    });
+    expect(validateCheckout(bogus, CLOCK).errors).toEqual(["payment-method"]);
+  });
 });
 
 describe("computeSaleTotals", () => {
@@ -135,6 +142,34 @@ describe("buildSale", () => {
 
   it("carries the sale number the ledger allocated", () => {
     expect(buildSale(state(), CART, "SALE-0042", CLOCK)?.id).toBe("SALE-0042");
+  });
+
+  it("returns null for an empty cart", () => {
+    expect(buildSale(state(), [], "SALE-0001", CLOCK)).toBeNull();
+  });
+
+  it("returns null for a negative or non-finite price", () => {
+    for (const price of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(buildSale(state(), [{ ...CART[0], price }], "SALE-0001", CLOCK)).toBeNull();
+    }
+  });
+
+  it("returns null for a zero, negative or non-finite quantity", () => {
+    for (const qty of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(buildSale(state(), [{ ...CART[0], qty }], "SALE-0001", CLOCK)).toBeNull();
+    }
+  });
+
+  it("returns null for an unsupported payment method", () => {
+    const bogus = state({
+      paymentMethod: "Bitcoin" as unknown as ConfirmModalState["paymentMethod"],
+    });
+    expect(buildSale(bogus, CART, "SALE-0001", CLOCK)).toBeNull();
+  });
+
+  it("still builds a sale with a zero-price line", () => {
+    const sale = buildSale(state(), [{ ...CART[0], price: 0 }], "SALE-0001", CLOCK);
+    expect(sale?.total).toBe(0);
   });
 });
 

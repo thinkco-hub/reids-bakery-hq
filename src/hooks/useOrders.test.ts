@@ -5,8 +5,7 @@ import { getAuditLog } from "../utils/auditLog";
 import { addDaysISO, todayISO } from "../utils/dates";
 import { computeAmountDue, computeOrderTotal } from "../utils/orders";
 import { useOrders } from "./useOrders";
-import type { OrderId, Sale } from "../types/domain";
-
+import type { Order, OrderId, Sale } from "../types/domain";
 const cashier = initialUsers.find((u) => u.email === "cashier@rbc.test") ?? initialUsers[0];
 
 /** Seeded #1042 is a pending order nobody has paid on yet. */
@@ -208,5 +207,79 @@ describe("createOrderFromSale", () => {
     expect(deductOrderLines).toHaveBeenCalledTimes(1);
     expect(deductOrderLines).toHaveBeenCalledWith(order?.items);
     expect(view.result.current.orders.find((o) => o.id === orderId)?.status).toBe("Delivered");
+  });
+});
+
+const statusEvents = () =>
+  getAuditLog().filter((entry) => entry.action === "order.status_advanced");
+const deliveredEvents = () =>
+  getAuditLog().filter((entry) => entry.action === "order.delivered");
+
+describe("order status transitions", () => {
+  function mount(orders?: Order[]) {
+    const deductOrderLines = vi.fn();
+    const view = renderHook(() =>
+      useOrders({ deductOrderLines, currentUser: cashier, orders })
+    );
+    const orderOf = (id: OrderId) => {
+      const order = view.result.current.orders.find((o) => o.id === id);
+      if (!order) throw new Error(`No order ${id}`);
+      return order;
+    };
+    return { view, deductOrderLines, orderOf };
+  }
+
+  it("advances one forward step and rejects skipped, same and backwards statuses", () => {
+    const { view, orderOf } = mount();
+    // Seed #1042 starts Pending.
+    act(() => view.result.current.advanceOrderStatus("#1042", "Pending"));
+    act(() => view.result.current.advanceOrderStatus("#1042", "Ready"));
+    act(() => view.result.current.advanceOrderStatus("#1042", "Delivered"));
+    expect(orderOf("#1042").status).toBe("Pending");
+    expect(statusEvents()).toHaveLength(0);
+
+    act(() => view.result.current.advanceOrderStatus("#1042", "In Production"));
+    expect(orderOf("#1042").status).toBe("In Production");
+    expect(statusEvents()).toHaveLength(1);
+
+    act(() => view.result.current.advanceOrderStatus("#1042", "Pending"));
+    expect(orderOf("#1042").status).toBe("In Production");
+    expect(statusEvents()).toHaveLength(1);
+  });
+
+  it("refuses to advance into Delivered", () => {
+    const { view, deductOrderLines, orderOf } = mount();
+    // Seed #1043 is Ready, so its next step would be Delivered.
+    act(() => view.result.current.advanceOrderStatus("#1043", "Delivered"));
+
+    expect(orderOf("#1043").status).toBe("Ready");
+    expect(orderOf("#1043").deliveredAt).toBeNull();
+    expect(deductOrderLines).not.toHaveBeenCalled();
+    expect(statusEvents()).toHaveLength(0);
+  });
+
+  it("delivers once and cannot be reset or re-deducted", () => {
+    const { view, deductOrderLines, orderOf } = mount();
+    // Seed #1043 is Ready.
+    act(() => view.result.current.markOrderDelivered("#1043"));
+    act(() => view.result.current.markOrderDelivered("#1043"));
+    act(() => view.result.current.advanceOrderStatus("#1043", "Pending"));
+
+    expect(orderOf("#1043").status).toBe("Delivered");
+    expect(orderOf("#1043").deliveredAt).toBe(todayISO());
+    expect(deductOrderLines).toHaveBeenCalledTimes(1);
+    expect(deliveredEvents()).toHaveLength(1);
+  });
+
+  it("leaves an already delivered order untouched on repeated delivery", () => {
+    const { view, deductOrderLines, orderOf } = mount();
+    // Seed #1047 is Delivered with deliveredAt 2026-08-21.
+    act(() => view.result.current.markOrderDelivered("#1047"));
+    act(() => view.result.current.advanceOrderStatus("#1047", "Pending"));
+
+    expect(orderOf("#1047").status).toBe("Delivered");
+    expect(orderOf("#1047").deliveredAt).toBe("2026-08-21");
+    expect(deductOrderLines).not.toHaveBeenCalled();
+    expect(deliveredEvents()).toHaveLength(0);
   });
 });

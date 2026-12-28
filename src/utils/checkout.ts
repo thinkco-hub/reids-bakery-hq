@@ -1,7 +1,7 @@
 import { todayISO } from "./dates";
 import { buildEditHistoryEntry, diffField, diffLines } from "./editHistory";
 import { roundMoney } from "./money";
-import { isValidCustomerContact, isValidDeliveryDate } from "./orders";
+import { isValidCustomerContact, isValidDeliveryDate, PAYMENT_METHODS } from "./orders";
 import type {
   CartItem,
   CheckoutError,
@@ -12,6 +12,7 @@ import type {
   Order,
   OrderDraft,
   OrderItem,
+  PaymentMethod,
   Sale,
   SaleId,
   SaleTotals,
@@ -38,7 +39,9 @@ export function validateCheckout(
   const errors: CheckoutError[] = [];
   if (!state.customerName.trim()) errors.push("customer-name");
   if (!isValidCustomerContact(state.customerContact)) errors.push("customer-contact");
-  if (!state.paymentMethod) errors.push("payment-method");
+  if (!PAYMENT_METHODS.includes(state.paymentMethod as PaymentMethod)) {
+    errors.push("payment-method");
+  }
   if (state.saleType === "Order" && !isValidDeliveryDate(state.deliveryDate, clock)) {
     errors.push("delivery-date");
   }
@@ -66,9 +69,21 @@ export function buildSale(
   clock: Date = new Date()
 ): Sale | null {
   if (!validateCheckout(state, clock).isValid) return null;
-  // validateCheckout rejects an unselected method; this second check narrows
-  // the form's "" placeholder out of the sale's PaymentMethod.
+  // validateCheckout rejects an unselected or unknown method; this second check
+  // narrows the form's "" placeholder out of the sale's PaymentMethod.
   if (!state.paymentMethod) return null;
+  if (cart.length === 0) return null;
+  if (
+    !cart.every(
+      (line) =>
+        Number.isFinite(line.price) &&
+        line.price >= 0 &&
+        Number.isFinite(line.qty) &&
+        line.qty > 0
+    )
+  ) {
+    return null;
+  }
 
   const isOrder = state.saleType === "Order";
   return {

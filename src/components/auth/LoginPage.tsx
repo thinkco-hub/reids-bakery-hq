@@ -1,14 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Button from "../common/Button";
+import { LAST_LOGIN_EMAIL_KEY } from "../../utils/auth";
 import type { LoginCredentials } from "../../types/domain";
 import type { LoginResult } from "../../hooks/useAuth";
 
-const LAST_EMAIL_KEY = "bakery.lastLoginEmail";
-
 function loadLastEmail(): string {
   try {
-    return localStorage.getItem(LAST_EMAIL_KEY) ?? "";
+    return localStorage.getItem(LAST_LOGIN_EMAIL_KEY) ?? "";
   } catch {
     return "";
   }
@@ -37,8 +36,8 @@ export default function LoginPage({ onLogin, getLockedUntil }: LoginPageProps) {
 
   useEffect(() => {
     try {
-      if (email) localStorage.setItem(LAST_EMAIL_KEY, email);
-      else localStorage.removeItem(LAST_EMAIL_KEY);
+      if (email) localStorage.setItem(LAST_LOGIN_EMAIL_KEY, email);
+      else localStorage.removeItem(LAST_LOGIN_EMAIL_KEY);
     } catch {
       // ignore storage errors (e.g. private browsing)
     }

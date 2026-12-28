@@ -98,6 +98,7 @@ export function BakeryProvider({ currentUser, seed, children }: BakeryProviderPr
     applyCountedQty: catalogue.applyCountedQty,
     applyPendingCounts: catalogue.applyPendingCounts,
     currentUser,
+    reportSales: sales.reportSales,
     inventoryCounts: seed?.inventoryCounts,
   });
   const pos = usePos({

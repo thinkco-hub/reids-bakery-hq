@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 import { initialUsers } from "../data/initialUsers";
-import { verifyPassword } from "../utils/auth";
+import { LAST_LOGIN_EMAIL_KEY, verifyPassword } from "../utils/auth";
 import { recordAuditEvent } from "../utils/auditLog";
-import { ALL_ROLES, canAssignRole, canManageRoles, roleLabel } from "../utils/permissions";
+import { canAssignRole, canManageRoles, roleLabel } from "../utils/permissions";
 import type { LoginCredentials, User, UserId, UserRole } from "../types/domain";
 
 const ATTEMPTS_STORAGE_KEY = "bakery.loginAttempts";
-const ROLES_STORAGE_KEY = "bakery.userRoles";
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_MS = 60_000;
 
@@ -30,27 +29,12 @@ export type LoginResult = { ok: true } | { ok: false; error: string };
 export type RoleChangeResult = { ok: true } | { ok: false; error: string };
 export type UserActiveResult = { ok: true } | { ok: false; error: string };
 
-type RoleOverrides = Record<UserId, UserRole>;
-
-/** Saved role changes only ({ userId: role }) — password hashes never touch storage. */
-function loadRoleOverrides(): RoleOverrides {
+function removeStoredItem(key: string) {
   try {
-    const raw = localStorage.getItem(ROLES_STORAGE_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : {};
-    if (!parsed || typeof parsed !== "object") return {};
-    const overrides: RoleOverrides = {};
-    for (const [id, role] of Object.entries(parsed)) {
-      if (ALL_ROLES.includes(role as UserRole)) overrides[id] = role as UserRole;
-    }
-    return overrides;
+    localStorage.removeItem(key);
   } catch {
-    return {};
+    // ignore storage errors (e.g. private browsing)
   }
-}
-
-function loadUsers(): User[] {
-  const overrides = loadRoleOverrides();
-  return initialUsers.map((u) => (overrides[u.id] ? { ...u, role: overrides[u.id] } : u));
 }
 
 /**
@@ -59,13 +43,18 @@ function loadUsers(): User[] {
  * so a page refresh returns to the login page. The rate-limit record IS
  * persisted (localStorage), and exposed live via getLockedUntil so the UI
  * reflects an in-progress lockout immediately after a refresh, not just after
- * the next submit. Role changes are persisted the same way, as overrides on
- * top of the seed users.
+ * the next submit. Role changes and active status are session-only and reset to
+ * the seed users on reload; any stale role override left by earlier builds is
+ * cleared on mount and never read.
  */
 export function useAuth() {
-  const [users, setUsers] = useState<User[]>(loadUsers);
+  const [users, setUsers] = useState<User[]>(() => initialUsers.map((u) => ({ ...u })));
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [attempts, setAttempts] = useState<AttemptsByEmail>(loadAttempts);
+
+  useEffect(() => {
+    removeStoredItem("bakery.userRoles");
+  }, []);
 
   useEffect(() => {
     try {
@@ -74,20 +63,6 @@ export function useAuth() {
       // ignore storage errors (e.g. private browsing)
     }
   }, [attempts]);
-
-  useEffect(() => {
-    // Store only roles that differ from the seed, so seed changes still propagate.
-    const overrides: RoleOverrides = {};
-    for (const user of users) {
-      const seed = initialUsers.find((u) => u.id === user.id);
-      if (seed && seed.role !== user.role) overrides[user.id] = user.role;
-    }
-    try {
-      localStorage.setItem(ROLES_STORAGE_KEY, JSON.stringify(overrides));
-    } catch {
-      // ignore storage errors (e.g. private browsing)
-    }
-  }, [users]);
 
   /** Timestamp (ms) the given email is locked out until, or null if not locked. */
   const getLockedUntil = (email: string): number | null => {
@@ -113,6 +88,7 @@ export function useAuth() {
         delete rest[key];
         return rest;
       });
+      removeStoredItem(LAST_LOGIN_EMAIL_KEY);
       setCurrentUser(user);
       recordAuditEvent({
         userId: user.id,
@@ -155,6 +131,7 @@ export function useAuth() {
         details: `${currentUser.email} logged out`,
       });
     }
+    removeStoredItem(LAST_LOGIN_EMAIL_KEY);
     setCurrentUser(null);
   };
 

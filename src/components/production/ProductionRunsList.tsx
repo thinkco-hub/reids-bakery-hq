@@ -109,6 +109,7 @@ export default function ProductionRunsList({
   const handleComplete = (id: ProductionRunId) => {
     onComplete(id);
     setSelectedRunId(null);
+    setPendingComplete(null);
     announce("Production run completed.");
   };
 

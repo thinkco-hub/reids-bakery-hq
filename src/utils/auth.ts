@@ -1,3 +1,6 @@
+/** Key holding the last typed login email; cleared once sign-in succeeds. */
+export const LAST_LOGIN_EMAIL_KEY = "bakery.lastLoginEmail";
+
 /** Hashes a password with SHA-256 via the browser's Web Crypto API. */
 export async function hashPassword(password: string): Promise<string> {
   const bytes = new TextEncoder().encode(password);

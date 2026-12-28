@@ -7,7 +7,7 @@ import Button from "../common/Button";
 import Table, { TableHead } from "../common/Table";
 import { Cancel01Icon, CheckIcon } from "../icons";
 import { TONE_TEXT } from "../../utils/status";
-import { computeDailyClosing } from "../../utils/closing";
+import { computeDailyClosing, isValidClosingDate } from "../../utils/closing";
 import { formatTime, todayISO } from "../../utils/dates";
 import { formatMoney } from "../../utils/money";
 import { getRevenueByPaymentMethod } from "../../utils/sales";
@@ -54,7 +54,9 @@ export default function EndOfDayClosing({
     () => computeDailyClosing(date, reportSales, expenses),
     [date, reportSales, expenses]
   );
+  const validDate = isValidClosingDate(date);
   const alreadyClosed = dayClosings.find((c) => c.date === date);
+  const canClose = validDate && !alreadyClosed;
   const paymentBreakdown = useMemo(() => getRevenueByPaymentMethod(closing.daySales), [closing.daySales]);
 
   const handleAddExpense = (e: FormEvent) => {
@@ -82,6 +84,7 @@ export default function EndOfDayClosing({
   };
 
   const confirmCloseDay = () => {
+    if (!canClose) return;
     focusHeadingOnConfirm.current = true;
     setConfirmingClose(false);
     onCloseDay({
@@ -103,6 +106,8 @@ export default function EndOfDayClosing({
         <input
           type="date"
           value={date}
+          max={todayISO()}
+          required
           onChange={(e) => setDate(e.target.value)}
           aria-label="Closing date"
           className="px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-700 focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none bg-white shadow-sm"
@@ -155,7 +160,7 @@ export default function EndOfDayClosing({
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 mb-6">
         <h3 ref={expensesHeadingRef} tabIndex={-1} className="text-base font-bold text-ink mb-4">Expenses for {date}</h3>
 
-        {!alreadyClosed && (
+        {!alreadyClosed && validDate && (
           <form onSubmit={handleAddExpense} noValidate className="flex flex-col sm:flex-row gap-2 mb-4">
             <input
               type="text"
@@ -187,6 +192,11 @@ export default function EndOfDayClosing({
               + Add Expense
             </Button>
           </form>
+        )}
+        {!alreadyClosed && !validDate && (
+          <p className="text-sm text-gray-500 mb-4">
+            Enter a valid date that is not in the future to log expenses.
+          </p>
         )}
         {expenseError && (
           <p id={expenseErrorId} role="alert" className="text-sm font-semibold text-red-700 mb-4">
@@ -221,7 +231,13 @@ export default function EndOfDayClosing({
       </div>
 
       {!alreadyClosed && (
-        <Button variant="cta" size="lg" className="w-full shadow-lg" onClick={() => setConfirmingClose(true)}>
+        <Button
+          variant="cta"
+          size="lg"
+          className="w-full shadow-lg"
+          disabled={!canClose}
+          onClick={() => setConfirmingClose(true)}
+        >
           {/* The shared Button never wraps labels; this one must at 320px. */}
           <span className="whitespace-normal">
             Close {date} — Lock In Net Profit of {formatMoney(closing.netProfit)}
@@ -276,7 +292,7 @@ export default function EndOfDayClosing({
         />
       )}
 
-      {confirmingClose && (
+      {confirmingClose && canClose && (
         <DeleteConfirmDialog
           title={`Close ${date}?`}
           message={`Gross sales ${formatMoney(closing.grossSales)} minus expenses ${formatMoney(closing.totalExpenses)} locks in a net profit of ${formatMoney(closing.netProfit)}. Once closed, expenses for this date can no longer be added or removed.`}

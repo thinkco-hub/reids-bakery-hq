@@ -48,6 +48,10 @@ const WARNING_ACTIONS: ReadonlySet<AuditActionType> = new Set([
   "auth.login.lockout",
 ]);
 
+/** Unknown or legacy action strings show their raw key instead of undefined. */
+const actionLabel = (action: string): string =>
+  (ACTION_LABELS as Record<string, string>)[action] ?? action;
+
 export default function AuditLogsView() {
   const headingId = useId();
   // Read once on mount: the view is only mounted while its tab is open, so each visit is a fresh read.
@@ -61,7 +65,7 @@ export default function AuditLogsView() {
     const matchSearch =
       !query ||
       entry.userName.toLowerCase().includes(query) ||
-      ACTION_LABELS[entry.action].toLowerCase().includes(query) ||
+      actionLabel(entry.action).toLowerCase().includes(query) ||
       (entry.entityId ?? "").toLowerCase().includes(query) ||
       (entry.details ?? "").toLowerCase().includes(query);
     return matchDate && matchSearch;
@@ -176,7 +180,7 @@ export default function AuditLogsView() {
                         tone={WARNING_ACTIONS.has(entry.action) ? "danger" : "attention"}
                         className="whitespace-nowrap"
                       >
-                        {ACTION_LABELS[entry.action]}
+                        {actionLabel(entry.action)}
                       </Badge>
                     </td>
                     <td className="px-6 py-4 text-gray-600 whitespace-nowrap">
@@ -215,7 +219,7 @@ export default function AuditLogsView() {
                     family="micro"
                     tone={WARNING_ACTIONS.has(entry.action) ? "danger" : "attention"}
                   >
-                    {ACTION_LABELS[entry.action]}
+                    {actionLabel(entry.action)}
                   </Badge>
                   {entry.entityType && (
                     <span className="text-xs text-gray-500">
