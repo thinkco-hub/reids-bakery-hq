@@ -3,6 +3,7 @@ import SelectField from "../common/SelectField";
 import Button from "../common/Button";
 import DeleteConfirmDialog from "../common/DeleteConfirmDialog";
 import { Cancel01Icon } from "../icons";
+import { parseFormNumber } from "../../utils/catalogue";
 import { formatMoney } from "../../utils/money";
 import { computeRecipeCost, suggestedPrice } from "../../utils/pricing";
 import type { FormEvent } from "react";
@@ -55,23 +56,44 @@ const missingFields = (
 ) => {
   const missing: Array<{ key: string; label: string }> = [];
   if (!form.name) missing.push({ key: "name", label: "a recipe name" });
+  const price = parseFormNumber(form.price);
   if (form.price === "") missing.push({ key: "price", label: "a price" });
+  else if (price === null || price < 0)
+    missing.push({ key: "price", label: "a price of 0 or more" });
+  const qty = parseFormNumber(form.qty);
   if (form.qty === "") missing.push({ key: "qty", label: "an initial quantity" });
+  else if (qty === null || qty < 0)
+    missing.push({ key: "qty", label: "an initial quantity of 0 or more" });
+  const target = parseFormNumber(form.target);
   if (form.target === "") missing.push({ key: "target", label: "a target stock" });
+  else if (target === null || target < 0)
+    missing.push({ key: "target", label: "a target stock of 0 or more" });
   if (!form.shelfLife) missing.push({ key: "shelfLife", label: "a shelf life" });
-  if (hasBom) {
-    if (!form.yieldQty || Number(form.yieldQty) <= 0)
-      missing.push({ key: "yieldQty", label: "a yield quantity" });
-    if (!form.yieldUnit) missing.push({ key: "yieldUnit", label: "a yield unit" });
+  const yieldQty = parseFormNumber(form.yieldQty);
+  if (hasBom && form.yieldQty === "") {
+    missing.push({ key: "yieldQty", label: "a yield quantity" });
+  } else if (form.yieldQty !== "" && (yieldQty === null || yieldQty <= 0)) {
+    missing.push({ key: "yieldQty", label: "a yield quantity greater than 0" });
   }
+  if (hasBom && !form.yieldUnit) missing.push({ key: "yieldUnit", label: "a yield unit" });
   form.ingredients.forEach((line) => {
+    const name = ingredients.find((i) => i.id === line.ingredientId)?.name;
     if (line.ingredientId && line.qty === "") {
-      const name = ingredients.find((i) => i.id === line.ingredientId)?.name;
       missing.push({
         key: `qty-${line.key}`,
         label: name ? `a quantity for ${name}` : "a quantity for every ingredient",
       });
-    } else if (!line.ingredientId && line.qty !== "") {
+    } else if (line.ingredientId) {
+      const lineQty = parseFormNumber(line.qty);
+      if (lineQty === null || lineQty <= 0) {
+        missing.push({
+          key: `qty-${line.key}`,
+          label: name
+            ? `a quantity greater than 0 for ${name}`
+            : "a quantity greater than 0 for every ingredient",
+        });
+      }
+    } else if (line.qty !== "") {
       missing.push({ key: `ingredient-${line.key}`, label: "an ingredient for every quantity" });
     }
   });
@@ -200,7 +222,7 @@ export default function RecipeEditor({
       .filter((l) => l.ingredientId && l.qty !== "")
       .map((l) => ({
         ingredientId: l.ingredientId,
-        qty: parseFloat(String(l.qty)) || 0,
+        qty: parseFormNumber(l.qty) ?? 0,
         unit: l.unit,
       }));
     if (missing.length > 0) {
@@ -218,11 +240,11 @@ export default function RecipeEditor({
       name: form.name,
       type: "Menu Item",
       category: form.category,
-      price: parseFloat(String(form.price)) || 0,
-      qty: parseFloat(String(form.qty)) || 0,
-      target: parseFloat(String(form.target)) || 0,
+      price: parseFormNumber(form.price) ?? 0,
+      qty: parseFormNumber(form.qty) ?? 0,
+      target: parseFormNumber(form.target) ?? 0,
       shelfLife: form.shelfLife,
-      yieldQty: hasYield ? parseFloat(String(form.yieldQty)) || 0 : undefined,
+      yieldQty: hasYield ? parseFormNumber(form.yieldQty) ?? 0 : undefined,
       yieldUnit: hasYield ? form.yieldUnit : undefined,
       ingredients: cleanIngredients,
     });

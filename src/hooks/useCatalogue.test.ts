@@ -119,6 +119,68 @@ describe("catalogue projections", () => {
   });
 });
 
+const recipeEvents = () => getAuditLog().filter((entry) => entry.action === "recipe.saved");
+
+describe("saveRecipe input invariant", () => {
+  it("rejects invalid numerics without changing the catalogue or auditing", () => {
+    const { result } = mountCatalogue();
+    const invalidPatches: Array<Partial<RecipeInput>> = [
+      { price: -1 },
+      { price: Number.NaN },
+      { price: Number.POSITIVE_INFINITY },
+      { qty: -1 },
+      { qty: Number.NaN },
+      { target: -1 },
+      { target: Number.NaN },
+      { yieldQty: 0 },
+      { yieldQty: -5 },
+      { yieldQty: Number.NaN },
+      { ingredients: [{ ingredientId: "ING-01", qty: 0, unit: "kg" }] },
+      { ingredients: [{ ingredientId: "ING-01", qty: -2, unit: "kg" }] },
+      { ingredients: [{ ingredientId: "ING-01", qty: Number.NaN, unit: "kg" }] },
+      { ingredients: [{ ingredientId: "", qty: 2, unit: "kg" }] },
+    ];
+
+    invalidPatches.forEach((patch) =>
+      act(() => result.current.saveRecipe(recipeInput(CROISSANT, patch)))
+    );
+
+    expect(result.current.catalogue).toEqual(SEED);
+    expect(recipeEvents()).toHaveLength(0);
+  });
+
+  it("rejects a recipe missing its presence fields", () => {
+    const { result } = mountCatalogue();
+
+    act(() => result.current.saveRecipe(recipeInput(CROISSANT, { name: "" })));
+    act(() => result.current.saveRecipe(recipeInput(CROISSANT, { shelfLife: "" })));
+    act(() => result.current.saveRecipe(recipeInput(CROISSANT, { yieldUnit: undefined })));
+    act(() => result.current.saveRecipe(recipeInput(CROISSANT, { yieldQty: undefined })));
+
+    expect(result.current.catalogue).toEqual(SEED);
+    expect(recipeEvents()).toHaveLength(0);
+  });
+
+  it("saves a valid new recipe and audits it once", () => {
+    const { result } = mountCatalogue();
+
+    act(() =>
+      result.current.saveRecipe({
+        ...recipeInput(CROISSANT),
+        id: null,
+        name: "Cheese Roll",
+      })
+    );
+
+    expect(result.current.catalogue.find((item) => item.name === "Cheese Roll")).toMatchObject({
+      id: "REC-01",
+      price: 120,
+      trackedStock: true,
+    });
+    expect(recipeEvents()).toHaveLength(1);
+  });
+});
+
 const restockEvents = () =>
   getAuditLog().filter((entry) => entry.action === "inventory.restocked");
 

@@ -5,7 +5,7 @@ import {
   initialRestockReminders,
 } from "../data/initialInventory";
 import { recordAuditEvent } from "../utils/auditLog";
-import { DEFAULT_POS_COLOR, toPosProducts, trackedItems } from "../utils/catalogue";
+import { DEFAULT_POS_COLOR, isValidRecipe, toPosProducts, trackedItems } from "../utils/catalogue";
 import { nextRecordId } from "../utils/ids";
 import type {
   CatalogueItem,
@@ -196,6 +196,7 @@ export function useCatalogue({
   return useMemo(() => {
     // --- RECIPES (FR-1.1, FR-2.x) ---
     const saveRecipe = (recipe: RecipeInput) => {
+      if (!isValidRecipe(recipe)) return;
       const existing = catalogue.find((item) => item.id === recipe.id);
       const savedId = existing
         ? (recipe.id as string)

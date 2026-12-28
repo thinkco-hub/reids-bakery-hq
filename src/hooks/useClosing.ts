@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { computeDiscrepancy, flaggedPendingCounts } from "../utils/counts";
+import { computeDailyClosing, isValidClosingDate } from "../utils/closing";
 import { isPayableAmount } from "../utils/orders";
 import { initialInventoryCounts } from "../data/initialInventory";
 import { recordAuditEvent } from "../utils/auditLog";
@@ -15,6 +16,7 @@ import type {
   InventoryCount,
   InventoryCountId,
   InventoryItemCategory,
+  Sale,
   User,
 } from "../types/domain";
 
@@ -26,6 +28,8 @@ interface UseClosingOptions {
   applyCountedQty: (itemType: InventoryItemCategory, itemId: string, countedQty: number) => void;
   applyPendingCounts: (pending: InventoryCount[]) => void;
   currentUser: User | null;
+  /** Sales the closing report is computed from; closeDay never trusts caller totals. */
+  reportSales: Sale[];
   /** Seeded counts; a test fixture replaces the value from src/data. */
   inventoryCounts?: InventoryCount[];
 }
@@ -38,6 +42,7 @@ export function useClosing({
   applyCountedQty,
   applyPendingCounts,
   currentUser,
+  reportSales,
   inventoryCounts: seededInventoryCounts,
 }: UseClosingOptions) {
   const [inventoryCounts, setInventoryCounts] = useState<InventoryCount[]>(
@@ -157,7 +162,13 @@ export function useClosing({
     const addExpense = (data: ExpenseData) => {
       // The bound lives here, not in the form: the closing totals and the audit
       // entry below both take the amount as given.
-      if (isDayClosed(data.date) || !isPayableAmount(data.amount)) return;
+      if (
+        !isValidClosingDate(data.date) ||
+        isDayClosed(data.date) ||
+        !isPayableAmount(data.amount)
+      ) {
+        return;
+      }
       const id: ExpenseId = nextRecordId(
         "EXP",
         expenses.map((expense) => expense.id),
@@ -175,7 +186,12 @@ export function useClosing({
     };
 
     const closeDay = (data: DayClosingData) => {
-      if (isDayClosed(data.date)) return;
+      if (!isValidClosingDate(data.date) || isDayClosed(data.date)) return;
+      const { grossSales, totalExpenses, netProfit } = computeDailyClosing(
+        data.date,
+        reportSales,
+        expenses
+      );
       const id = nextRecordId(
         "EOD",
         dayClosings.map((closing) => closing.id),
@@ -183,7 +199,14 @@ export function useClosing({
       );
       setDayClosings((prev) => [
         ...prev,
-        { id, closedAt: new Date().toISOString(), ...data },
+        {
+          id,
+          closedAt: new Date().toISOString(),
+          date: data.date,
+          grossSales,
+          totalExpenses,
+          netProfit,
+        },
       ]);
       logClosingEvent("closing.day_closed", "DayClosing", id, `Closed day ${data.date}`);
     };
@@ -203,6 +226,7 @@ export function useClosing({
     inventoryCounts,
     expenses,
     dayClosings,
+    reportSales,
     currentUser,
     applyCountedQty,
     applyPendingCounts,

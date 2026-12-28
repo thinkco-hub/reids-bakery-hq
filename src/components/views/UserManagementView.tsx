@@ -1,6 +1,5 @@
 import { useId, useState } from "react";
 import SelectField from "../common/SelectField";
-import DeleteConfirmDialog from "../common/DeleteConfirmDialog";
 import SearchField from "../common/SearchField";
 import Table, { TableHead } from "../common/Table";
 import EmptyState from "../common/EmptyState";
@@ -8,15 +7,14 @@ import Badge from "../common/Badge";
 import Button from "../common/Button";
 import Toast from "../common/Toast";
 import { useAnnounce } from "../common/Announcer";
-import { ALL_ROLES, ROLE_LABELS, canAssignRole, canManageRoles } from "../../utils/permissions";
-import type { RoleChangeResult, UserActiveResult } from "../../hooks/useAuth";
+import { ALL_ROLES, ROLE_LABELS, canAssignRole } from "../../utils/permissions";
+import type { RoleChangeResult } from "../../hooks/useAuth";
 import type { User, UserId, UserRole } from "../../types/domain";
 
 interface UserManagementViewProps {
   users: User[];
   currentUser: User;
   onChangeRole: (userId: UserId, newRole: UserRole) => RoleChangeResult;
-  onSetActive: (userId: UserId, active: boolean) => UserActiveResult;
 }
 
 interface Feedback {
@@ -28,13 +26,10 @@ export default function UserManagementView({
   users,
   currentUser,
   onChangeRole,
-  onSetActive,
 }: UserManagementViewProps) {
   const headingId = useId();
   const [feedback, setFeedback] = useState<Feedback | null>(null);
-  const [pendingDeactivate, setPendingDeactivate] = useState<User | null>(null);
   const [search, setSearch] = useState("");
-  const mayManage = canManageRoles(currentUser.role);
   const announce = useAnnounce();
 
   const activeUsers = users.filter((u) => u.active);
@@ -56,17 +51,6 @@ export default function UserManagementView({
     setFeedback({ type: result.ok ? "success" : "error", message });
   };
 
-  const handleSetActive = (user: User, active: boolean) => {
-    const result = onSetActive(user.id, active);
-    const message = result.ok
-      ? active
-        ? `${user.name}'s account has been reactivated.`
-        : `${user.name}'s account has been deactivated.`
-      : result.error;
-    if (result.ok) announce(message);
-    setFeedback({ type: result.ok ? "success" : "error", message });
-  };
-
   const roleState = (user: User) => {
     const options = ALL_ROLES.map((role) => ({
       role,
@@ -78,35 +62,12 @@ export default function UserManagementView({
     };
   };
 
-  const renderAccountAction = (user: User, locked: boolean, className = "") => {
-    if (!mayManage) {
-      return <p className="text-xs text-gray-500">You do not have permission to change account status</p>;
-    }
-    if (user.id === currentUser.id) {
-      return <p className="text-xs text-gray-500">You cannot deactivate your own account</p>;
-    }
-    if (locked) {
-      return <p className="text-xs text-gray-500">Only a Super Admin can change this role</p>;
-    }
-    return (
-      <Button
-        size="sm"
-        variant={user.active ? "ghostDanger" : "ghostSuccess"}
-        className={className}
-        onClick={() => (user.active ? setPendingDeactivate(user) : handleSetActive(user, true))}
-        aria-label={`${user.active ? "Deactivate" : "Reactivate"} ${user.name}`}
-      >
-        {user.active ? "Deactivate" : "Reactivate"}
-      </Button>
-    );
-  };
-
   return (
     <div className="max-w-6xl mx-auto animate-fadeIn pb-10 w-full">
       <header className="mb-6 md:mb-8">
         <h2 id={headingId} className="text-3xl font-bold text-ink">Roles</h2>
         <p className="text-gray-500 mt-1">
-          Assign roles and manage account status. A role controls which views a user can open.
+          Assign roles. A role controls which views a user can open. Role changes last for this browser session only.
         </p>
       </header>
 
@@ -158,7 +119,6 @@ export default function UserManagementView({
                 <th scope="col" className="px-6 py-4">Email</th>
                 <th scope="col" className="px-6 py-4">Role</th>
                 <th scope="col" className="px-6 py-4">Status</th>
-                <th scope="col" className="px-6 py-4">Actions</th>
               </TableHead>
               <tbody className="divide-y divide-gray-200 text-sm">
                 {filteredUsers.map((user) => {
@@ -202,7 +162,6 @@ export default function UserManagementView({
                           {user.active ? "Active" : "Inactive"}
                         </Badge>
                       </td>
-                      <td className="px-6 py-4">{renderAccountAction(user, locked)}</td>
                     </tr>
                   );
                 })}
@@ -253,7 +212,6 @@ export default function UserManagementView({
                     {locked && (
                       <p className="text-xs text-gray-500">Only a Super Admin can change this role</p>
                     )}
-                    {renderAccountAction(user, locked, "min-h-[2.75rem] w-full")}
                   </div>
                 </article>
               );
@@ -264,19 +222,6 @@ export default function UserManagementView({
 
       {feedback?.type === "success" && (
         <Toast message={feedback.message} onClose={() => setFeedback(null)} />
-      )}
-
-      {pendingDeactivate && (
-        <DeleteConfirmDialog
-          title="Deactivate this account?"
-          message={`Deactivating ${pendingDeactivate.name} (${pendingDeactivate.email}) blocks their sign-in until the account is reactivated. The account and its audit history are kept.`}
-          confirmLabel="Deactivate"
-          onConfirm={() => {
-            handleSetActive(pendingDeactivate, false);
-            setPendingDeactivate(null);
-          }}
-          onCancel={() => setPendingDeactivate(null)}
-        />
       )}
     </div>
   );

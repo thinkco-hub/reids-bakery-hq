@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
-import type { RoleChangeResult, UserActiveResult } from "../hooks/useAuth";
+import type { RoleChangeResult } from "../hooks/useAuth";
 import type { NavTabId, User, UserId, UserRole } from "../types/domain";
 
 /**
@@ -13,7 +13,6 @@ export interface ShellContextValue {
   currentUser: User;
   users: User[];
   updateUserRole: (userId: UserId, newRole: UserRole) => RoleChangeResult;
-  setUserActive: (userId: UserId, active: boolean) => UserActiveResult;
   logout: () => void;
   activeTab: NavTabId | null;
   backToList: (listPath: string) => void;

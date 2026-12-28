@@ -91,7 +91,7 @@ export function useProduction({
     const completeProductionRun = (id: ProductionRunId) => {
       const run = productionRuns.find((r) => r.id === id);
       const recipe = recipes.find((r) => r.id === run?.recipeId);
-      if (!run || !recipe) return;
+      if (!run || !recipe || run.status === "completed") return;
 
       const batches = computeBatches(run.plannedQty, recipe);
       const actualYield = batches * (Number(recipe.yieldQty) || 0);

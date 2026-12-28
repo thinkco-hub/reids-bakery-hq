@@ -4,7 +4,7 @@ import { RequireTab } from "../components/RequireAccess";
 import { useShell } from "./shell";
 
 export default function RolesRoute() {
-  const { currentUser, users, updateUserRole, setUserActive } = useShell();
+  const { currentUser, users, updateUserRole } = useShell();
 
   return (
     <RequireTab role={currentUser.role} tab="user-management">
@@ -12,7 +12,6 @@ export default function RolesRoute() {
         users={users}
         currentUser={currentUser}
         onChangeRole={updateUserRole}
-        onSetActive={setUserActive}
       />
     </RequireTab>
   );

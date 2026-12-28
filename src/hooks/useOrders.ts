@@ -10,6 +10,7 @@ import {
   computeOrderTotal,
   isPayableAmount,
   isValidDeliveryDate,
+  nextStatus,
 } from "../utils/orders";
 import type {
   AuditActionType,
@@ -149,7 +150,12 @@ export function useOrders({
     };
 
     const advanceOrderStatus = (id: OrderId, status: OrderStatus | null) => {
-      if (!status) return;
+      const order = orders.find((o) => o.id === id);
+      if (!order || !status) return;
+      const next = nextStatus(order.status);
+      // Only the single forward step is accepted; Delivered must go through
+      // markOrderDelivered so stock deduction and deliveredAt happen.
+      if (!next || status !== next || next === "Delivered") return;
       patchOrder(id, { status });
       logOrderEvent("order.status_advanced", id, `Advanced order ${id} to ${status}`);
     };
@@ -166,7 +172,7 @@ export function useOrders({
     const markOrderDelivered = (id: OrderId) => {
       const order = orders.find((o) => o.id === id);
       // Guard against re-delivering: deduction must run only once per order.
-      if (!order || order.status === "Delivered") return;
+      if (!order || order.status === "Delivered" || order.deliveredAt) return;
       const deliveredAt = todayISO();
 
       deductOrderLines(order.items);
