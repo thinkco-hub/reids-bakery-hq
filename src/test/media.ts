@@ -1,9 +1,9 @@
 /**
  * A controllable window.matchMedia for jsdom. It evaluates the queries the app
- * uses against window.innerWidth plus one pointer capability, and fires change
- * listeners only when an answer flips — the browser's own contract. The app
- * listens at the 768 and 1024 thresholds, so a resize sweep only re-renders on
- * those crossings.
+ * uses against window.innerWidth, one pointer capability and the reduced-motion
+ * preference, and fires change listeners only when an answer flips — the
+ * browser's own contract. The app listens at the 768 and 1024 thresholds, so a
+ * resize sweep only re-renders on those crossings.
  */
 
 type ChangeHandler = (event: MediaQueryListEvent) => void;
@@ -17,6 +17,7 @@ interface FakeQueryList {
 
 const lists = new Set<FakeQueryList>();
 let finePointer = true;
+let reducedMotion = false;
 let installed = false;
 
 function evaluate(query: string): boolean {
@@ -32,6 +33,8 @@ function evaluate(query: string): boolean {
         return finePointer === (value === "hover");
       case "pointer":
         return finePointer === (value === "fine");
+      case "prefers-reduced-motion":
+        return reducedMotion === (value === "reduce");
       default:
         throw new Error(`matchMedia mock does not understand "${query}"`);
     }
@@ -94,5 +97,11 @@ export function setViewportWidth(width: number): void {
 /** True = a hovering fine pointer (a mouse); false = a coarse touch pointer. */
 export function setFinePointer(fine: boolean): void {
   finePointer = fine;
+  refresh();
+}
+
+/** True = the OS asks for reduced motion. */
+export function setReducedMotion(value: boolean): void {
+  reducedMotion = value;
   refresh();
 }

@@ -4,6 +4,8 @@ import SearchField from "../common/SearchField";
 import Table, { TableHead } from "../common/Table";
 import EmptyState from "../common/EmptyState";
 import Button from "../common/Button";
+import Toast from "../common/Toast";
+import { useAnnounce } from "../common/Announcer";
 import type { Client, ClientFormData, ClientId, Order } from "../../types/domain";
 
 interface ClientsListProps {
@@ -16,7 +18,9 @@ interface ClientsListProps {
 
 export default function ClientsList({ clients, orders, onAdd, onUpdate, onView }: ClientsListProps) {
   const headingId = useId();
+  const announce = useAnnounce();
   const [search, setSearch] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
   const [modalState, setModalState] = useState<{ isOpen: boolean; editing: Client | null }>({
     isOpen: false,
     editing: null,
@@ -27,8 +31,12 @@ export default function ClientsList({ clients, orders, onAdd, onUpdate, onView }
   const orderCount = (clientId: ClientId) => orders.filter((o) => o.clientId === clientId).length;
 
   const handleSave = (data: ClientFormData) => {
-    if (modalState.editing) onUpdate(modalState.editing.id, data);
+    const editing = modalState.editing;
+    if (editing) onUpdate(editing.id, data);
     else onAdd(data);
+    const message = editing ? `${data.name} updated.` : `${data.name} added.`;
+    announce(message);
+    setToast(message);
   };
 
   return (
@@ -189,6 +197,8 @@ export default function ClientsList({ clients, orders, onAdd, onUpdate, onView }
           </div>
         )}
       </div>
+
+      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import InventoryView from "../components/views/InventoryView";
 import RestockModal from "../components/inventory/RestockModal";
+import Toast from "../components/common/Toast";
 import { useAnnounce } from "../components/common/Announcer";
 import { RequireTab } from "../components/RequireAccess";
 import {
@@ -33,6 +34,7 @@ export default function InventoryRoute() {
   const visibleIngredients = useVisibleIngredients();
   const announce = useAnnounce();
   const [restockModal, setRestockModal] = useState<RestockModalState>(EMPTY_RESTOCK_MODAL);
+  const [toast, setToast] = useState<string | null>(null);
 
   const restockItems = restockModal.category === "menu" ? stockItems : visibleIngredients;
   const isRestockConfirmDisabled =
@@ -64,7 +66,11 @@ export default function InventoryRoute() {
     if (isNaN(amount) || amount <= 0) return;
     const item = restockItems.find((entry) => entry.id === restockModal.selectedItemId);
     restockItem(restockModal.category, restockModal.selectedItemId, amount);
-    if (item) announce(`Restocked ${item.name} by ${amount}.`);
+    if (item) {
+      const message = `Restocked ${item.name} by ${amount}.`;
+      announce(message);
+      setToast(message);
+    }
     closeRestockModal();
   };
 
@@ -100,6 +106,8 @@ export default function InventoryRoute() {
           disabled={isRestockConfirmDisabled}
         />
       )}
+
+      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
     </RequireTab>
   );
 }
