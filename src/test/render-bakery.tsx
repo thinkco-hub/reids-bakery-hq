@@ -58,11 +58,7 @@ export function bakeryTree(ui: ReactNode, options: RenderBakeryOptions = {}) {
   );
 }
 
-/**
- * A route-module harness: memory history, a signed-in fixture and the store.
- * Unlike renderShell it never mounts App, so the test states its own route
- * table and the auth screen never runs.
- */
+/** Route-module harness (memory history, fixture user, store); unlike renderShell it skips App and auth. */
 export function renderWithBakery(ui: ReactNode, options: RenderBakeryOptions = {}) {
   const view = render(bakeryTree(ui, options));
   return {

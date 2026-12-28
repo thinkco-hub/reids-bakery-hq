@@ -9,10 +9,8 @@ export const POS_CATEGORIES: readonly PosCategory[] = [
   "Drinks",
 ];
 
-// One record per menu item (FR-1.1, FR-2.x): the recipe detail, the POS colour
-// and whether the item carries finished-goods stock. The recipe record won the
-// four name collisions with the old POS seed (B-101, B-102, L-044, M-201);
-// POS-only products enter with trackedStock: false and no BOM.
+// One record per menu item (FR-1.1, FR-2.x): recipe detail, POS colour and
+// whether it carries finished-goods stock; POS-only products use trackedStock: false and no BOM.
 export const initialCatalogue: CatalogueItem[] = [
   {
     id: "B-101",

@@ -108,16 +108,8 @@ export function getRevenueByPaymentMethod(sales: Sale[]): RevenueByPaymentMethod
   return Array.from(map.entries()).map(([method, revenue]) => ({ method, revenue }));
 }
 
-/**
- * One cell of a downloaded CSV, escaped for both writers.
- *
- * A downloaded file is forwarded and reopened in whatever the recipient has, and
- * a cell that begins with = + - @ — or with that after a leading tab or space —
- * is offered to the spreadsheet engine as a formula. The apostrophe makes the
- * reader treat it as text. Cells that are simply a number keep their spelling:
- * prefixing `-12` would turn a negative quantity into text and drop it out of
- * every total the recipient draws over that column.
- */
+/** CSV cell escape: cells starting with = + - @ (even after leading space/tab) get an apostrophe so
+ *  spreadsheets treat them as text; plain numbers like -12 stay numeric so totals keep them. */
 export function csvEscape(value: unknown): string {
   const str = String(value ?? "");
   const isFormulaShape = /^[ \t]*[=+\-@]/.test(str) && !/^[+-]?\d+(?:\.\d+)?$/.test(str);

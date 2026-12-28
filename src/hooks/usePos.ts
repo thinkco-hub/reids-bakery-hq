@@ -34,32 +34,19 @@ const EMPTY_CONFIRM_MODAL: ConfirmModalState = {
 interface UsePosOptions {
   /** POS projection of the catalogue (posProducts in the store). */
   posProducts: PosProduct[];
-  /**
-   * Orders-owned pre-order creation. Returns the new order id, which the sale
-   * stores as its `orderId`. Injected by the app shell so order state stays
-   * owned by useOrders.
-   */
+  /** Orders-owned pre-order creation returning the new order id stored as `Sale.orderId`; injected so order state stays with useOrders. */
   createOrderFromSale: (sale: Sale) => OrderId;
-  /**
-   * Catalogue-owned deduction for finished goods leaving stock at checkout.
-   * Injected by the app shell so stock updates stay with their one owner.
-   */
+  /** Catalogue-owned finished-goods stock deduction at checkout; injected so stock updates stay with their one owner. */
   deductOrderLines: (lines: OrderItem[]) => void;
   /** Sales-owned allocation of the next receipt number. */
   nextSaleId: () => SaleId;
-  /**
-   * Sales-owned ledger write for the completed sale. Injected by the app shell
-   * so the ledger stays with its one owner.
-   */
+  /** Sales-owned ledger write for the completed sale; injected so the ledger stays with its one owner. */
   recordSale: (sale: Sale) => void;
   /** Sales-owned receipt opened after checkout. */
   setReceipt: (sale: Sale | null) => void;
 }
 
-/**
- * Owns the POS ticket: product filters, cart, the attached customer and the
- * checkout that hands a completed sale to Sales and opens its receipt.
- */
+/** Owns the POS ticket: filters, cart, attached customer and the checkout that hands the sale to Sales. */
 export function usePos({
   posProducts,
   createOrderFromSale,
@@ -72,26 +59,17 @@ export function usePos({
   const [posSearch, setPosSearch] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [ticketCustomer, setTicketCustomer] = useState<TicketCustomer | null>(null);
-  /**
-   * Unsaved fields of the typed customer form. The picker unmounts with the
-   * POS route, so the draft lives here or a cashier loses what they typed by
-   * checking another screen and coming back.
-   */
+  /** Unsaved customer form draft; lives here because the picker unmounts with the POS route. */
   const [customerDraft, setCustomerDraft] = useState<TicketCustomer>({ name: "", contact: "" });
   const [isCustomerPickerOpen, setIsCustomerPickerOpen] = useState(false);
-  /**
-   * Whether the phone POS shows its ticket screen instead of the catalogue.
-   * Lives here rather than in the view because every action that empties the
-   * ticket has to close it too, otherwise the next item tapped throws the
-   * cashier back at a ticket they had already left.
-   */
+  /** Phone POS ticket-view toggle; lives here because every action that empties the ticket must also close it. */
   const [isTicketViewOpen, setIsTicketViewOpen] = useState(false);
   const [confirmModal, setConfirmModal] = useState<ConfirmModalState>(EMPTY_CONFIRM_MODAL);
 
   // One memoized slice object: a search keystroke re-renders POS consumers,
   // never the catalogue, orders or closing screens.
   return useMemo(() => {
-    // --- PRODUCT FILTER & CART TOTALS ---
+    // Product filter and cart totals
     const searchQuery = posSearch.trim().toLowerCase();
     const filteredPosProducts = posProducts.filter(
       (p) =>
@@ -104,7 +82,7 @@ export function usePos({
     const cartQty = cart.reduce((sum, item) => sum + item.qty, 0);
     const today = todayISO();
 
-    // --- CART ACTIONS ---
+    // Cart actions
     const addToCart = (product: PosProduct) => {
       setCart((prevCart) => {
         const existing = prevCart.find((item) => item.id === product.id);
@@ -144,7 +122,7 @@ export function usePos({
     };
 
     const clearTicketCustomer = () => setTicketCustomer(null);
-    /** Opening starts from the attached customer, the way the form's mount used to. */
+    /** Opening starts from the attached customer. */
     const openCustomerPicker = () => {
       if (!isCustomerPickerOpen) {
         setCustomerDraft({
@@ -169,7 +147,7 @@ export function usePos({
       });
     };
 
-    // --- CHECKOUT (FR-5, FR-8) ---
+    // Checkout (FR-5, FR-8)
     const completeSale = () => {
       const sale = buildSale(confirmModal, cart, nextSaleId());
       // The same checkout rule disables the confirm button; re-checking here

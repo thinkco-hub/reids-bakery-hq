@@ -12,7 +12,7 @@ import type {
 import { computeDiscrepancy } from "./counts";
 import { csvEscape } from "./sales";
 
-// ---- Closing inventory computation ----
+// Closing inventory computation
 
 // Latest physical count (from the Closing Count form) dated on or before the period end.
 export function getLatestCountAtOrBefore(
@@ -108,7 +108,7 @@ export function computeClosingInventory(
   };
 }
 
-// ---- CSV export ----
+// CSV export
 
 export function closingInventoryToCSV(result: ClosingInventoryReport): string {
   const header: unknown[] = [

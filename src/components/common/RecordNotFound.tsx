@@ -8,11 +8,8 @@ interface RecordNotFoundProps {
   onBack: () => void;
 }
 
-/**
- * The panel a record URL reaches when this device's array has no such id. There
- * is no store yet, so a reload repopulates from src/data/initial*.ts and any id
- * minted in the previous session is gone — naming it beats a blank content area.
- */
+/** Panel for a record URL whose id is absent from this device's array (no store, so reload reseeds from
+ *  src/data/initial*.ts); naming the id beats a blank content area. */
 export default function RecordNotFound({ kind, id, onBack }: RecordNotFoundProps) {
   return (
     <div className="max-w-6xl mx-auto animate-fadeIn pb-10 w-full">

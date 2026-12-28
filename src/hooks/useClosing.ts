@@ -21,10 +21,7 @@ import type {
 } from "../types/domain";
 
 interface UseClosingOptions {
-  /**
-   * Catalogue-owned stock corrections for reconciled counts. Injected by the
-   * app shell so stock updates stay with their one owner.
-   */
+  /** Catalogue-owned stock corrections for reconciled counts; injected so stock updates stay with their one owner. */
   applyCountedQty: (itemType: InventoryItemCategory, itemId: string, countedQty: number) => void;
   applyPendingCounts: (pending: InventoryCount[]) => void;
   currentUser: User | null;
@@ -34,10 +31,7 @@ interface UseClosingOptions {
   inventoryCounts?: InventoryCount[];
 }
 
-/**
- * Owns the closing feature: inventory reconciliation counts, expenses and
- * end-of-day closings.
- */
+/** Owns inventory reconciliation counts, expenses and end-of-day closings. */
 export function useClosing({
   applyCountedQty,
   applyPendingCounts,
@@ -78,7 +72,7 @@ export function useClosing({
       });
     };
 
-    // --- INVENTORY RECONCILIATION (FR-4.4, FR-4.5) ---
+    // Inventory reconciliation (FR-4.4, FR-4.5)
     const submitClosingCount = ({ date, entries }: ClosingCountSubmission) => {
       setInventoryCounts((prev) => {
         const ids = prev.map((count) => count.id);
@@ -155,7 +149,7 @@ export function useClosing({
       );
     };
 
-    // --- EXPENSES & END-OF-DAY CLOSING (FR-8.1) ---
+    // Expenses and end-of-day closing (FR-8.1)
     const isDayClosed = (date: string) =>
       dayClosings.some((closing) => closing.date === date);
 

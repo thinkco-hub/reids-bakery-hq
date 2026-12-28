@@ -19,11 +19,7 @@ interface OrderCardListProps {
   onClearFilters: () => void;
 }
 
-/**
- * Tablet/mobile (< 1042px container width) representation of the orders table:
- * two-line cards with a fixed tabular value slot and an accordion reveal.
- * Rendered inside the parent @container.
- */
+/** Tablet/mobile (<1042px container) two-line order cards with an accordion reveal, rendered inside the parent @container. */
 export default function OrderCardList({
   orders,
   menuInventory,
@@ -82,7 +78,7 @@ function OrderCard({ order, clientName, menuInventory, expanded, onToggle, onVie
   const shortfall = order.status !== "Delivered" && hasShortfall(order, menuInventory);
   return (
     <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
-      {/* Tappable header — expands in place (accordion). */}
+      {/* Tappable header: expands in place (accordion). */}
       <button
         type="button"
         onClick={onToggle}

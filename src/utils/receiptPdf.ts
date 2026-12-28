@@ -3,13 +3,8 @@ import { formatDateTime } from "./dates";
 import { formatMoneyAscii } from "./money";
 import type { Sale } from "../types/domain";
 
-/**
- * Generates and downloads a receipt as a PDF (80mm-wide thermal-receipt style).
- * Pure client-side via jsPDF — no backend involved.
- *
- * Note: the peso sign is not in jsPDF's built-in WinAnsi font encoding, so
- * amounts use the module's ASCII adapter to avoid rendering as garbage.
- */
+/** Generates and downloads a receipt PDF (80mm thermal-receipt style), client-side via jsPDF.
+ *  WinAnsi fonts cannot render the peso sign, so amounts use the ASCII adapter. */
 
 const PAGE_W = 80; // mm — standard thermal receipt width
 const MARGIN = 6; // mm

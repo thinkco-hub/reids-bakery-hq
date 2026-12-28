@@ -6,11 +6,7 @@ import type { CartItem } from "../../types/domain";
 interface TicketLineItemProps {
   item: CartItem;
   onAdjustQty: (id: string, delta: number) => void;
-  /**
-   * Padding and text size come from the host: the desktop panel drives them
-   * from its container tokens, the mobile ticket view sets them per breakpoint.
-   * Everything below is sized in em so it follows whichever the host picks.
-   */
+  /** Padding and text size come from the host; em-based sizes below follow it. */
   className?: string;
 }
 

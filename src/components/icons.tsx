@@ -1,9 +1,5 @@
-/**
- * The app's icon facade over Hugeicons Stroke Rounded. Each export is one
- * approved icon, decorative by default (aria-hidden) with stroke 2, the same
- * contract the hand-rolled set had. Sizing and colour come from `className`;
- * each icon defaults to the size its previous implementation used.
- */
+/** Icon facade over Hugeicons Stroke Rounded: each export is one approved icon, decorative aria-hidden
+ *  by default, stroke 2; sizing and colour come from className, each icon defaulting to its prior size. */
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { HugeiconsIconProps, IconSvgElement } from "@hugeicons/react";
 import {

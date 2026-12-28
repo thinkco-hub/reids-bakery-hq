@@ -27,10 +27,7 @@ function afterAdd(currentUser: User | null): number {
 }
 
 describe("addClient capability check", () => {
-  /**
-   * The POS overlay is not the guard: a cashier-role caller that reaches the
-   * mutation directly still cannot append to the client collection.
-   */
+  /** The overlay is not the guard: a cashier-role caller reaching the mutation directly still cannot append clients. */
   it("refuses a role with no Clients tab", () => {
     expect(afterAdd(userFor("cashier@rbc.test"))).toBe(initialClients.length);
     expect(afterAdd(userFor("kitchen@rbc.test"))).toBe(initialClients.length);

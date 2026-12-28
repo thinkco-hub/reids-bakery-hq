@@ -48,9 +48,8 @@ export default function PosRoute() {
   const { receipt, setReceipt } = useSalesSlice();
   const { clients, addClient } = useClientsSlice();
 
-  // The roster overlay is the one the top bar can open too; RequireAccess
-  // cannot guard it, so the same Clients grant decides between the roster and
-  // the typed form.
+  // The roster overlay is openable from the top bar too; RequireAccess cannot guard it,
+  // so the same Clients grant decides between the roster and the typed form.
   const canViewClients = canAccessTab(currentUser.role, "clients");
 
   return (

@@ -46,10 +46,8 @@ export function buildSeedData(): {
       const factor = BRANCH_FACTOR[branch.id];
       const baseStock = Math.round(PRODUCT_BASE[product.id] * factor);
 
-      // Only the earliest month gets a true, explicit onboarding beginning.
-      // Every month's restocked total = last month's remaining, carried
-      // over automatically (FR-3.9.4), plus whatever the supplier manually
-      // restocks that month (FR-3.9.5).
+      // Only the earliest month has an explicit opening count; monthly restock total
+      // = last month's remaining carried over (FR-3.9.4) plus manual restock (FR-3.9.5).
       const openingCount = Math.round(baseStock * 0.15);
       beginningSeq += 1;
       beginnings.push({
@@ -91,9 +89,8 @@ export function buildSeedData(): {
         });
       });
 
-      // Current month: partially logged, nothing counted yet — demonstrates
-      // the in-progress state. Carryover still applies automatically even
-      // for the one combo left without a movement entry.
+      // Current month: partially logged with no count yet; carryover still applies
+      // even to the one combo left without a movement entry.
       const skipCurrentMovement = branch.id === "BR-03" && product.id === "CHOCO";
       if (!skipCurrentMovement) {
         const manualRestocked = Math.round(baseStock * 0.6);

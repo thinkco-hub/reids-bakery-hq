@@ -11,10 +11,7 @@ interface Message {
 
 const AnnouncerContext = createContext<Announce | null>(null);
 
-/**
- * One polite live region for the whole shell, so a mutation that only changes a
- * number on screen still reaches a screen reader.
- */
+/** One polite live region for the whole shell, so a mutation that only changes a number on screen still reaches a screen reader. */
 export function AnnouncerProvider({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState<Message>({ text: "", seq: 0 });
 

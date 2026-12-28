@@ -18,13 +18,8 @@ interface PosCustomerPickerProps {
   onCreateClient: (data: ClientFormData) => ClientId | undefined;
 }
 
-/**
- * Full-screen sheet for putting a customer on the ticket, at every width: the
- * client list wants the room, and the ticket panel it covers is only a side
- * column. Reads from the Clients records, so a name typed once in Clients is
- * reusable at the counter; a walk-in with no record yet is created here and
- * saved to Clients.
- */
+/** Full-screen sheet at every width: reads the Clients records so they are reusable
+ *  at the counter, and creates a new client for a walk-in with none. */
 export default function PosCustomerPicker({
   clients,
   attached,

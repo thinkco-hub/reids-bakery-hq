@@ -6,11 +6,8 @@ import Sidebar from "../components/layout/Sidebar";
 import { usePosSlice } from "../store/slices";
 import { useShell } from "./shell";
 
-/**
- * The layout route: it stays mounted while its outlet swaps, so it owns the
- * chrome and the ticket header the mobile bar reads. Feature overlays belong
- * to the route that opens them, not here.
- */
+/** Layout route that stays mounted while its outlet swaps, owning the chrome and the mobile ticket header;
+ *  feature overlays belong to the route that opens them. */
 export default function LayoutRoute() {
   const {
     currentUser,
@@ -31,9 +28,8 @@ export default function LayoutRoute() {
   // the top bar rather than in the sidebar.
   const navTriggerRef = useRef<HTMLButtonElement>(null);
 
-  // The shell's predicate is the one test both the top bar and the drawer use:
-  // wide mouse viewports keep the pinned rail; phones and tablets, including
-  // touch devices reporting a desktop viewport, get the hamburger drawer.
+  // Drawer vs pinned rail follows canUseSidebarRail: wide mouse viewports keep the rail;
+  // phones and tablets, including touch devices reporting a desktop viewport, get the drawer.
   const isPosRoute = activeTab === "pos";
 
   // The chrome is memoized, so its props have to keep their identity across a
@@ -90,9 +86,8 @@ export default function LayoutRoute() {
         {/* The view titles are h2s; this is the one page heading, and it sits in
             the landmark the skip link targets. */}
         <h1 className="sr-only">Reid's Bakery HQ</h1>
-        {/* Each route guards its own tab; see src/components/RequireAccess.tsx.
-            The boundary sits inside the shell so the chrome never unmounts
-            while a screen's chunk arrives. */}
+        {/* Each route guards its own tab (see src/components/RequireAccess.tsx); the boundary
+            sits inside the shell so chrome never unmounts while a screen's chunk arrives. */}
         <Suspense fallback={<RouteFallback />}>
           <Outlet />
         </Suspense>

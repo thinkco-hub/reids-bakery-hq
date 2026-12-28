@@ -20,11 +20,7 @@ function OrderIdProbe() {
 
 const TAB_IDS = Object.keys(PATH_BY_TAB) as NavTabId[];
 
-/**
- * The nested groups. `urlParent` is the tab whose path the children sit under;
- * `stem` is the key the children share, so the table names its own members
- * instead of a hand-typed path list.
- */
+/** Nested groups: `urlParent` is the tab whose path children sit under, `stem` the shared key prefix so members are derived, not typed. */
 const GROUPS: { urlParent: NavTabId; stem: string; children: number }[] = [
   { urlParent: "inventory", stem: "inventory", children: 2 },
   { urlParent: "reports-dashboard", stem: "reports", children: 2 },

@@ -57,14 +57,8 @@ export const useCanViewIngredients = (): boolean =>
 export const useCanViewIngredientCosts = (): boolean =>
   canViewRecipeCosts(useCurrentUser().role);
 
-/**
- * Raw-material stock reduced to the one projection the screens may read. Its
- * default is no rows: a screen added later cannot disclose unit costs by
- * forgetting to ask. The full array stays with the admin-tier Reconciliation
- * screen and with the two tools that need an ingredient's identity to do their
- * job — production runs and the recipe editor — where the money derived from
- * unit cost is suppressed by useCanViewIngredientCosts instead.
- */
+/** Raw-material stock projection: no rows unless the role may see ingredients, so a new screen cannot
+ *  disclose costs; production/recipe tools read the full array with costs gated by useCanViewIngredientCosts. */
 export function useVisibleIngredients(): IngredientStock[] {
   const ingredients = useCatalogueSlice().ingredients;
   return useCanViewIngredients() ? ingredients : [];

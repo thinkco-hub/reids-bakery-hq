@@ -43,10 +43,8 @@ export function isRunFeasible(
   );
 }
 
-/**
- * Scheduled runs that stock covers today and would go short once `run` is
- * completed. Deducting is irreversible, so the confirm shows this before it.
- */
+/** Scheduled runs that stock covers today and would go short once `run` is completed.
+ *  Deducting is irreversible, so the confirm shows this before it. */
 export function runsShortAfterCompletion(
   run: ProductionRun,
   recipe: Recipe,

@@ -8,10 +8,7 @@ interface SearchFieldProps {
   ariaLabel: string;
 }
 
-/**
- * Borderless search input for a white card. The icon floats over the input's
- * left padding, so the ring on the input already encloses both.
- */
+/** Borderless search input for a white card; the icon floats over the input's left padding, so the ring encloses both. */
 export default function SearchField({ value, onChange, placeholder, ariaLabel }: SearchFieldProps) {
   return (
     <div className="relative flex-1 w-full">

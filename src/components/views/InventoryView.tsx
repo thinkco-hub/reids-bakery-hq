@@ -124,9 +124,8 @@ export default function InventoryView({
         />
       )}
 
-      {/* Restock Reminders live in the main Inventory view. They name raw
-          materials and offer an ingredient picker, so they follow the same
-          grant as the table above. */}
+      {/* Restock Reminders name raw materials and offer an ingredient picker,
+          so they follow the same grant as the table above. */}
       {canViewIngredients && (
         <RestockReminders
           ingredients={ingredients}

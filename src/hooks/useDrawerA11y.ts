@@ -23,11 +23,8 @@ export interface DrawerA11yOptions {
   onClose: () => void;
 }
 
-/**
- * The drawer half of the shell's accessibility: a closed drawer is off-screen,
- * so it must also be out of the tab order and the accessibility tree, and an
- * open one is a modal dialog that owns focus until it is dismissed.
- */
+/** Drawer accessibility: a closed drawer leaves the tab order and accessibility tree;
+ *  an open one is a modal dialog that owns focus until dismissed. */
 export function useDrawerA11y({
   containerRef,
   triggerRef,

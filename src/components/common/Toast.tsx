@@ -43,11 +43,8 @@ function reducedMotion() {
   );
 }
 
-/**
- * One toast for a completed action. `popover="manual"` keeps it in the top
- * layer, the fuse burns it down after 4 seconds (paused while hovered, focused,
- * dragged, or hidden behind a dialog) and a downward swipe dismisses it early.
- */
+/** Toast for a completed action: `popover="manual"` keeps it in the top layer, a 4s fuse burns it down
+ *  (paused while hovered, focused, dragged, or behind a dialog), and a downward swipe dismisses early. */
 export default function Toast({ message, onClose }: ToastProps) {
   const ref = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);

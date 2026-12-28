@@ -1,11 +1,7 @@
 import React from "react";
 import type { ReactNode } from "react";
 
-/**
- * One stat-card grammar: label over a tabular value, optionally an icon disc,
- * a right-hand flag, a sub line, or `onSelect` to make the whole card a toggle
- * (aria-pressed) for the filterable stat bars.
- */
+/** Stat-card grammar: label over a tabular value, optional icon disc, flag, sub line, or onSelect to make the whole card an aria-pressed toggle. */
 export interface StatCardProps {
   label: string;
   value: ReactNode;

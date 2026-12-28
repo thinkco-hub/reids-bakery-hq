@@ -2,11 +2,8 @@ import React from "react";
 import type { ReactNode } from "react";
 import { Archive04Icon } from "../icons";
 
-/**
- * The one empty-state grammar: icon disc, a title that says whether there is
- * no data yet or no match, an optional hint, and the next action when one
- * exists. Rendered inside table cells or as a block in a card.
- */
+/** The one empty-state grammar: icon disc, title (no data yet vs no match), optional hint and next action;
+ *  renders inside table cells or as a card block. */
 export interface EmptyStateProps {
   /** Icon shown in the disc; defaults to the archive glyph. */
   icon?: ReactNode;

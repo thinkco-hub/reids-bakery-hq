@@ -3,14 +3,8 @@ import type { NavTabId } from "./types/domain";
 /** The Chams stock ledger is a separate screen, not a tab of Reid's HQ. */
 export const CHAMS_PATH = "/chams";
 
-/**
- * The URL for every tab. The Record is exhaustive by type, so adding a member
- * to NavTabId without giving it a path here is a compile error — that is what
- * keeps this table, the route table and permissions.ts from drifting apart.
- *
- * The keys stay the permission keys in src/utils/permissions.ts; only the URL
- * spelling differs (user-management is /roles, the grouped tabs nest).
- */
+/** URL for every tab; Record<NavTabId, string> makes a missing path a compile error, and keys stay
+ *  the permission keys in src/utils/permissions.ts (URL spelling differs: /roles, nested groups). */
 export const PATH_BY_TAB: Record<NavTabId, string> = {
   dashboard: "/",
   pos: "/pos",
@@ -48,11 +42,8 @@ const VIEW_NAME_BY_TAB: Record<NavTabId, string> = {
   "user-management": "Roles",
 };
 
-/**
- * Record URLs carry no tab, so they are named by pattern. `/recipes/new` has to
- * be tested before the recipe record pattern, or the editor would announce
- * itself as an existing recipe.
- */
+/** Record URLs carry no tab, so they are named by pattern; /recipes/new must be tested before the recipe
+ *  record pattern or the editor would announce itself as an existing recipe. */
 const RECORD_VIEW_NAMES: Array<[RegExp, string]> = [
   [/^\/recipes\/new$/, "New Recipe"],
   [/^\/orders\/[^/]+$/, "Order Details"],
@@ -81,31 +72,19 @@ function normalize(pathname: string): string {
   return pathname !== "/" && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
 }
 
-/**
- * The tab owning a path, by exact lookup. Null for the Chams ledger, for a record
- * URL like `/orders/%231042`, and for an unknown path. Do not widen it to a
- * longest match: Dashboard owns `/`, so every typo would resolve to it and the
- * catch-all route would stop being reachable.
- */
+/** Exact path lookup: null for the Chams ledger, record URLs like /orders/%231042, and unknown paths.
+ *  Do not widen to a longest match, or Dashboard owning / would swallow every typo. */
 export function tabFromPath(pathname: string): NavTabId | null {
   return TAB_BY_PATH[normalize(pathname)] ?? null;
 }
 
-/**
- * Whether `pathname` is `path` or a route nested under it. "/inventory-nope"
- * owns nothing under "/inventory", so the boundary is a slash, not a prefix.
- */
+/** True when pathname is path or nested under it; the boundary is a slash, not a prefix, so /inventory-nope does not match /inventory. */
 export function isWithinPath(path: string, pathname: string): boolean {
   const target = normalize(pathname);
   return target === path || target.startsWith(`${path}/`);
 }
 
-/**
- * The one place an order URL is built. Order ids are minted as `#1042`, and a
- * bare `#` truncates the URL to path `/orders/` plus a fragment, so the
- * `:orderId` route would never match. Client and recipe ids are already
- * URL-safe, which is why this helper is orders-only.
- */
+/** Builds the one order URL: order ids like #1042 encode %23 so the :orderId route matches (client and recipe ids are already URL-safe). */
 export const orderPath = (orderId: string): string =>
   `/orders/${encodeURIComponent(orderId)}`;
 

@@ -35,12 +35,8 @@ interface UseCatalogueOptions {
   restockReminders?: RestockReminder[];
 }
 
-/**
- * Owns the menu catalogue and the raw-material stock beside it: one record per
- * menu item carries its recipe detail, POS presentation and finished-goods
- * stock, so a recipe edit and a POS price are the same write. Stock movements
- * target catalogue ids and skip untracked items, whose goods never enter stock.
- */
+/** Owns the menu catalogue and raw-material stock: one record per menu item carries recipe
+ *  detail, POS presentation and stock; stock movements target catalogue ids and skip untracked items. */
 export function useCatalogue({
   currentUser,
   catalogue: seededCatalogue,
@@ -85,9 +81,7 @@ export function useCatalogue({
     [currentUser]
   );
 
-  // One commands seam, built once per session. Every command writes through a
-  // functional updater, so a catalogue data change cannot re-create the
-  // identities the orders, production, closing and POS slices depend on.
+  // Commands are built once per session; functional updaters keep their identities stable across catalogue writes.
   const commands = useMemo(() => {
     const setMenuQty = (id: string, qty: (prev: Quantity) => Quantity) => {
       setCatalogue((prev) =>
@@ -194,7 +188,7 @@ export function useCatalogue({
   // One memoized slice object; the commands above and both projections keep
   // their identities across unrelated catalogue writes.
   return useMemo(() => {
-    // --- RECIPES (FR-1.1, FR-2.x) ---
+    // Recipes (FR-1.1, FR-2.x)
     const saveRecipe = (recipe: RecipeInput) => {
       if (!isValidRecipe(recipe)) return;
       const existing = catalogue.find((item) => item.id === recipe.id);
@@ -244,7 +238,7 @@ export function useCatalogue({
       }));
     };
 
-    // --- INGREDIENTS & RESTOCK REMINDERS (FR-1.2) ---
+    // Ingredients and restock reminders (FR-1.2)
     const addIngredient = (data: IngredientFormData) => {
       const id = nextRecordId("ING", ingredients.map((item) => item.id), { width: 2 });
       setIngredients((prev) => [...prev, { id, type: "Ingredient", ...data }]);

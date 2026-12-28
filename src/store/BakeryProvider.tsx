@@ -18,10 +18,7 @@ import type {
   User,
 } from "../types/domain";
 
-/**
- * The collections a test fixture may replace. The app passes no seed, so every
- * hook starts from src/data exactly as it did when the shell called it.
- */
+/** Collections a test fixture may replace; the app passes no seed so hooks start from src/data. */
 export interface BakerySeed {
   catalogue?: CatalogueItem[];
   ingredients?: IngredientStock[];
@@ -41,11 +38,7 @@ export type SalesSlice = ReturnType<typeof useSales>;
 export type ClosingSlice = ReturnType<typeof useClosing>;
 export type PosSlice = ReturnType<typeof usePos>;
 
-/**
- * One context per slice, each holding the hook's memoized object. A feature
- * writing its own state invalidates only the slices that changed, so a POS
- * search keystroke cannot re-render the inventory or orders screens.
- */
+/** One context per slice (memoized hook value) so a POS search keystroke does not re-render inventory or orders screens. */
 export const CurrentUserContext = createContext<User | null>(null);
 export const CatalogueContext = createContext<CatalogueSlice | null>(null);
 export const ClientsContext = createContext<ClientsSlice | null>(null);
@@ -61,14 +54,8 @@ interface BakeryProviderProps {
   children: React.ReactNode;
 }
 
-/**
- * Calls every feature hook once and exposes the slices. It lives above the
- * router outlet, so swapping routes changes what reads the state, never the
- * state itself. The hooks are ordered by dependency: the catalogue feeds stock
- * movements to orders, production and closing; orders feed the sales reporting
- * view; and the POS reads its products from the catalogue and records through
- * sales.
- */
+/** Calls every feature hook once above the router outlet so route swaps preserve state; hook order follows
+ *  dependencies: catalogue feeds orders/production/closing, orders feed sales, catalogue and sales feed POS. */
 export function BakeryProvider({ currentUser, seed, children }: BakeryProviderProps) {
   const catalogue = useCatalogue({
     currentUser,

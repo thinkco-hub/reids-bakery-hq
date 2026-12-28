@@ -85,7 +85,6 @@ export default function RestockModal({
             />
           </div>
 
-          {/* Quick Increment Buttons */}
           <div className="flex gap-2">
             <button
               type="button"

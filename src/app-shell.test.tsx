@@ -24,11 +24,7 @@ function PopProbe() {
   return <button onClick={() => navigate(-1)}>Browser back</button>;
 }
 
-/**
- * renderShell plus the probes, for tests that have to name the URL they landed
- * on. `behind` seeds history before the start point, which is what lets a test
- * tell a pop from a push.
- */
+/** renderShell plus the router probes; `behind` seeds history entries before the start path so a pop can be told from a push. */
 function renderShellAt(path: string, behind: string[] = []) {
   return render(
     <MemoryRouter initialEntries={[...behind, path]} initialIndex={behind.length}>
@@ -41,11 +37,7 @@ function renderShellAt(path: string, behind: string[] = []) {
 
 const pathInAddressBar = () => screen.getByTestId("pathname").textContent;
 
-/**
- * Routes arrive as chunks and the router commits a navigation inside a
- * transition, so the address bar follows the click a moment later than it did
- * with eager imports. Wait for it the way the destination screen is awaited.
- */
+/** The address bar lags a click because lazy route chunks commit inside a transition; wait for it as the destination screen is awaited. */
 const expectPath = (expected: string) =>
   waitFor(() => expect(pathInAddressBar()).toBe(expected));
 
@@ -146,11 +138,7 @@ describe("app shell state identity", () => {
     // full suite's parallel jsdom load this test needs more than the 5s default.
   }, 15000);
 
-  /**
-   * The same overlay for a role that does own the Clients tab still reads the
-   * roster. Without it the assertion above would pass on a picker that had been
-   * replaced for everybody.
-   */
+  /** Control for the above: a role with the Clients tab still gets the customer roster at the counter. */
   it("gives a role with the Clients tab the customer roster at the counter", async () => {
     const user = userEvent.setup();
     renderShell();
@@ -187,11 +175,7 @@ describe("sign-out", () => {
 });
 
 describe("nested routes", () => {
-  /**
-   * The disclosure is only reachable in the drawer: the collapsed desktop rail
-   * hides its submenus and their toggles, so these run at a phone width with the
-   * drawer open rather than against a rail that shows nothing.
-   */
+  /** The submenu disclosure only exists in the drawer; the collapsed desktop rail hides submenus and toggles. */
   async function openDrawerAtPhoneWidth(user: UserEvent) {
     await user.click(screen.getByRole("button", { name: "Open navigation" }));
     return screen.getByRole("dialog", { name: "Navigation" });
@@ -531,11 +515,7 @@ describe("record dismissal", () => {
     expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
   });
 
-  /**
-   * A typed or bookmarked record is the first entry in the stack, so there is
-   * nothing to pop: leaving it has to be a navigation to the list, or the
-   * dismissal walks out of the app and the reload signs the staff member out.
-   */
+  /** A cold-loaded record has nothing to pop; dismissal must navigate to the list or it exits the app and signs the user out. */
   it("lands a cold-loaded record on its list instead of out of the app", async () => {
     const user = userEvent.setup();
     renderShellAt("/orders/%231042");
@@ -571,7 +551,7 @@ describe("client record routes", () => {
     expect(screen.getByText("09171234567")).toBeInTheDocument();
   });
 
-  /** Plan Verification 6, the Phase 4 half: the click-through out of a record. */
+  /** The click-through out of a record back to its client. */
   it("reaches an order from inside a client and pops back to that client", async () => {
     const user = userEvent.setup();
     renderShellAt("/clients/CL-001");
@@ -697,11 +677,7 @@ describe("recipe record routes", () => {
   });
 });
 
-/**
- * The paths a cashier may not open, read off PATH_BY_TAB rather than typed out
- * here. A leaf that was never wrapped has to fail this sweep, and a hand-written
- * list would carry the same blind spot as the missing guard.
- */
+/** Paths a cashier may not open, derived from PATH_BY_TAB so an unwrapped leaf cannot hide in a hand-written list. */
 const cashierDeniedPaths = (Object.keys(PATH_BY_TAB) as NavTabId[])
   .filter((tab) => !canAccessTab("cashier", tab))
   .map((tab) => PATH_BY_TAB[tab]);
@@ -718,11 +694,7 @@ describe("route access guards", () => {
     await expectPath("/");
   });
 
-  /**
-   * The sweep above cannot generate these: a detail path is not a tab, so
-   * PATH_BY_TAB structurally misses every one of them. A leaf whose guard was
-   * forgotten would open the record and leave the suite green.
-   */
+  /** Detail paths are not tabs, so PATH_BY_TAB misses them; cover them explicitly or a missing guard stays green. */
   it.each(["/clients/CL-001", "/recipes/B-101", "/recipes/new"])(
     "a cashier typing %s lands on the dashboard",
     async (path) => {
@@ -735,9 +707,8 @@ describe("route access guards", () => {
     }
   );
 
-  // ROLE_TABS.cashier includes "orders", so the order leaf is the one detail
-  // route a cashier reaches. Pinned here because a guard that bounced it would
-  // look identical to a guard that was never written.
+  // ROLE_TABS.cashier includes "orders", so the order detail route is the one a
+  // cashier reaches; pinned because a guard that bounced it would look like no guard.
   it("opens an order record for a cashier", async () => {
     const user = userEvent.setup();
     renderShellAt("/orders/%231042");
@@ -750,11 +721,7 @@ describe("route access guards", () => {
   });
 });
 
-/**
- * The splat used to be a root-level `<Navigate replace>`, so a typo teleported
- * staff to Dashboard before they could read their own URL. These pin what the
- * screen replaces and the neighbours it must not disturb.
- */
+/** A mistyped path stays on its own URL on the not-found screen; also pins the neighbour routes it must not disturb. */
 describe("unknown route", () => {
   it("names the mistyped path, stays on it, and exits through its own link", async () => {
     const user = userEvent.setup();
@@ -786,12 +753,7 @@ describe("unknown route", () => {
     expect(sidebar()).toBeInTheDocument();
   });
 
-  /**
-   * A static segment outranks a splat in React Router's match ranking, so the
-   * guarded `/roles` leaf still owns the URL. Prove it: rendering a denied tab
-   * as a not-found screen would tell a cashier which routes exist behind their
-   * role.
-   */
+  /** A static segment outranks a splat, so guarded /roles must bounce rather than reveal a not-found screen to a cashier. */
   it("bounces a cashier off /roles instead of calling it missing", async () => {
     const user = userEvent.setup();
     renderShellAt("/roles");
@@ -816,12 +778,7 @@ describe("unknown route", () => {
     await expectPath("/chams");
   });
 
-  /**
-   * The crash boundary sits above the shell, so a screen that renders normally
-   * must never be handed to it: the boundary hides the very path this screen
-   * exists to read back. RecordNotFound has the same rule and already has a
-   * test of its own.
-   */
+  /** The crash boundary sits above the shell and would hide the mistyped path, so an unmatched route must render the not-found screen. */
   it("leaves an unmatched path to this screen, not to the crash screen", async () => {
     const user = userEvent.setup();
     renderShellAt("/ordres");

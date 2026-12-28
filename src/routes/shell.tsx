@@ -3,12 +3,8 @@ import type { Dispatch, ReactNode, SetStateAction } from "react";
 import type { RoleChangeResult, UserActiveResult } from "../hooks/useAuth";
 import type { NavTabId, User, UserId, UserRole } from "../types/domain";
 
-/**
- * The shell-level services a route module needs but must not create for itself:
- * the signed-in session (useAuth is not a context, so a second instance would be
- * a separate signed-out session) and navigation (the back rule depends on where
- * this browser session entered the app, which only the layout knows).
- */
+/** Shell-level services routes need but must not create: the signed-in session (useAuth is not a context,
+ *  so a second instance would be signed-out) and navigation (the back rule depends on where this session entered). */
 export interface ShellContextValue {
   currentUser: User;
   users: User[];

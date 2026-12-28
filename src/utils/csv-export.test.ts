@@ -47,10 +47,8 @@ const sale = (overrides: Partial<Sale> = {}): Sale => ({
   ...overrides,
 });
 
-/**
- * The sales date cell is a locale string that carries a comma, so the line is
- * read as text rather than split into columns.
- */
+/** The sales date cell is a locale string that carries a comma, so the line is
+ *  read as text rather than split into columns. */
 const salesLine = (value: Partial<Sale>) => salesToCSV([sale(value)]).split("\n")[1];
 
 const report = computeClosingInventory(
@@ -78,10 +76,8 @@ describe("CSV formula-prefix guard", () => {
     expect(closingCells(1)[1]).toBe("Butter Croissant");
   });
 
-  /**
-   * The quoting rule predates the guard and still has to hold, because a comma
-   * inside a cell moves it to the next column whatever the reader is.
-   */
+  /** The quoting rule predates the guard and still has to hold: a comma inside a
+   *  cell moves it to the next column whatever the reader is. */
   it("keeps quoting for embedded comma, quote and newline", () => {
     expect(csvEscape("Dela Cruz, Jose")).toBe('"Dela Cruz, Jose"');
     expect(csvEscape('Say "hi"')).toBe('"Say ""hi"""');
@@ -94,11 +90,8 @@ describe("CSV formula-prefix guard", () => {
     expect(csvEscape("\t@x")).toBe("'\t@x");
   });
 
-  /**
-   * The one place the guard deliberately stops short. Discrepancy quantities are
-   * negative whenever stock is short; an apostrophe there makes the cell text,
-   * and text drops out of every total the recipient draws over that column.
-   */
+  /** The guard deliberately stops short here: discrepancy quantities can be negative, and an
+   *  apostrophe would turn them into text that drops out of spreadsheet totals. */
   it("does not turn a negative quantity into text", () => {
     const shortage = closingInventoryToCSV({
       ...report,
@@ -144,10 +137,8 @@ describe("daily closing inventory (FR-3.8.3)", () => {
     expect(formatDayLabel("2026-10-25")).toContain("Oct 25, 2026");
   });
 
-  /**
-   * A day view is the count log narrowed to that date: the day-before count
-   * supplies neither the closing qty nor the period discrepancy.
-   */
+  /** A day view narrows the count log to that date: the day-before count supplies
+   *  neither the closing qty nor the period discrepancy. */
   it("counts only counts dated inside the day", () => {
     const day = computeClosingInventory(
       { start: "2026-10-25", end: "2026-10-25" },

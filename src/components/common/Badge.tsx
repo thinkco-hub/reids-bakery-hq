@@ -1,11 +1,8 @@
 import React from "react";
 import type { ReactNode } from "react";
 
-/**
- * The status badge families (DESIGN.md): `status` is the bordered pill for
- * order/payment/run states, `stock` the borderless bold pill, `micro` the
- * small inline tag. Tone colours live in utils/status.ts.
- */
+/** Status badge families (DESIGN.md): status = bordered pill for order/payment/run states, stock = borderless
+ *  bold pill, micro = small inline tag. Tone colours live in utils/status.ts. */
 import { TONE_BORDERED, TONE_WASH, type StatusTone } from "../../utils/status";
 
 export type BadgeFamily = "status" | "stock" | "micro";

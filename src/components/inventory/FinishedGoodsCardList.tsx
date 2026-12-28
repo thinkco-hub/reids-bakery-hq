@@ -13,11 +13,7 @@ interface FinishedGoodsCardListProps {
   onRestock: (itemId: string) => void;
 }
 
-/**
- * Compact (≤768px viewport) representation of the finished-goods table.
- * Every field sits on the card face — the table hides nothing — so the one
- * action stays inline instead of an accordion.
- */
+/** Compact (≤768px viewport) finished-goods cards; every field and the action sit on the card face. */
 export default function FinishedGoodsCardList({
   groups,
   statusFilter,

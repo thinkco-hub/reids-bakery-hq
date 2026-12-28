@@ -13,9 +13,8 @@ import type { ShellContextValue } from "./routes/shell";
 import { CHAMS_PATH, PATH_BY_TAB, viewNameFromPath } from "./routes";
 import { DEFAULT_TAB, canAccessTab } from "./utils/permissions";
 
-// The shell stays eager; every screen below it arrives as its own chunk on
-// first navigation. UnknownRoute stays eager too — the fallback for a bad URL
-// should not itself need a round trip.
+// The shell stays eager; every screen below arrives as its own chunk on first navigation.
+// UnknownRoute stays eager so a bad-URL fallback never needs a round trip.
 const AuditLogsRoute = lazy(() => import("./routes/AuditLogsRoute"));
 const CalendarRoute = lazy(() => import("./routes/CalendarRoute"));
 const ChamsRoute = lazy(() => import("./routes/ChamsRoute"));
@@ -37,11 +36,7 @@ const ReportsInventoryRoute = lazy(() => import("./routes/ReportsInventoryRoute"
 const ReportsRoute = lazy(() => import("./routes/ReportsRoute"));
 const RolesRoute = lazy(() => import("./routes/RolesRoute"));
 
-/**
- * A route change has to retitle the tab, move focus into the new view and say
- * its name out loud. The first mount is the landing screen, not a navigation:
- * it keeps index.html's title and whatever focus the browser started with.
- */
+/** On route change: retitle the tab, focus the new view and announce its name; the first mount is the landing screen, not a navigation. */
 function ViewAnnouncement() {
   const { pathname } = useLocation();
   const announce = useAnnounce();
@@ -62,11 +57,7 @@ function ViewAnnouncement() {
   return null;
 }
 
-/**
- * The shell: auth, the navigation state, and the route table. Feature state
- * lives in BakeryProvider, above the outlet, so swapping routes never reseeds a
- * hook; every route element reads its own slice.
- */
+/** Shell: auth, navigation state, and the route table; feature state lives in BakeryProvider above the outlet so route swaps never reseed a hook. */
 export default function BakeryCommandCenter() {
   const { users, currentUser, login, logout, getLockedUntil, updateUserRole, setUserActive } =
     useAuth();

@@ -1,6 +1,6 @@
 import type { ProductionRun } from "../types/domain";
 
-// Seed production runs (FR-3.x) — extracted from App.jsx (§7 Phase 4)
+// Seed production runs (FR-3.x)
 export const initialProductionRuns: ProductionRun[] = [
   {
     id: "PR-001",

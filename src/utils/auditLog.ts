@@ -8,10 +8,8 @@ function isString(value: unknown): value is string {
   return typeof value === "string";
 }
 
-/**
- * A stored entry is trusted only when its required fields have the expected
- * types; unknown action strings are kept so legacy history still renders.
- */
+/** A stored entry is trusted only when its required fields have the expected types;
+ *  unknown action strings are kept so legacy history still renders. */
 function isAuditLogEntry(value: unknown): value is AuditLogEntry {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
   const entry = value as Record<string, unknown>;

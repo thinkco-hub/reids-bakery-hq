@@ -12,11 +12,8 @@ export function parseFormNumber(value: string | number): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-/**
- * The save invariant every recipe write must meet: the editor's presence rules
- * plus finite, non-negative numbers and positive yields and ingredient
- * quantities. The editor mirrors it on raw form strings; the hook owns it.
- */
+/** The save invariant every recipe write must meet: the editor's presence rules plus finite, non-negative
+ *  numbers and positive yields and ingredient quantities. The editor mirrors it; the hook owns it. */
 export function isValidRecipe(recipe: RecipeInput): boolean {
   if (!recipe.name || !recipe.shelfLife) return false;
   const hasBom = recipe.ingredients.length > 0;

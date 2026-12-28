@@ -127,7 +127,7 @@ export default function OrdersList({ orders, clients, menuInventory, onView }: O
 
       {/* Container-query breakpoint: below the 1040px table floor (+2px card border) the table swaps to a card list. */}
       <div className="@container">
-        {/* One sort model for both views — the table and the cards read the same order. */}
+        {/* One sort model for both views: the table and the cards read the same order. */}
         <div className="flex items-center justify-between gap-2 mb-3">
           <label htmlFor="orders-sort" className="text-sm font-medium text-gray-500 whitespace-nowrap">
             Sort by

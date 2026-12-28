@@ -4,17 +4,8 @@ import { PATH_BY_TAB } from "../routes";
 import { DEFAULT_TAB, canAccessChams, canAccessTab } from "../utils/permissions";
 import type { NavTabId, UserRole } from "../types/domain";
 
-/**
- * Route-level access guards. A denied route bounces to the default tab, and
- * every role can open `dashboard` (`ROLE_TABS`), so a denial always lands and
- * cannot loop. They re-evaluate on every render, so a role changed from the
- * Roles screen bounces the affected session with no reload.
- *
- * `role` is passed down from App rather than read with `useAuth()` here.
- * `useAuth` is plain `useState`, not a context, so a second instance below the
- * outlet would be its own permanently signed-out session — and every route these
- * guards wrapped would then deny.
- */
+/** Route guards: a denied route bounces to the default tab (every role can open dashboard per ROLE_TABS, so no loop)
+ *  and re-evaluates on render. role comes from App: useAuth is plain useState, not a context, so a second instance would be signed-out. */
 
 interface RequireTabProps {
   role: UserRole | undefined;

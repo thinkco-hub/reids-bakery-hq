@@ -1,9 +1,7 @@
 @import "tailwindcss";
 
-/* Hides the scrollbar while keeping the element scrollable (wheel, touch,
-   keyboard all still work). Used by the sidebar navs (Sidebar.tsx,
-   ChamsStockLedger.tsx), where a visible scrollbar would clutter the chrome.
-   scrollbar-width covers Firefox; ::-webkit-scrollbar covers Chromium/WebKit. */
+/* Hides the scrollbar while keeping the element scrollable; scrollbar-width covers
+   Firefox, ::-webkit-scrollbar covers Chromium/WebKit. */
 @utility hide-scrollbar {
   scrollbar-width: none;
 
@@ -12,9 +10,7 @@
   }
 }
 
-/* The design system's colour ladder (DESIGN.md). Components use the token
-   utilities (bg-espresso, text-ink, border-caramel/20, …) — raw hex belongs
-   here only. */
+/* Colour tokens (DESIGN.md): components use the token utilities; raw hex belongs here only. */
 @theme {
   --color-espresso: #562d07;
   --color-espresso-deep: #3a1d04;
@@ -29,9 +25,8 @@
   --color-chams-blue-soft: #5b84d6;
   --color-chams-blue-wash: #eaf0fb;
 
-  /* Brand orange splits by role: #F17D0C is a fill (2.73:1 against white, so it
-     can never carry text or a focus ring on a light surface), while the darker
-     steps below carry white CTA labels and orange text at WCAG AA. */
+  /* Brand orange is a fill only (2.73:1 on white, never text or a focus ring);
+     the darker steps carry white CTA labels and orange text at WCAG AA. */
   --color-brand: #f17d0c;
   --color-brand-strong: #b45309;
   --color-brand-strong-hover: #9a3412;
@@ -66,11 +61,8 @@
   }
 }
 
-/* Restores the fade-in entrance animation that was lost when the project
-   migrated to Tailwind CSS v4 (animate-fadeIn is used across the app).
-   Keyframes live inside @theme so Tailwind emits them with the utility.
-   Opacity-only on purpose: a transform here would create a containing block
-   for position:fixed modals rendered inside animated containers. */
+/* fadeIn utility (used across the app); keyframes live inside @theme so Tailwind emits them.
+   Opacity-only: a transform would create a containing block for fixed modals inside animated containers. */
 @theme {
   --animate-fadeIn: fadeIn 0.3s ease-out;
 
@@ -147,9 +139,8 @@
   );
 }
 
-/* Honour the OS "reduce motion" setting: the drawer slide, button press-scale,
-   chevron spin and fade-in entrance all stop animating. Near-zero duration (not
-   none) keeps transitionend/animationend firing. Layout and sizing are untouched. */
+/* Reduced motion: near-zero duration (not none) keeps transitionend/animationend firing;
+   layout and sizing stay untouched. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

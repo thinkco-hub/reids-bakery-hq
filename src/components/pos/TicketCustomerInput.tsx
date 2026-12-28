@@ -17,10 +17,7 @@ interface TicketCustomerFieldsProps {
   contactHint?: string;
 }
 
-/**
- * The free-text half of putting a customer on a ticket, lifted out of the order
- * confirmation modal so the checkout form and the ticket form are one shape.
- */
+/** Shared customer name/contact fields for the checkout and ticket forms. */
 export function TicketCustomerFields({
   name,
   contact,
@@ -94,12 +91,8 @@ interface TicketCustomerInputProps {
 }
 
 /**
- * The customer step for a role with no Clients tab. PosCustomerPicker reads the
- * client roster and can create one; this does neither — it is the same two
- * fields, so a cashier can put a name on a ticket without reaching the
- * collection. useClients.addClient refuses that role at the mutation, so the
- * absence of a roster is not the only thing standing there. The fields are
- * controlled by the pos slice so the draft outlives this route.
+ * Customer step for roles with no Clients tab: no roster or client creation, and
+ * the fields are controlled by the pos slice so the draft outlives this route.
  */
 export default function TicketCustomerInput({
   name,

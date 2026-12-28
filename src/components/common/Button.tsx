@@ -1,12 +1,8 @@
 import React, { forwardRef } from "react";
 import type { ButtonHTMLAttributes } from "react";
 
-/**
- * The command-button ladder. Variants pick the colour family, sizes pick the
- * geometry of one role: sm = table row action, md = toolbar, lg = modal footer
- * or form submit, pill = a record header's action row. Chips, segments, tiles
- * and icon-only controls are controls, not commands, and stay bespoke.
- */
+/** Command-button ladder: variants pick the colour family; sizes pick geometry (sm = table row action, md = toolbar,
+ *  lg = modal footer or form submit, pill = record header action). Chips, segments, tiles and icon-only controls stay bespoke. */
 export type ButtonVariant =
   | "primary"
   | "cta"

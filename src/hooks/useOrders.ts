@@ -29,21 +29,14 @@ import type {
 const ORDER_ID_FLOOR = 1048;
 
 interface UseOrdersOptions {
-  /**
-   * Catalogue-owned deduction applied when an order is delivered. Injected by
-   * the app shell so stock updates stay with their one owner.
-   */
+  /** Catalogue-owned delivery stock deduction; injected so stock updates stay with their one owner. */
   deductOrderLines: (lines: OrderItem[]) => void;
   currentUser: User | null;
   /** Seeded orders; a test fixture replaces the value from src/data. */
   orders?: Order[];
 }
 
-/**
- * Owns the orders feature: the order list, including payment recording, status
- * changes, scheduling and delivery. Which order is on screen is the router's
- * `/orders/:orderId` route, not state held here.
- */
+/** Owns the order list, payments, status changes, scheduling and delivery; the on-screen order is the router's `/orders/:orderId` route. */
 export function useOrders({
   deductOrderLines,
   currentUser,
@@ -91,10 +84,7 @@ export function useOrders({
       return order.id;
     };
 
-    /**
-     * Applies a patch to `orders`. The patch may be a plain object or a function
-     * of the current order, so a caller can reach for a field it has not read.
-     */
+    /** The patch may be a function of the current order so callers can read fields they have not accessed yet. */
     const patchOrder = (
       id: OrderId,
       patch: Partial<Order> | ((order: Order) => Partial<Order>)
@@ -106,12 +96,8 @@ export function useOrders({
       setOrders((prev) => prev.map((o) => (o.id === id ? apply(o) : o)));
     };
 
-    /**
-     * Applies customer-detail and item edits to an order, appending a history
-     * entry describing every changed field. Delivered orders keep their
-     * recorded items (stock was already deducted at delivery). The screen
-     * supplies the item name because names resolve against the catalogue.
-     */
+    /** Applies customer-detail and item edits, appending a history entry. Delivered orders keep
+     *  their items (stock was already deducted); itemName resolves names against the catalogue. */
     const editOrder = (
       id: OrderId,
       input: EditOrderInput,

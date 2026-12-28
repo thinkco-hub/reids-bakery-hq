@@ -1,13 +1,7 @@
 import type { User } from "../types/domain";
 
-// passwordHash values are SHA-256 of the demo passwords — see src/utils/auth.ts hashPassword().
-// Demo credentials (prototype only):
-//   rbc.admin@gmail.com     / admin123    (Super Admin / Owner)
-//   admin@rbc.test          / admin123    (Admin)
-//   rd@rbc.test             / rnd123      (Research and Development)
-//   sales@rbc.test          / sales123    (Sales and Marketing)
-//   kitchen@rbc.test        / kitchen123  (Kitchen)
-//   cashier@rbc.test        / cashier123  (Cashier)
+// Demo credentials (prototype only; passwordHash = SHA-256 of each, src/utils/auth.ts hashPassword()):
+// rbc.admin@gmail.com / admin123, admin@rbc.test / admin123, rd@rbc.test / rnd123, sales@rbc.test / sales123, kitchen@rbc.test / kitchen123, cashier@rbc.test / cashier123
 export const initialUsers: User[] = [
   {
     id: "user-1",

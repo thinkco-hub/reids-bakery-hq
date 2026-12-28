@@ -3,20 +3,8 @@ import { useLocation, useNavigate } from "react-router";
 import { PATH_BY_TAB, isWithinPath, tabFromPath } from "../routes";
 import { useCanUseSidebarRail, useIsPhoneViewport } from "../utils/responsive";
 
-/**
- * Owns application navigation: the tab named by the URL, the off-canvas sidebar
- * drawer state and the viewport classes the responsive shell reads.
- *
- * Which record is on screen is no longer state at all: `/orders/:orderId`,
- * `/clients/:clientId` and `/recipes/:recipeId` look it up in the feature arrays.
- * `tabFromPath` answers null for those URLs and that is deliberate — its only
- * consumer here is `isPosRoute`, and POS has no detail routes. Nothing should
- * widen it back to the owning tab, because the tab is not what guards a record.
- *
- * Viewport size is not state either: two media-query listeners answer the only
- * questions the shell asks, and they fire on a crossing rather than on every
- * resize pixel.
- */
+/** Owns navigation: the URL-named tab, drawer state and viewport classes. Viewport size comes from
+ *  media-query listeners that fire on crossings; `tabFromPath` deliberately returns null for record routes. */
 export function useNavigation() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -37,11 +25,8 @@ export function useNavigation() {
   const isReportsExpanded =
     reportsGroup ?? isWithinPath(PATH_BY_TAB["reports-dashboard"], pathname);
 
-  /**
-   * Leaves a record URL for the list that owns it. Popping is right when the app
-   * pushed the record onto history, and wrong when the record *is* the entry
-   * point — a typed or bookmarked id — because popping there leaves the app.
-   */
+  /** Leaves a record URL for its list: pops when the app pushed the record, navigates when the
+   *  record is the entry point (typed or bookmarked id), where popping would leave the app. */
   const backToList = (listPath: string) => {
     if (pathname === entryPath.current) {
       navigate(listPath);
