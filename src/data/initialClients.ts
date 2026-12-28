@@ -1,6 +1,6 @@
 import type { Client } from "../types/domain";
 
-// Seed clients (FR-5.1) — extracted from App.jsx (§7 Phase 4)
+// Seed clients (FR-5.1)
 export const initialClients: Client[] = [
   {
     id: "CL-001",

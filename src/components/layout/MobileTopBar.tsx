@@ -22,12 +22,8 @@ interface MobileTopBarProps {
   pos: MobileTicketBar | null;
 }
 
-/**
- * Header for the drawer layouts (phone and tablet); the shell only renders it
- * while the sidebar is off-canvas. The Chams ledger switch lives in the
- * navigation drawer rather than here, which frees the phone row up for the
- * ticket controls the POS needs within thumb reach at all times.
- */
+/** Header for drawer layouts (phone and tablet), rendered only while the sidebar is off-canvas; the Chams
+ *  switch lives in the drawer so POS ticket controls stay within thumb reach. */
 function MobileTopBar({ onOpenMobileNav, triggerRef, pos }: MobileTopBarProps) {
   const [isClearConfirmOpen, setIsClearConfirmOpen] = useState(false);
   const announce = useAnnounce();

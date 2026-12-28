@@ -18,11 +18,7 @@ import { renderShell, signInAsCashier } from "./test/render-shell";
 
 const counters = vi.hoisted(() => ({ sidebarRenders: 0 }));
 
-/**
- * Sidebar is useDrawerA11y's only consumer in the shell and calls it first
- * thing every render, so one call is one Sidebar render pass. Keystrokes are
- * separate events, so each one is its own commit — the count is commits.
- */
+/** useDrawerA11y is called once per Sidebar render, so the mock's call count equals Sidebar commit passes. */
 vi.mock("./hooks/useDrawerA11y", async (importOriginal) => {
   const mod = await importOriginal<typeof import("./hooks/useDrawerA11y")>();
   return {

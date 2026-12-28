@@ -3,19 +3,8 @@ import { Link, useLocation } from "react-router";
 import { PATH_BY_TAB } from "../../routes";
 import { DEFAULT_TAB } from "../../utils/permissions";
 
-/**
- * The screen a signed-in staff member reaches when no route matched. It is the
- * sibling of `RecordNotFound`, not a reuse of it: that one reports an id inside
- * a route that did match, and a path is not an id. A tab the role cannot see is
- * neither of them — `RequireTab` bounces it, because "no such screen" and "not
- * yours" are different facts and conflating them tells a cashier which routes
- * exist behind their role.
- *
- * The path is echoed exactly as the router holds it. Unlike the segments
- * `useParams` decodes for a record route, `useLocation().pathname` stays
- * percent-encoded, so a pasted link with `%23` in it reads here as it reads in
- * the address bar instead of as a third spelling.
- */
+/** Unmatched-path screen, distinct from RecordNotFound (missing id) and from RequireTab's bounce for
+ *  out-of-role tabs; pathname is echoed percent-encoded as useLocation holds it. */
 export default function UnknownRoute() {
   const { pathname } = useLocation();
 

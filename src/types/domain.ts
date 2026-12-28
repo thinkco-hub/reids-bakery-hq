@@ -1,11 +1,7 @@
-/**
- * Shared domain models for the bakery command center.
- *
- * Single source of truth for IDs, item shapes, quantities, dates, payment
- * methods and modal form data. Finite domain values use string unions.
- */
+/** Shared domain models: single source of truth for IDs, shapes, quantities, dates, payment methods and
+ *  modal form data; finite values use string unions. */
 
-// ---------- IDs ----------
+// IDs
 export type ClientId = string;
 export type OrderId = string;
 export type MenuItemId = string;
@@ -19,7 +15,7 @@ export type ExpenseId = string;
 export type DayClosingId = string;
 export type UserId = string;
 
-// ---------- Dates & quantities ----------
+// Dates & quantities
 /** Calendar date in "YYYY-MM-DD" form. */
 export type ISODate = string;
 /** Full ISO timestamp (e.g. new Date().toISOString()). */
@@ -28,7 +24,7 @@ export type Quantity = number;
 /** Prices and money amounts are plain numbers (PHP pesos). */
 export type Price = number;
 
-// ---------- Finite domain values (string unions) ----------
+// Finite domain values (string unions)
 export type OrderStatus = "Pending" | "In Production" | "Ready" | "Delivered";
 export type PaymentMethod = "Cash" | "GCash" | "Bank Transfer" | "Card";
 /** Payment method as held in checkout form state while unselected. */
@@ -49,7 +45,7 @@ export type PosCategory = "All" | "Pastries" | "Bread" | "Cakes" | "Drinks";
 /** A single item's category — excludes the "All" filter-only value. */
 export type PosItemCategory = Exclude<PosCategory, "All">;
 
-// ---------- Inventory ----------
+// Inventory
 export interface MenuItemStock {
   id: MenuItemId;
   name: string;
@@ -95,7 +91,7 @@ export interface RestockModalState {
   amountToAdd: string;
 }
 
-// ---------- Clients ----------
+// Clients
 export interface Client {
   id: ClientId;
   name: string;
@@ -108,7 +104,7 @@ export interface Client {
 /** Payload of the client form modal (ClientFormModal). */
 export type ClientFormData = Omit<Client, "id">;
 
-// ---------- Orders ----------
+// Orders
 export interface OrderItem {
   menuItemId: MenuItemId;
   /** Present on lines created from POS sales; seed data omits it. */
@@ -160,7 +156,7 @@ export interface EditOrderInput {
   items: OrderItem[];
 }
 
-// ---------- Edit history ----------
+// Edit history
 /** One changed field captured when an order or sale is edited. */
 export interface FieldEdit {
   field: string;
@@ -177,7 +173,7 @@ export interface EditHistoryEntry {
   changes: FieldEdit[];
 }
 
-// ---------- POS / sales ----------
+// POS / sales
 /** POS card projection of a catalogue item (utils/catalogue.toPosProducts). */
 export type PosProduct = Pick<CatalogueItem, "id" | "name" | "price" | "category" | "color">;
 
@@ -253,7 +249,7 @@ export interface ConfirmModalState {
   notes: string;
 }
 
-// ---------- Recipes / pricing ----------
+// Recipes / pricing
 export interface RecipeIngredientLine {
   ingredientId: IngredientId;
   qty: Quantity;
@@ -287,7 +283,7 @@ export interface PricingRuleInput {
   targetMarginPercent: string;
 }
 
-// ---------- Production ----------
+// Production
 export interface ProductionRun {
   id: ProductionRunId;
   recipeId: RecipeId;
@@ -309,7 +305,7 @@ export interface ScheduleRunData {
   notes: string;
 }
 
-// ---------- Closing & reconciliation ----------
+// Closing & reconciliation
 export interface InventoryCount {
   id: InventoryCountId;
   itemId: MenuItemId | IngredientId;
@@ -358,7 +354,7 @@ export interface DayClosing {
 /** Payload of the close-day action (EndOfDayClosing). */
 export type DayClosingData = Omit<DayClosing, "id" | "closedAt">;
 
-// ---------- Users / Auth ----------
+// Users / Auth
 export type UserRole =
   | "cashier"
   | "sales_marketing"
@@ -383,7 +379,7 @@ export interface LoginCredentials {
   password: string;
 }
 
-// ---------- Audit log ----------
+// Audit log
 export type AuditLogId = string;
 
 /** Discrete action types the app instruments. Extend as new mutating actions are added. */
@@ -435,7 +431,7 @@ export interface AuditLogEntry {
   details?: string;
 }
 
-// ---------- Navigation ----------
+// Navigation
 /** Fixed tab identifiers used by the sidebar and feature views. */
 export type NavTabId =
   | "dashboard"
@@ -454,7 +450,7 @@ export type NavTabId =
   | "audit-logs"
   | "user-management";
 
-// ---------- Derived / computed values (utils) ----------
+// Derived / computed values (utils)
 /** Stock level classification (utils/stock). */
 export type StockStatus = "out" | "low" | "ok";
 
@@ -553,7 +549,7 @@ export interface DailyClosingReport {
   netProfit: number;
 }
 
-// ---------- Closing inventory report (utils/closingInventory) ----------
+// Closing inventory report (utils/closingInventory)
 export type ClosingInventorySource = "counted" | "system";
 
 export interface ClosingInventoryRow {
@@ -589,7 +585,7 @@ export interface ClosingInventoryReport {
   summary: ClosingInventorySummary;
 }
 
-// ---------- Chams branch stock ledger (FR-3.9, utils/ledger) ----------
+// Chams branch stock ledger (FR-3.9, utils/ledger)
 export interface ChamsBranch {
   id: string;
   name: string;

@@ -171,10 +171,7 @@ export function buildLedgerForMonth(
   movements: ChamsMovement[],
   counts: ChamsCount[]
 ): LedgerRow[] {
-  // flatMap avoided: requires ES2019 array lib, not enabled in
-  // tsconfig (lib: dom, es2015, es2017.string). Nested forEach below
-  // preserves the exact same outer-branches/inner-products iteration
-  // order and argument list as the original flatMap call.
+  // Nested forEach instead of flatMap: ES2019 array lib is not enabled in tsconfig (lib: dom, es2015, es2017.string).
   const rows: LedgerRow[] = [];
   branches.forEach((branch) => {
     products.forEach((product) => {

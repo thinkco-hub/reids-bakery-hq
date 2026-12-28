@@ -5,11 +5,7 @@ import type { ReactNode } from "react";
 import CrashFallback from "./components/common/CrashFallback";
 import { router } from "./router";
 
-/**
- * A throw is only worth testing through the mechanism that catches it, so this
- * builds a data router and throws from its element — the same shape
- * src/router.tsx hands RouterProvider, with a broken `App`.
- */
+/** Builds a data router matching src/router.tsx's shape and throws from its element so the real catch mechanism runs. */
 function Boom(): ReactNode {
   throw new Error("threw while rendering");
 }
@@ -42,12 +38,7 @@ describe("crash boundary", () => {
     expect(screen.getByText("threw while rendering")).toBeInTheDocument();
   });
 
-  /**
-   * The copy is the feature here: nothing can be recovered, so it must not read
-   * as though the entry survived. The exit has to work with no shell under it,
-   * and after `App` unmounted there is no session to return to — `/` is the
-   * sign-in screen.
-   */
+  /** Copy must not imply recovery; the exit works without a shell and lands on `/` (sign-in) since the session is gone. */
   it("says nothing was kept and exits to the sign-in screen", async () => {
     renderCrash();
 
@@ -59,10 +50,7 @@ describe("crash boundary", () => {
     );
   });
 
-  /**
-   * The fallback only stands between a throw and a blank page if the real router
-   * mounts it. This is the one assertion that fails when the seam is removed.
-   */
+  /** Asserts the real router actually mounts the fallback on its catch-all route. */
   it("hangs the fallback on the app's own catch-all route", () => {
     const [root] = router.routes;
     expect(root.path).toBe("/*");

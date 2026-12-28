@@ -13,11 +13,7 @@ interface UseSalesOptions {
   sales?: Sale[];
 }
 
-/**
- * Owns the Sale ledger: the recorded money events, the reporting view that
- * follows a linked Order, walk-in edits and the receipt. The POS ticket stays
- * in usePos; this module records the sale the ticket produces.
- */
+/** Owns the Sale ledger: recorded money events, the reporting view that follows linked Orders, walk-in edits and the receipt. */
 export function useSales({ currentUser, orders, sales: seededSales }: UseSalesOptions) {
   const [sales, setSales] = useState<Sale[]>(seededSales ?? []);
   const [receipt, setReceipt] = useState<Sale | null>(null);

@@ -17,11 +17,8 @@ interface RecipeCardListProps {
   onEdit: (recipe: Recipe) => void;
 }
 
-/**
- * Compact (≤768px viewport) representation of the recipes table, mirroring the
- * inventory card lists. Every field sits on the card face, so the Edit action
- * never scrolls out of reach.
- */
+/** Compact (≤768px viewport) recipes table: every field sits on the card face
+ *  so the Edit action never scrolls out of reach. */
 export default function RecipeCardList({
   recipes,
   ingredients,

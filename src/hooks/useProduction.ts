@@ -17,10 +17,7 @@ import type {
 interface UseProductionOptions {
   /** Current recipes (used to resolve BOM lines when completing a run). */
   recipes: Recipe[];
-  /**
-   * Catalogue-owned ingredient deduction for completed batches. Injected by
-   * the app shell so stock updates stay with their one owner.
-   */
+  /** Catalogue-owned ingredient deduction for completed batches; injected so stock updates stay with their one owner. */
   deductRecipeLines: (lines: RecipeIngredientLine[], batches: number) => void;
   /** Catalogue-owned stock increase for the produced menu item. */
   addMenuStock: (menuItemId: MenuItemId, amount: number) => void;
@@ -29,9 +26,7 @@ interface UseProductionOptions {
   productionRuns?: ProductionRun[];
 }
 
-/**
- * Owns the production runs feature: scheduling, completion and deletion.
- */
+/** Owns the production runs feature: scheduling, completion and deletion. */
 export function useProduction({
   recipes,
   deductRecipeLines,

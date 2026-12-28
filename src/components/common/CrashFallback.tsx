@@ -3,14 +3,8 @@ import { Link, useRouteError } from "react-router";
 import { PATH_BY_TAB } from "../../routes";
 import { DEFAULT_TAB } from "../../utils/permissions";
 
-/**
- * The screen an uncaught render or lifecycle throw lands on, mounted as the
- * catch-all route's `errorElement` in src/router.tsx. It replaces the whole
- * shell, so it has to stand alone: no sidebar, no header, no session — `useAuth`
- * lived in `App` and unmounted with it, and every order, ticket and count the
- * device held in memory went with it. A throw from an event handler does not
- * reach this screen; the boundary only covers rendering.
- */
+/** Catch-all route's errorElement in src/router.tsx: stands alone, no shell or session, because reaching it
+ *  means App unmounted. Only render/lifecycle throws reach it, not event-handler throws. */
 export default function CrashFallback() {
   const error = useRouteError();
   const detail =

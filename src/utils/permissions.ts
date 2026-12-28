@@ -42,11 +42,8 @@ const ADMIN_TABS: NavTabId[] = [
   "user-management",
 ];
 
-/**
- * R&D's own set: Admin minus POS, all three Reports entries, Reconciliation,
- * Audit Logs and the Roles view. Listed rather than derived, because every
- * subtraction is an SRS grant decision (FR-3.7.4, FR-3.8.5), not a leftover.
- */
+/** R&D's own set: Admin minus POS, all three Reports entries, Reconciliation, Audit Logs and Roles.
+ *  Listed rather than derived since each subtraction is an SRS grant decision (FR-3.7.4, FR-3.8.5). */
 const R_AND_D_TABS: NavTabId[] = [
   "dashboard",
   "orders",
@@ -91,11 +88,8 @@ export function canAccessReconciliation(role: UserRole): boolean {
   return canAccessTab(role, "inventory-reconciliation");
 }
 
-/**
- * Raw materials and the unit costs on their table (FR-3.1.1). An explicit role
- * list, not `canAccessTab(role, "inventory")`: Sales holds the inventory tab but
- * must not reach the cost-entry form.
- */
+/** Raw materials and the unit costs on their table (FR-3.1.1). Explicit role list, not
+ *  `canAccessTab(role, "inventory")`: Sales holds the inventory tab but must not reach cost entry. */
 export function canAccessIngredients(role: UserRole): boolean {
   return (
     role === "kitchen" ||
@@ -122,11 +116,8 @@ function isAdminTier(role: UserRole): boolean {
   return role === "admin" || role === "super_admin";
 }
 
-/**
- * Whether `actorRole` may move a user from `currentRole` to `newRole`.
- * Admins manage the non-admin roles; only a Super Admin may grant or revoke
- * Admin / Super Admin.
- */
+/** Whether `actorRole` may move a user from `currentRole` to `newRole`. Admins manage non-admin roles;
+ *  only a Super Admin may grant or revoke Admin / Super Admin. */
 export function canAssignRole(
   actorRole: UserRole,
   currentRole: UserRole,

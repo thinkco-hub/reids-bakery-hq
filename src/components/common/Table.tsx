@@ -1,11 +1,8 @@
 import React from "react";
 import type { ReactNode } from "react";
 
-/**
- * The wide-table grammar: white card, one signed scroll region, and the table
- * named by its heading. Headers inside use `TableHead` (scope=col on each th
- * stays with the caller's cells).
- */
+/** Wide-table grammar: white card, one signed scroll region, and the table named by its heading.
+ *  Headers inside use TableHead; scope=col on each th stays with the caller's cells. */
 export interface TableProps {
   /** Names the scroll region for keyboard and screen-reader users. */
   label: string;

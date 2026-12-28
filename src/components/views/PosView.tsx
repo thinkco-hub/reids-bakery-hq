@@ -43,12 +43,7 @@ interface PosViewProps {
   openConfirmModal: () => void;
 }
 
-/**
- * The POS screen. Each breakpoint owns its own tree: a phone gets the product
- * list with the ticket reached as its own screen (PosMobile), while a tablet or
- * counter terminal gets products and ticket side by side so the cashier can
- * ring up and watch the ticket at the same time.
- */
+/** POS screen: phones get PosMobile with the ticket as its own screen; tablets and counter terminals get products and ticket side by side. */
 export default function PosView({
   posCategory,
   setPosCategory,
@@ -154,7 +149,6 @@ export default function PosView({
           </div>
         </div>
 
-        {/* RIGHT: Current Ticket / Cart */}
         <div className="@container w-full min-w-[240px] basis-0 grow-[25] h-full bg-white border-l border-gray-200 shadow-xl flex flex-col z-20 relative [--tk-title:clamp(1.05rem,4.5cqw,1.45rem)] [--tk-body:clamp(0.95rem,3.6cqw,1.15rem)] [--tk-pad:clamp(0.85rem,4cqw,1.4rem)]">
           <div className="p-[var(--tk-pad)] border-b border-gray-200 flex justify-between items-center bg-gray-50 flex-shrink-0">
             <div className="flex items-center gap-2 text-espresso text-[length:var(--tk-title)]">

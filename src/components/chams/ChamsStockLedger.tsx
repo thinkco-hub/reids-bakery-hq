@@ -103,7 +103,7 @@ export default function ChamsStockLedger({ onSwitchView }: ChamsStockLedgerProps
         Skip to main content
       </a>
 
-      {/* TOP BAR — drawer layouts only (phone and tablet) */}
+      {/* Top bar: drawer layouts only (phone and tablet) */}
       {!isDesktopRail && (
         <div className="bg-chams-navy text-chams-blue-wash p-4 flex justify-between items-center shadow-md z-30 w-full">
           <button
@@ -123,7 +123,7 @@ export default function ChamsStockLedger({ onSwitchView }: ChamsStockLedgerProps
         </div>
       )}
 
-      {/* DRAWER OVERLAY — tap outside the open sidebar to dismiss it */}
+      {/* Drawer overlay: tap outside the open sidebar to dismiss it */}
       {isSidebarOpen && !isDesktopRail && (
         <div
           className="fixed inset-0 bg-black/50 z-40 transition-opacity"
@@ -135,7 +135,7 @@ export default function ChamsStockLedger({ onSwitchView }: ChamsStockLedgerProps
           beside it never moves while the rail opens or closes. */}
       {isDesktopRail && <div className="w-20 flex-shrink-0" aria-hidden="true" />}
 
-      {/* RAIL SCRIM — the drawer's dismiss veil, for the open rail */}
+      {/* Rail scrim: the drawer's dismiss veil for the open rail */}
       {isDesktopRail && railExpanded && (
         <div
           className="fixed inset-0 bg-black/50 z-40 transition-opacity"
@@ -143,7 +143,6 @@ export default function ChamsStockLedger({ onSwitchView }: ChamsStockLedgerProps
         />
       )}
 
-      {/* SIDEBAR */}
       <div
         ref={drawerRef}
         {...drawerA11y}
@@ -254,7 +253,6 @@ export default function ChamsStockLedger({ onSwitchView }: ChamsStockLedgerProps
         </div>
       </div>
 
-      {/* MAIN CONTENT AREA */}
       <main
         id="main"
         tabIndex={-1}

@@ -214,7 +214,6 @@ export default function ClosingInventory({ menuInventory, ingredients, inventory
         </Button>
       </header>
 
-      {/* View toggle + period navigation */}
       <div className="bg-white border border-gray-200 rounded-lg p-3 mb-6 flex flex-wrap items-center gap-2">
         <button onClick={() => setView("day")} aria-pressed={view === "day"} className={pillCls(view === "day")}>
           Daily

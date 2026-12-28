@@ -17,11 +17,7 @@ interface RawMaterialsCardListProps {
   onAdd: () => void;
 }
 
-/**
- * Compact (≤768px viewport) representation of the raw-materials table:
- * the face carries identity, stock and supplier; the native details toggle
- * reveals the reorder threshold, unit cost and the row actions.
- */
+/** Compact (≤768px viewport) raw-materials cards; details reveal threshold, unit cost and actions. */
 export default function RawMaterialsCardList({
   groups,
   statusFilter,

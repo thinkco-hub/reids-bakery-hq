@@ -1,10 +1,7 @@
 import type { DateRange, ISODate, ISODateTime, MonthKey } from "../types/domain";
 
-/**
- * Business dates are local calendar dates. toISOString() slices the UTC day,
- * which is still yesterday in UTC+8 between 00:00 and 08:00, so every day key
- * here is built from local getters instead.
- */
+/** Business dates are local calendar dates. toISOString() slices the UTC day (still yesterday in
+ *  UTC+8 before 08:00), so every day key here is built from local getters instead. */
 export function toISODate(date: Date): ISODate {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -79,7 +76,7 @@ export function shiftDayRange(range: DateRange, delta: number): DateRange {
   return getDayRange(addDaysISO(range.start, delta));
 }
 
-// ---- Labels ----
+// Labels
 
 /** A calendar date for display, e.g. "October 31, 2026". */
 export function formatDate(value: Date | ISODate = new Date()): string {

@@ -19,12 +19,8 @@ const PASSWORD_BY_ROLE: Record<UserRole, string> = {
   super_admin: "admin123",
 };
 
-/**
- * Screens the audit trace found reading the ingredient array. `rendered` waits
- * for something only that screen draws — queried by role, because the sidebar
- * carries the same words as nav links on every page. Without it a screen that
- * never mounted would pass an absence assertion.
- */
+/** Screens that read the ingredient array; `rendered` waits for a screen-specific role query (sidebar
+ *  repeats the words) so an unmounted screen cannot pass an absence assertion. */
 const STOCK_SCREENS: Array<{
   tab: NavTabId;
   path: string;
@@ -126,10 +122,7 @@ describe("ingredient projection", () => {
     expect(screen.getByRole("button", { name: "+ Add Ingredient" })).toBeInTheDocument();
   });
 
-  /**
-   * The control that keeps the sweeps above honest: a projection that blanked
-   * the array for everybody would pass them just as green.
-   */
+  /** Control for the sweeps above: a projection that blanked ingredients for everyone would pass them too. */
   it("still shows raw-material stock and its value to the admin tier", async () => {
     const user = userEvent.setup();
     await openAs(user, "admin", PATH_BY_TAB["reports-inventory"], () =>
@@ -140,15 +133,8 @@ describe("ingredient projection", () => {
     expect(screen.getByText("Raw Materials Value")).toBeInTheDocument();
   });
 
-  /**
-   * The other half of the decision: production planning keeps the ingredient
-   * rows, because the stock figures it works from are not the restricted money.
-   * Starving that array would flip every seeded run to Insufficient Stock — the
-   * seed really holds one short run and three feasible ones (measured against the
-   * Admin tier, which sees 1 and 3 of the same), so the assert is that a feasible
-   * run is still feasible. One "Scheduled" is the status filter chip; the run
-   * badges are the rest.
-   */
+  /** Production planning keeps ingredient stock (figures, not costs); the seed has one short and three
+   *  feasible runs, so >1 "Scheduled" means a feasible run survived (one chip plus run badges). */
   it("leaves Kitchen's production runs reading real ingredient stock", async () => {
     const user = userEvent.setup();
     await openAs(user, "kitchen", PATH_BY_TAB["production-runs"], () =>

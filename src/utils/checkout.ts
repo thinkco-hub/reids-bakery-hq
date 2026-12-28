@@ -27,11 +27,8 @@ export function computeSaleTotals(lines: CartItem[]): SaleTotals {
   return { subtotal, tax, total: roundMoney(subtotal + tax) };
 }
 
-/**
- * The one checkout rule: who the sale reaches, how it is paid, and — for an
- * Order — that it is scheduled ahead. The confirm button and the handler both
- * read this, so they cannot disagree about what is submittable.
- */
+/** The one checkout rule: customer, payment method, and a future delivery date for Orders.
+ *  The confirm button and handler both read it, so they cannot disagree on what is submittable. */
 export function validateCheckout(
   state: ConfirmModalState,
   clock: Date = new Date()
@@ -57,11 +54,8 @@ export function toOrderLines(lines: CartItem[]): OrderItem[] {
   }));
 }
 
-/**
- * Builds the sale record from a validated confirm modal; returns null when the
- * checkout rule rejects the state. The ledger allocates `saleId`; the caller
- * adds the order link after the order exists.
- */
+/** Builds the sale record from a validated confirm modal, or null when the checkout rule rejects it.
+ *  The ledger allocates `saleId`; the caller links the order once it exists. */
 export function buildSale(
   state: ConfirmModalState,
   cart: CartItem[],
@@ -102,10 +96,8 @@ export function buildSale(
   };
 }
 
-/**
- * The order half of a POS Order-type transaction, before useOrders mints the
- * id. It is created paid in full: the sale is the payment record.
- */
+/** The order half of a POS Order-type transaction, before useOrders mints the id.
+ *  Created paid in full: the sale is the payment record. */
 export function buildOrderFromSale(sale: Sale, clock: Date = new Date()): OrderDraft {
   const today = todayISO(clock);
   return {
@@ -125,12 +117,8 @@ export function buildOrderFromSale(sale: Sale, clock: Date = new Date()): OrderD
   };
 }
 
-/**
- * What Reports shows for a sale: a walk-in as recorded, an Order-type sale as
- * its linked order currently stands. The order is the only editor for those
- * transactions, so customer, lines and money follow it; the sale keeps its
- * own id, payment method and placement date.
- */
+/** Reports view: a walk-in as recorded; an Order-type sale tracks its linked order (the only editor),
+ *  keeping its own id, payment method and placement date. */
 export function linkedSaleView(sale: Sale, orders: Order[]): Sale {
   if (!sale.orderId) return sale;
   const order = orders.find((o) => o.id === sale.orderId);
@@ -180,10 +168,8 @@ export function canSaveSaleEdit({
   return !!customerName.trim() && isValidCustomerContact(customerContact) && itemCount > 0;
 }
 
-/**
- * A walk-in sale edit, with its history entry and recomputed totals. Linked
- * sales return null: their order is the only editor.
- */
+/** A walk-in sale edit with its history entry and recomputed totals; linked sales return null
+ *  because their order is the only editor. */
 export function buildSaleEdit(
   sale: Sale,
   input: EditSaleInput,

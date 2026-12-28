@@ -76,7 +76,7 @@ function Sidebar({
   setIsReportsExpanded,
   onNavSelect,
 }: SidebarProps) {
-  // --- ROLE-BASED VISIBILITY (src/utils/permissions.ts) ---
+  // Role-based visibility (src/utils/permissions.ts)
   const role = currentUser.role;
   const canReconcile = canAccessReconciliation(role);
   const canSwitchToChams = canAccessChams(role);
@@ -90,20 +90,15 @@ function Sidebar({
   const inventorySubmenuId = useId();
   const reportsSubmenuId = useId();
 
-  // --- SIDEBAR RESPONSIVE HELPERS ---
-  // Drawer or rail is the shell's call (useCanUseSidebarRail): only a wide,
-  // mouse-driven viewport gets the pinned rail, because the rail relies on
-  // hover to reveal its labels.
+  // Drawer or rail is the shell's call (useCanUseSidebarRail): only a wide, mouse-driven
+  // viewport gets the pinned rail, since the rail relies on hover to reveal its labels.
 
-  // Desktop rail: expanded while the pointer is anywhere inside the panel or
-  // focus is inside it, collapsed once both leave. Testing clientX against the
-  // collapsed width instead collapses the rail under its own labels and
-  // chevrons, putting the right half of the open rail out of mouse reach.
+  // Desktop rail expands while the pointer or keyboard focus is inside it; testing
+  // clientX against the collapsed width would put the open rail's labels out of mouse reach.
   const [isRailPointerInside, setIsRailPointerInside] = useState(false);
   const [isRailFocusInside, setIsRailFocusInside] = useState(false);
-  // Focus pins the rail open only for keyboard users: a mouse click leaves
-  // focus on the row too, and pinning that would keep the overlay covering
-  // content after the cursor has left.
+  // Focus pins the rail open only for keyboard users: a mouse click also focuses the row,
+  // which would keep the overlay covering content after the cursor leaves.
   const railInputModality = useRef<"pointer" | "keyboard">("keyboard");
   const desktopRailExpanded =
     isDesktopRail && (isRailPointerInside || isRailFocusInside);
@@ -117,9 +112,8 @@ function Sidebar({
   const sidebarLabelCls =
     !isDesktopRail || desktopRailExpanded ? "opacity-100" : "opacity-0";
 
-  // Sub-menus stay mounted so their toggle's aria-controls always resolves, and
-  // `hidden` is what takes a collapsed one out of the tab order. The collapsed
-  // desktop rail has no room for a sub-menu at all.
+  // Sub-menus stay mounted so aria-controls always resolves; `hidden` removes a collapsed
+  // one from tab order, and the collapsed desktop rail has no room for one at all.
   const submenuHidden = isDesktopRail && !desktopRailExpanded;
 
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -135,7 +129,7 @@ function Sidebar({
 
   return (
     <>
-      {/* DRAWER OVERLAY — tap outside the open sidebar to dismiss it */}
+      {/* Drawer overlay: tap outside the open sidebar to dismiss it */}
       {isSidebarOpen && !isDesktopRail && (
         <div
           className="fixed inset-0 bg-black/50 z-40 transition-opacity"
@@ -147,7 +141,7 @@ function Sidebar({
           beside it never moves while the rail opens or closes. */}
       {isDesktopRail && <div className="w-20 flex-shrink-0" aria-hidden="true" />}
 
-      {/* RAIL SCRIM — the drawer's dismiss veil, for the open rail */}
+      {/* Rail scrim: the drawer's dismiss veil, for the open rail */}
       {isDesktopRail && desktopRailExpanded && (
         <div
           className="fixed inset-0 bg-black/50 z-40 transition-opacity"
@@ -155,7 +149,6 @@ function Sidebar({
         />
       )}
 
-      {/* SIDEBAR */}
       <div
         ref={drawerRef}
         {...drawerA11y}
@@ -197,7 +190,6 @@ function Sidebar({
         }
       `}
       >
-        {/* Brand Area */}
         <div
           className={`p-5 border-b border-caramel/20 flex justify-between items-center whitespace-nowrap overflow-hidden ${
             isDesktopRail ? "h-[76px]" : ""
@@ -235,7 +227,6 @@ function Sidebar({
           )}
         </div>
 
-        {/* Navigation Menu */}
         <nav className="flex-1 p-3 space-y-3 mt-4 overflow-y-auto hide-scrollbar">
           {canAccessTab(role, "dashboard") && (
             <NavLink
@@ -497,7 +488,6 @@ function Sidebar({
           )}
         </nav>
 
-        {/* Bottom Logout Area */}
         <div className="p-3 mb-4 mt-auto border-t border-caramel/20 pt-4">
           <div
             className={`px-3 mb-2 overflow-hidden whitespace-nowrap ${sidebarLabelCls} transition-opacity duration-300`}

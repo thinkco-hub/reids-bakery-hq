@@ -37,10 +37,7 @@ export function getOrderShortfalls(
         shortfall: Math.max(0, line.qty - menuItem.qty),
       };
     })
-    // Type predicate (not a plain truthy check) is required so TS can
-    // narrow this to OrderShortfall[] without an `as` cast. Behaviorally
-    // identical: the preceding map only ever returns null or a
-    // shortfall object, never any other falsy value.
+    // Type predicate so TS narrows to OrderShortfall[] without an `as` cast.
     .filter((line): line is OrderShortfall => line !== null && line.shortfall > 0);
 }
 
@@ -84,9 +81,8 @@ export function isValidDeliveryDate(deliveryDate: string, clock: Date = new Date
   return deliveryDate > todayISO(clock);
 }
 
-/** Whether an order edit is submittable; the edit modal's disabled state and
- *  useOrders.editOrder read the same rule. A client order owns its customer
- *  details, so only a walk-in's name and contact are checked. */
+/** Whether an order edit is submittable; the edit modal's disabled state and useOrders.editOrder
+ *  share this rule. Client orders own their customer details, so only a walk-in's name and contact are checked. */
 export function canSaveOrderEdit(
   order: Order,
   {
@@ -105,10 +101,8 @@ export interface OrderEditResult {
   changes: FieldEdit[];
 }
 
-/**
- * The order edit as data: guard, field diff and history entry. The caller
- * supplies the item name because names resolve against the catalogue.
- */
+/** The order edit as data: guard, field diff and history entry, with item names
+ *  supplied by the caller since names resolve against the catalogue. */
 export function buildOrderEdit(
   order: Order,
   input: EditOrderInput,
@@ -160,11 +154,8 @@ export function computeAmountDue(order: Order): number {
   return Math.max(0, computeOrderTotal(order) - (order.amountPaid || 0));
 }
 
-/**
- * The money a mutation accepts: a positive, finite amount that does not exceed
- * `max`, the ceiling the caller owns (an order's outstanding balance; an
- * expense has none). Hooks enforce it; forms only mirror it for the user.
- */
+/** The money a mutation accepts: a positive, finite amount not exceeding `max`, the caller's ceiling
+ *  (an order's outstanding balance; none for an expense). Hooks enforce it; forms only mirror it. */
 export function isPayableAmount(value: number, max = Number.POSITIVE_INFINITY): boolean {
   return Number.isFinite(value) && value > 0 && value <= max;
 }

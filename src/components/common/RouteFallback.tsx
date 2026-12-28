@@ -1,8 +1,4 @@
-/**
- * The Suspense fallback while a route chunk arrives. It fills the same flex
- * column as the view it replaces, stays on the cream floor and announces
- * politely, so a slow chunk reads as loading rather than as a broken screen.
- */
+/** Suspense fallback while a route chunk arrives: fills the view's flex column on the cream floor and announces politely. */
 export default function RouteFallback() {
   return (
     <div

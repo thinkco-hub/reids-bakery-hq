@@ -3,11 +3,7 @@ import { MemoryRouter } from "react-router";
 import type { UserEvent } from "@testing-library/user-event";
 import App from "../App";
 
-/**
- * The app shell exactly as src/router.tsx mounts it, on a memory history so a
- * test can start on any route. Tests still move between screens by clicking the
- * sidebar, so they read the same whichever of them owns navigation.
- */
+/** The app shell as src/router.tsx mounts it on memory history so any route can start; tests navigate via sidebar clicks. */
 export function renderShell(initialPath = "/") {
   return render(
     <MemoryRouter initialEntries={[initialPath]}>

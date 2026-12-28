@@ -10,11 +10,8 @@ import {
 } from "./permissions";
 import type { NavTabId, UserRole } from "../types/domain";
 
-/**
- * Listing every tab by key means TypeScript fails the file if a NavTabId is
- * added or renamed without re-checking the matrix, so the assertions below
- * always cover all of them.
- */
+/** Listing every tab by key makes TypeScript fail if a NavTabId is added or
+ *  renamed without re-checking the matrix, so the assertions cover all tabs. */
 const ALL_TABS: Record<NavTabId, true> = {
   dashboard: true,
   pos: true,
@@ -100,12 +97,8 @@ describe("feature-level access", () => {
     expect(ALL_ROLES.filter(canAccessReconciliation)).toEqual(["admin", "super_admin"]);
   });
 
-  /**
-   * The set the App ingredient projection fails closed on. Kitchen sees the
-   * rows because FR-3.1.1 gives the Head of Kitchen unit cost as an editable
-   * field; Sales is deliberately absent despite holding the inventory tab, so
-   * the cost-entry form stays out of reach.
-   */
+  /** The set the App ingredient projection fails closed on. Kitchen sees rows because FR-3.1.1
+   *  gives the Head of Kitchen editable unit cost; Sales is absent despite its inventory tab. */
   it("grants Ingredients to Kitchen, R&D and the admin tier", () => {
     expect(ALL_ROLES.filter(canAccessIngredients)).toEqual([
       "kitchen",

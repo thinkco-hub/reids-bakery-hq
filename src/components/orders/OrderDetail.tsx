@@ -317,10 +317,7 @@ export default function OrderDetail({
             </p>
           </div>
         </div>
-        {/* Pills and actions are separate flex units: one shared wrap container let the
-            buttons reflow onto the pills' row. On phones they stack under the title, sharing
-            its left edge so a wrapped row keeps that edge still. From md they sit opposite the
-            title and run to the right edge, and at xl they merge into the single desktop line. */}
+        {/* Separate flex units: a shared wrap container let actions reflow onto the pills' row. */}
         <div className="ml-14 flex flex-col items-start gap-3 md:ml-0 md:items-end xl:flex-row xl:flex-wrap xl:items-center">
           <div className="flex flex-wrap items-center gap-3 md:justify-end">
             <OrderStatusBadge status={order.status} />

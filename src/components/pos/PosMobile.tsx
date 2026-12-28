@@ -33,11 +33,7 @@ interface PosMobileProps {
   onConfirmOrder: () => void;
 }
 
-/**
- * Phone layout for the POS: a scrollable product list with the ticket reached
- * as its own screen, mirroring how a cashier works a counter — ring items up,
- * then open the ticket to check it before ordering.
- */
+/** Phone POS layout: scrollable product list with the ticket as its own screen. */
 export default function PosMobile({
   posCategory,
   setPosCategory,
@@ -63,9 +59,8 @@ export default function PosMobile({
   const checkTicketRef = useRef<HTMLButtonElement>(null);
   const wasTicketOpen = useRef(isTicketViewOpen);
 
-  // The ticket replaces the whole screen, so focus must move with it and the
-  // swap must be announced — otherwise a keyboard or screen-reader cashier
-  // lands on body and hears nothing.
+  // The ticket replaces the screen: focus moves with it and the swap is announced,
+  // otherwise a keyboard or screen-reader cashier lands on body and hears nothing.
   useEffect(() => {
     if (wasTicketOpen.current === isTicketViewOpen) return;
     wasTicketOpen.current = isTicketViewOpen;
@@ -261,9 +256,8 @@ export default function PosMobile({
   );
 }
 
-/** The wide phone action, pinned above the catalogue and at the foot of the
- *  ticket. The two screens ask for different things, so the label comes from
- *  the caller while the running total stays. */
+/** Wide phone action pinned above the catalogue or at the foot of the ticket;
+ *  the label comes from the caller while the running total stays. */
 function TicketButton({
   label,
   total,

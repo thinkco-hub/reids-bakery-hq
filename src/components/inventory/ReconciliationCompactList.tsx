@@ -21,10 +21,7 @@ interface ReconciliationCompactListProps {
   emptyHint: string;
 }
 
-/**
- * Compact (≤768px viewport) representation of the reconciliation table:
- * one comparison card per record, with the signed discrepancy leading.
- */
+/** Compact (≤768px viewport) reconciliation cards, one per record, signed discrepancy leading. */
 export default function ReconciliationCompactList({
   records,
   itemName,

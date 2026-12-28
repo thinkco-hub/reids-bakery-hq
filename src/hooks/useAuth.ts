@@ -37,16 +37,8 @@ function removeStoredItem(key: string) {
   }
 }
 
-/**
- * Owns login/logout, per-email rate limiting, user role changes and account
- * activation. There is no persisted session — currentUser always starts null,
- * so a page refresh returns to the login page. The rate-limit record IS
- * persisted (localStorage), and exposed live via getLockedUntil so the UI
- * reflects an in-progress lockout immediately after a refresh, not just after
- * the next submit. Role changes and active status are session-only and reset to
- * the seed users on reload; any stale role override left by earlier builds is
- * cleared on mount and never read.
- */
+/** Owns login/logout, per-email rate limiting, role changes and activation. No persisted
+ *  session; only the lockout record persists (live via getLockedUntil), and role/active changes reset on reload. */
 export function useAuth() {
   const [users, setUsers] = useState<User[]>(() => initialUsers.map((u) => ({ ...u })));
   const [currentUser, setCurrentUser] = useState<User | null>(null);

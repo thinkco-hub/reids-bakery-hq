@@ -11,10 +11,7 @@ interface UseClientsOptions {
   clients?: Client[];
 }
 
-/**
- * Owns the clients feature: the client list. Which client is on screen is the
- * router's `/clients/:clientId` route, not state held here.
- */
+/** Owns the client list; the on-screen client is the router's `/clients/:clientId` route. */
 export function useClients({ currentUser, clients: seededClients }: UseClientsOptions) {
   const [clients, setClients] = useState<Client[]>(seededClients ?? initialClients);
 
@@ -39,9 +36,7 @@ export function useClients({ currentUser, clients: seededClients }: UseClientsOp
     };
 
     const addClient = (data: ClientFormData): ClientId | undefined => {
-      // Re-checked here, not only at the overlay that offers it, the way useAuth
-      // re-checks canAssignRole: a hidden picker is presentation, and the client
-      // collection is the thing being written.
+      // Re-checked here, not just at the overlay: a hidden picker is presentation, and the client collection is what is written.
       if (!currentUser || !canAccessTab(currentUser.role, "clients")) return;
       const id: ClientId = nextRecordId(
         "CL",

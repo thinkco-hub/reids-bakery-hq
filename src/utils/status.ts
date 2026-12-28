@@ -5,9 +5,7 @@ import type {
   StockStatus,
 } from "../types/domain";
 
-// ---- Status tones ----
-// One meaning, one hue, one step. Text always sits at the 700 step on a
-// 50-step wash (the documented status table in DESIGN.md).
+// Status tones: one meaning, one hue, one step; text sits at 700 on a 50-step wash (DESIGN.md status table).
 
 export type StatusTone =
   | "danger"
@@ -51,7 +49,7 @@ export const TONE_TEXT: Record<StatusTone, string> = {
   espresso: "text-espresso",
 };
 
-// ---- Production runs ----
+// Production runs
 
 export const RUN_STATUS_LABELS: Record<ProductionRunDisposition, string> = {
   scheduled: "Scheduled",
@@ -65,7 +63,7 @@ export const RUN_STATUS_TONES: Record<ProductionRunDisposition, StatusTone> = {
   completed: "success",
 };
 
-// ---- Stock levels ----
+// Stock levels
 
 export const STOCK_STATUS_LABELS: Record<StockStatus, string> = {
   out: "Out of Stock",
@@ -79,7 +77,7 @@ export const STOCK_STATUS_TONES: Record<StockStatus, StatusTone> = {
   ok: "espresso",
 };
 
-// ---- Inventory count reconciliation ----
+// Inventory count reconciliation
 
 export const COUNT_STATUS_LABELS: Record<CountStatus, string> = {
   pending: "Pending",

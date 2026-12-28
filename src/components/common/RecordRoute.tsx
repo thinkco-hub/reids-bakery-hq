@@ -11,10 +11,7 @@ interface RecordRouteProps<T> {
   children: (item: T) => React.ReactNode;
 }
 
-/**
- * Resolves a record URL against a collection. The not-found panel and the back
- * contract live here once, so every record route states only what it renders.
- */
+/** Resolves a record URL against a collection; the not-found panel and back contract live here once. */
 export default function RecordRoute<T extends { id: string }>({
   items,
   id,

@@ -1,6 +1,6 @@
 import type { Order } from "../types/domain";
 
-// Seed orders (FR-5.2, FR-5.4) — extracted from App.jsx (§7 Phase 4)
+// Seed orders (FR-5.2, FR-5.4)
 export const initialOrders: Order[] = [
   {
     id: "#1042",

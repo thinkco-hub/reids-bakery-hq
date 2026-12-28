@@ -5,9 +5,8 @@ import { setReducedMotion } from "../../test/media";
 
 afterEach(() => setReducedMotion(false));
 
-// jsdom applies the [popover] UA rule (display: none) but has no showPopover(),
-// so the region and its button are only reachable with hidden: true, and the
-// hidden element gets no computed accessible name.
+// jsdom applies the [popover] display: none rule without showPopover(), so queries need
+// hidden: true, and a hidden element gets no computed accessible name.
 const region = () => screen.getByRole("region", { hidden: true });
 const closeButton = () => screen.getByRole("button", { hidden: true });
 

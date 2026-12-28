@@ -4,10 +4,7 @@ import { monthKey } from "../utils/dates";
 import { upsertByPeriod } from "../utils/ledger";
 import type { ChamsBeginning, ChamsCount, ChamsMovement, MonthKey } from "../types/domain";
 
-/**
- * Chams ledger state for one mounted screen. Leaving /chams still reseeds;
- * the state deliberately does not outlive the route.
- */
+/** Chams ledger state for one mounted screen; leaving /chams reseeds by design. */
 export function useChamsLedger() {
   const [month, setMonth] = useState<MonthKey>(() => monthKey());
   const [seed] = useState(buildSeedData);

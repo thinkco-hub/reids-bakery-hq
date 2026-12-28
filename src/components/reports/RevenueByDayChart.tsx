@@ -37,7 +37,6 @@ export default function RevenueByDayChart({ data }: { data: RevenueByDay[] }) {
   return (
     <div className="relative">
       <div className="flex">
-        {/* Y-axis labels */}
         <div className="flex flex-col justify-between text-[0.6875rem] text-gray-500 pr-2 shrink-0 w-16 text-right tabular-nums" style={{ height: CHART_HEIGHT }}>
           {gridValues.map((v, i) => (
             <span key={i} className="leading-none -translate-y-1/2">
@@ -46,16 +45,13 @@ export default function RevenueByDayChart({ data }: { data: RevenueByDay[] }) {
           ))}
         </div>
 
-        {/* Plot area */}
         <div className="relative flex-1 min-w-0">
-          {/* gridlines */}
           <div className="absolute inset-0 flex flex-col justify-between" style={{ height: CHART_HEIGHT }}>
             {gridValues.map((_, i) => (
               <div key={i} className="border-t border-gray-100 w-full" />
             ))}
           </div>
 
-          {/* bars */}
           <div className="relative flex items-end gap-1" style={{ height: CHART_HEIGHT }}>
             {data.map((d, idx) => {
               const barHeight = Math.max(2, (d.revenue / maxRevenue) * CHART_HEIGHT);
@@ -89,7 +85,6 @@ export default function RevenueByDayChart({ data }: { data: RevenueByDay[] }) {
         </div>
       </div>
 
-      {/* X-axis labels */}
       <div className="flex mt-2">
         <div className="shrink-0 w-16" />
         <div className="flex-1 flex gap-1 min-w-0">
