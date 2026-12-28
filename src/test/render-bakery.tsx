@@ -25,6 +25,7 @@ export function fixtureShell(currentUser: User): ShellContextValue {
     currentUser,
     users: initialUsers,
     updateUserRole: () => ({ ok: true }),
+    setUserActive: () => ({ ok: true }),
     logout: noop,
     activeTab: null,
     backToList: noop,

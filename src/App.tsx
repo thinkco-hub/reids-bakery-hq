@@ -68,7 +68,8 @@ function ViewAnnouncement() {
  * hook; every route element reads its own slice.
  */
 export default function BakeryCommandCenter() {
-  const { users, currentUser, login, logout, getLockedUntil, updateUserRole } = useAuth();
+  const { users, currentUser, login, logout, getLockedUntil, updateUserRole, setUserActive } =
+    useAuth();
   const navigation = useNavigation();
   const navigate = useNavigate();
 
@@ -80,6 +81,7 @@ export default function BakeryCommandCenter() {
     currentUser,
     users,
     updateUserRole,
+    setUserActive,
     // The tab survives logout because the URL does, so hand the address bar back
     // to the default tab instead of leaving the next sign-in on this one.
     logout: () => {
