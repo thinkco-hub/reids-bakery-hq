@@ -110,11 +110,16 @@ export default function ChamsStockLedger({ onSwitchView }: ChamsStockLedgerProps
             ref={navTriggerRef}
             onClick={() => setIsSidebarOpen(true)}
             aria-label="Open navigation"
-            className="p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-chams-navy bg-chams-blue/20 rounded-md"
+            // 44px target; the negative margins keep the 24px icon in place.
+            className="p-2.5 -m-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-chams-navy bg-chams-blue/20 rounded-md flex-shrink-0"
           >
             <MenuIcon className="w-6 h-6" />
           </button>
-          <button onClick={onSwitchView} className="flex items-center" title="Switch to Reid's Bakery HQ">
+          <button
+            onClick={onSwitchView}
+            className="-m-2 flex items-center rounded-lg p-2 cursor-pointer transition-colors hover:bg-chams-blue/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-chams-navy"
+            title="Switch to Reid's Bakery HQ"
+          >
             <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center mr-2 p-1">
               <span className="text-chams-navy font-bold text-xs">CH</span>
             </div>
@@ -170,7 +175,7 @@ export default function ChamsStockLedger({ onSwitchView }: ChamsStockLedgerProps
           }
         }}
         className={`
-        inset-y-0 left-0 z-50 transform transition-all duration-300 ease-in-out
+        inset-y-0 left-0 z-50 transform transition-[translate,width] duration-300 ease-in-out
         flex flex-col shadow-2xl
         ${
           isDesktopRail
@@ -187,7 +192,7 @@ export default function ChamsStockLedger({ onSwitchView }: ChamsStockLedgerProps
         >
           <button
             onClick={onSwitchView}
-            className="flex items-center"
+            className="-m-2 flex items-center rounded-lg p-2 cursor-pointer transition-colors hover:bg-chams-blue/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-chams-navy"
             title="Switch to Reid's Bakery HQ"
           >
             <div className="w-10 h-10 bg-white rounded-full flex flex-shrink-0 items-center justify-center mr-4 p-1 shadow-inner">
@@ -208,7 +213,8 @@ export default function ChamsStockLedger({ onSwitchView }: ChamsStockLedgerProps
               ref={closeRef}
               onClick={() => setIsSidebarOpen(false)}
               aria-label="Close navigation"
-              className="p-1 text-chams-blue-wash/60 hover:text-white"
+              // 44px target; the negative margins keep the 24px icon where it was.
+              className="p-2.5 -my-0.5 -mr-1.5 rounded-lg text-chams-blue-wash/60 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-chams-navy"
             >
               <Cancel01Icon className="w-6 h-6" />
             </button>
@@ -220,7 +226,7 @@ export default function ChamsStockLedger({ onSwitchView }: ChamsStockLedgerProps
             <button
               key={item.key}
               onClick={() => handleNavClick(item.key)}
-              className={`w-full flex items-center p-3 rounded-lg font-bold transition-colors whitespace-nowrap overflow-hidden ${
+              className={`w-full flex items-center p-3 rounded-lg font-bold transition-colors whitespace-nowrap overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-chams-navy ${
                 activeChamsTab === item.key
                   ? "bg-chams-blue/20 text-white shadow-md"
                   : "text-chams-blue-wash/60 hover:bg-chams-blue/10 hover:text-white"
@@ -241,7 +247,7 @@ export default function ChamsStockLedger({ onSwitchView }: ChamsStockLedgerProps
         <div className="p-3 border-t border-chams-blue/20">
           <button
             onClick={onSwitchView}
-            className="w-full flex items-center p-3 rounded-lg font-bold text-chams-blue-wash/60 hover:bg-chams-blue/10 hover:text-white transition-colors whitespace-nowrap overflow-hidden"
+            className="w-full flex items-center p-3 rounded-lg font-bold text-chams-blue-wash/60 hover:bg-chams-blue/10 hover:text-white transition-colors whitespace-nowrap overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-chams-navy"
           >
             <div className="flex items-center justify-center w-8 flex-shrink-0">
               <ArrowLeft02Icon className="w-6 h-6" />
