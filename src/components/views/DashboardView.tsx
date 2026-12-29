@@ -5,7 +5,7 @@ import StatCard from "../common/StatCard";
 import EmptyState from "../common/EmptyState";
 import Button from "../common/Button";
 import Table, { TableHead } from "../common/Table";
-import { Calendar03Icon, CheckIcon, ChevronRightIcon } from "../icons";
+import { Alert02Icon, Calendar03Icon, CheckIcon, ChevronRightIcon } from "../icons";
 import { orderPath } from "../../routes";
 import { addDaysISO, formatDate, toISODate } from "../../utils/dates";
 import { formatMoney } from "../../utils/money";
@@ -106,7 +106,7 @@ export default function DashboardView({
         />
         <StatCard label="Pending orders" value={pendingOrdersCount} />
         <StatCard
-          label="Low stock alerts"
+          label="Stock alerts"
           value={lowStockAlerts.length}
           accent={lowStockAlerts.length > 0 ? "text-brand-strong" : undefined}
           sub={lowStockAlerts.length > 0 ? "Below target" : undefined}
@@ -212,15 +212,22 @@ export default function DashboardView({
                           {unitSuffix}
                         </span>
                       </p>
-                      <div
-                        className="mt-1.5 h-2 overflow-hidden rounded-sm bg-gray-100"
-                        aria-hidden="true"
-                      >
+                      {isOut ? (
+                        <p className="mt-1 flex items-center justify-end gap-1 text-xs font-semibold text-red-700">
+                          <Alert02Icon className="h-3.5 w-3.5 shrink-0" />
+                          Out of stock
+                        </p>
+                      ) : (
                         <div
-                          className={`h-full rounded-sm ${isOut ? "bg-red-600" : "bg-brand"}`}
-                          style={{ width: `${fillPct}%` }}
-                        />
-                      </div>
+                          className="mt-1.5 h-2 overflow-hidden rounded-sm bg-gray-100"
+                          aria-hidden="true"
+                        >
+                          <div
+                            className="h-full rounded-sm bg-brand"
+                            style={{ width: `${fillPct}%` }}
+                          />
+                        </div>
+                      )}
                     </div>
                     {onRestockAlert && (
                       <ChevronRightIcon className="h-4 w-4 shrink-0 text-gray-400 transition-colors group-hover:text-brand-strong" />

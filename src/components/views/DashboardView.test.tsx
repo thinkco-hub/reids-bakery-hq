@@ -126,6 +126,15 @@ describe("dashboard inventory alerts", () => {
     expect(fill?.style.width).toBe("50%");
   });
 
+  it("marks a zero-stock alert as Out of stock instead of an empty bar", () => {
+    const { container } = renderDashboard([], [], [
+      { id: "L-044", name: "Sourdough Loaves", qty: 0, target: 50, type: "Menu Item" },
+    ]);
+
+    expect(screen.getByText("Out of stock")).toBeInTheDocument();
+    expect(container.querySelector('div[aria-hidden="true"]')).toBeNull();
+  });
+
   it("sends a clicked alert to restock and stays plain without a handler", () => {
     const item: LowStockAlert = {
       id: "ING-03",
