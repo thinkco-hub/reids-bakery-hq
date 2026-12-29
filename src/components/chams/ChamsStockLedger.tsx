@@ -110,11 +110,16 @@ export default function ChamsStockLedger({ onSwitchView }: ChamsStockLedgerProps
             ref={navTriggerRef}
             onClick={() => setIsSidebarOpen(true)}
             aria-label="Open navigation"
-            className="p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-chams-navy bg-chams-blue/20 rounded-md"
+            // 44px target; the negative margins keep the 24px icon in place.
+            className="p-2.5 -m-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-chams-navy bg-chams-blue/20 rounded-md flex-shrink-0"
           >
             <MenuIcon className="w-6 h-6" />
           </button>
-          <button onClick={onSwitchView} className="flex items-center" title="Switch to Reid's Bakery HQ">
+          <button
+            onClick={onSwitchView}
+            className="-m-2 flex items-center rounded-lg p-2 cursor-pointer transition-colors hover:bg-chams-blue/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-chams-navy"
+            title="Switch to Reid's Bakery HQ"
+          >
             <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center mr-2 p-1">
               <span className="text-chams-navy font-bold text-xs">CH</span>
             </div>
