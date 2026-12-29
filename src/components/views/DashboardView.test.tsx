@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import type { ComponentProps } from "react";
 import { MemoryRouter } from "react-router";
 import DashboardView from "./DashboardView";
 import { initialOrders } from "../../data/initialOrders";
 import { orderPath } from "../../routes";
 import { addDaysISO, todayISO } from "../../utils/dates";
 import type { Order, Sale } from "../../types/domain";
+
+type LowStockAlert = ComponentProps<typeof DashboardView>["lowStockAlerts"][number];
 
 const noop = () => {};
 
@@ -31,14 +34,18 @@ function saleOn(dateKey: string, total: number): Sale {
   };
 }
 
-function renderDashboard(sales: Sale[], orders: Order[] = []) {
+function renderDashboard(
+  sales: Sale[],
+  orders: Order[] = [],
+  lowStockAlerts: LowStockAlert[] = []
+) {
   return render(
     <MemoryRouter>
       <DashboardView
         orders={orders}
         clients={[]}
         reportSales={sales}
-        lowStockAlerts={[]}
+        lowStockAlerts={lowStockAlerts}
         pendingOrdersCount={0}
         readyOrdersCount={0}
         onNavClick={noop}
@@ -81,5 +88,23 @@ describe("dashboard recent orders", () => {
     expect(link).toHaveAttribute("href", orderPath(order.id));
     expect(link.closest("tr")).not.toHaveClass("cursor-pointer");
     expect(link.closest("th")).toHaveAttribute("scope", "row");
+  });
+});
+
+describe("dashboard inventory alerts", () => {
+  it("shows the level against target and the fill share for a low stock item", () => {
+    const { container } = renderDashboard([], [], [
+      { id: "ING-03", name: "Unsalted Butter", qty: 15, target: 30, type: "Ingredient", unit: "kg" },
+    ]);
+
+    expect(screen.getByText("Unsalted Butter")).toBeInTheDocument();
+    expect(screen.getByText("/ 30 kg")).toBeInTheDocument();
+    const fill = container.querySelector<HTMLElement>('div[aria-hidden="true"] > div');
+    expect(fill?.style.width).toBe("50%");
+  });
+
+  it("says all stock levels are optimal when nothing is below target", () => {
+    renderDashboard([]);
+    expect(screen.getByText("All stock levels are optimal")).toBeInTheDocument();
   });
 });
