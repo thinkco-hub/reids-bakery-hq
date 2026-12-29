@@ -56,7 +56,8 @@ function itemCls(active: boolean, extra = "") {
 
 function subItemCls(active: boolean) {
   // block: these are router links now, and an inline anchor ignores w-full/py.
-  return `w-full block text-left pl-14 py-2.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-espresso ${
+  // Inset ring: the submenu well's overflow-hidden clips an offset ring.
+  return `w-full block text-left pl-14 py-3 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white ${
     active
       ? "text-brand bg-espresso-deep"
       : "text-cream/70 hover:text-white hover:bg-caramel/10"
@@ -198,7 +199,11 @@ function Sidebar({
           <button
             onClick={() => navigate(CHAMS_PATH)}
             disabled={!canSwitchToChams}
-            className={`flex items-center ${canSwitchToChams ? "" : "cursor-default"}`}
+            className={`-m-2 flex items-center rounded-lg p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-espresso ${
+              canSwitchToChams
+                ? "cursor-pointer transition-colors hover:bg-caramel/10"
+                : "cursor-default"
+            }`}
             title={canSwitchToChams ? "Switch to Chams Branch Stock Ledger" : undefined}
           >
             <div className="w-10 h-10 bg-white rounded-full flex flex-shrink-0 items-center justify-center mr-4 p-1 shadow-inner">
@@ -220,7 +225,7 @@ function Sidebar({
               onClick={() => setIsSidebarOpen(false)}
               aria-label="Close navigation"
               // 44px target; the negative margins keep the 24px icon where it was.
-              className="p-2.5 -my-0.5 -mr-1.5 text-cream/60 hover:text-white"
+              className="p-2.5 -my-0.5 -mr-1.5 rounded-lg text-cream/60 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-espresso"
             >
               <Cancel01Icon className="w-6 h-6" />
             </button>
@@ -295,7 +300,7 @@ function Sidebar({
               {/* The link carries the row padding so the whole row is one 48px
                   target; the row itself keeps the chrome and the chevron. */}
               <div
-                className={`flex items-center rounded-lg font-bold transition-colors whitespace-nowrap overflow-hidden ${
+                className={`flex items-center rounded-lg font-bold transition-colors whitespace-nowrap overflow-hidden has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-white has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-espresso ${
                   isInventoryActive
                     ? "bg-espresso-deep text-white"
                     : "text-cream/60 hover:bg-caramel/10 hover:text-white"
@@ -304,7 +309,7 @@ function Sidebar({
                 <NavLink
                   to={PATH_BY_TAB.inventory}
                   onClick={onNavSelect}
-                  className="flex items-center min-w-0 flex-1 p-3"
+                  className="flex items-center min-w-0 flex-1 p-3 focus:outline-none"
                 >
                   <div className="flex items-center justify-center w-8 flex-shrink-0">
                     <BoxIcon className="w-6 h-6" />
@@ -322,7 +327,7 @@ function Sidebar({
                     aria-controls={inventorySubmenuId}
                     // 44px target inside the 48px row; pl-4/pr-3 keeps the icon
                     // 12px from the row edge, where the old 40px padding put it.
-                    className="ml-2 py-3.5 pl-4 pr-3 flex-shrink-0"
+                    className="ml-2 py-3.5 pl-4 pr-3 flex-shrink-0 focus:outline-none"
                   >
                     <ChevronDownIcon
                       className={`w-4 h-4 transition-transform duration-200 ${
@@ -337,7 +342,7 @@ function Sidebar({
                 <div
                   id={inventorySubmenuId}
                   hidden={submenuHidden || !isInventoryExpanded}
-                  className="mt-1 space-y-1 bg-espresso-well rounded-lg overflow-hidden transition-all shadow-inner"
+                  className="mt-1 space-y-1 bg-espresso-well rounded-lg overflow-hidden shadow-inner"
                 >
                   <NavLink
                     to={PATH_BY_TAB["inventory-reconciliation"]}
@@ -425,7 +430,7 @@ function Sidebar({
               <div
                 id={reportsSubmenuId}
                 hidden={submenuHidden || !isReportsExpanded}
-                className="mt-1 space-y-1 bg-espresso-well rounded-lg overflow-hidden transition-all shadow-inner"
+                className="mt-1 space-y-1 bg-espresso-well rounded-lg overflow-hidden shadow-inner"
               >
                 <NavLink
                   to={PATH_BY_TAB["reports-dashboard"]}
@@ -488,17 +493,14 @@ function Sidebar({
           )}
         </nav>
 
-        <div className="p-3 mb-4 mt-auto border-t border-caramel/20 pt-4">
+        <div className="mt-auto border-t border-caramel/20 px-3 pt-4 pb-7">
           <div
             className={`px-3 mb-2 overflow-hidden whitespace-nowrap ${sidebarLabelCls} transition-opacity duration-300`}
           >
             <p className="text-sm font-bold text-white truncate">{currentUser.name}</p>
             <p className="text-xs text-cream/70 truncate">{currentUser.email}</p>
           </div>
-          <button
-            onClick={onLogout}
-            className="w-full flex items-center p-3 rounded-lg font-bold text-cream/60 hover:text-white hover:bg-caramel/10 transition-colors whitespace-nowrap overflow-hidden"
-          >
+          <button onClick={onLogout} className={itemCls(false)}>
             <div className="flex items-center justify-center w-8 flex-shrink-0">
               <LogOutIcon className="w-6 h-6" />
             </div>
