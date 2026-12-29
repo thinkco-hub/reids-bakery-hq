@@ -129,7 +129,7 @@ export default function DashboardView({
               View all
             </Button>
           </div>
-          <div className="flex flex-1 flex-col [&>div]:flex-1 [&_table]:h-full">
+          <div className="flex flex-1 flex-col">
             <Table label="Recent orders" labelledBy={recentOrdersHeadingId} bare>
               <TableHead>
                 <th scope="col" className="px-4 py-3 md:px-5">Order #</th>
@@ -184,7 +184,7 @@ export default function DashboardView({
               />
             </div>
           ) : (
-            <ul className="flex flex-1 flex-col divide-y divide-gray-100">
+            <ul className="flex flex-col divide-y divide-gray-100">
               {lowStockAlerts.slice(0, LIST_LIMIT).map((item) => {
                 const isOut = item.qty <= 0;
                 const fillPct = Math.min(100, Math.max(0, (item.qty / item.target) * 100));
@@ -235,18 +235,18 @@ export default function DashboardView({
                   </>
                 );
                 return (
-                  <li key={item.id} className="flex flex-1">
+                  <li key={item.id} className="flex">
                     {onRestockAlert ? (
                       <button
                         type="button"
                         onClick={() => onRestockAlert(item)}
                         aria-label={`Restock ${item.name}`}
-                        className="group flex w-full flex-1 items-center gap-4 px-4 py-3 text-left transition-colors hover:bg-orange-50/60 active:bg-orange-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-strong md:px-5"
+                        className="group flex w-full items-center gap-4 px-4 py-3 text-left transition-colors hover:bg-orange-50/60 active:bg-orange-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-strong md:px-5"
                       >
                         {content}
                       </button>
                     ) : (
-                      <div className="flex w-full flex-1 items-center gap-4 px-4 py-3 md:px-5">
+                      <div className="flex w-full items-center gap-4 px-4 py-3 md:px-5">
                         {content}
                       </div>
                     )}
