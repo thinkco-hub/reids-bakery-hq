@@ -1,14 +1,12 @@
-import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
-import type { ComponentProps } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import DashboardView from "./DashboardView";
+import type { LowStockAlert } from "./DashboardView";
 import { initialOrders } from "../../data/initialOrders";
 import { orderPath } from "../../routes";
 import { addDaysISO, todayISO } from "../../utils/dates";
 import type { Order, Sale } from "../../types/domain";
-
-type LowStockAlert = ComponentProps<typeof DashboardView>["lowStockAlerts"][number];
 
 const noop = () => {};
 
@@ -37,7 +35,8 @@ function saleOn(dateKey: string, total: number): Sale {
 function renderDashboard(
   sales: Sale[],
   orders: Order[] = [],
-  lowStockAlerts: LowStockAlert[] = []
+  lowStockAlerts: LowStockAlert[] = [],
+  onRestockAlert?: (item: LowStockAlert) => void
 ) {
   return render(
     <MemoryRouter>
@@ -49,6 +48,7 @@ function renderDashboard(
         pendingOrdersCount={0}
         readyOrdersCount={0}
         onNavClick={noop}
+        onRestockAlert={onRestockAlert}
       />
     </MemoryRouter>
   );
@@ -91,6 +91,29 @@ describe("dashboard recent orders", () => {
   });
 });
 
+describe("dashboard list limits", () => {
+  it("shows at most 10 recent orders and 10 inventory alerts", () => {
+    const base = initialOrders[0];
+    const orders: Order[] = Array.from({ length: 11 }, (_, i) => ({
+      ...base,
+      id: `#20${String(i).padStart(2, "0")}`,
+    }));
+    const alerts: LowStockAlert[] = Array.from({ length: 11 }, (_, i) => ({
+      id: `ING-${String(i + 1).padStart(2, "0")}`,
+      name: `Item ${i + 1}`,
+      qty: 1,
+      target: 5,
+      type: "Ingredient",
+    }));
+    renderDashboard([], orders, alerts);
+
+    expect(screen.getAllByRole("link")).toHaveLength(10);
+    expect(screen.queryByRole("link", { name: "#2010" })).toBeNull();
+    expect(screen.getByText("ING-10 · Ingredient")).toBeInTheDocument();
+    expect(screen.queryByText("ING-11 · Ingredient")).toBeNull();
+  });
+});
+
 describe("dashboard inventory alerts", () => {
   it("shows the level against target and the fill share for a low stock item", () => {
     const { container } = renderDashboard([], [], [
@@ -101,6 +124,26 @@ describe("dashboard inventory alerts", () => {
     expect(screen.getByText("/ 30 kg")).toBeInTheDocument();
     const fill = container.querySelector<HTMLElement>('div[aria-hidden="true"] > div');
     expect(fill?.style.width).toBe("50%");
+  });
+
+  it("sends a clicked alert to restock and stays plain without a handler", () => {
+    const item: LowStockAlert = {
+      id: "ING-03",
+      name: "Unsalted Butter",
+      qty: 15,
+      target: 30,
+      type: "Ingredient",
+      unit: "kg",
+    };
+    const onRestockAlert = vi.fn();
+    const { unmount } = renderDashboard([], [], [item], onRestockAlert);
+
+    fireEvent.click(screen.getByRole("button", { name: "Restock Unsalted Butter" }));
+    expect(onRestockAlert).toHaveBeenCalledWith(item);
+    unmount();
+
+    renderDashboard([], [], [item]);
+    expect(screen.queryByRole("button", { name: "Restock Unsalted Butter" })).toBeNull();
   });
 
   it("says all stock levels are optimal when nothing is below target", () => {

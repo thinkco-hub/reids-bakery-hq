@@ -907,3 +907,60 @@ describe("view announcements", () => {
     expect(shellStatus).toHaveTextContent("Navigated to Roles.");
   });
 });
+
+describe("dashboard stock alerts", () => {
+  it("opens the ingredient restock modal with the alert item selected", async () => {
+    const user = userEvent.setup();
+    renderShellAt("/");
+    await signInAsAdmin(user);
+    await screen.findByRole("heading", { name: "Dashboard" });
+
+    await user.click(
+      await screen.findByRole("button", { name: "Restock All-Purpose Flour" })
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: "Restock Ingredient" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Item to Restock" })).toHaveValue(
+      "ING-01"
+    );
+    await expectPath("/inventory");
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(
+      await screen.findByRole("heading", { name: "Inventory: Raw Materials" })
+    ).toBeInTheDocument();
+  });
+
+  it("opens the finished-goods restock choice for a menu item alert", async () => {
+    const user = userEvent.setup();
+    renderShellAt("/");
+    await signInAsAdmin(user);
+    await screen.findByRole("heading", { name: "Dashboard" });
+
+    await user.click(
+      await screen.findByRole("button", { name: "Restock Butter Croissants" })
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: "Restock Butter Croissants" })
+    ).toBeInTheDocument();
+    await expectPath("/inventory");
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(
+      await screen.findByRole("heading", { name: "Inventory: Menu Items" })
+    ).toBeInTheDocument();
+  });
+
+  it("keeps alert rows non-interactive for a role without Inventory", async () => {
+    const user = userEvent.setup();
+    renderShell("/");
+    await signInAsCashier(user);
+    await screen.findByRole("heading", { name: "Dashboard" });
+
+    expect(screen.getByText("Butter Croissants")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Restock / })).toBeNull();
+  });
+});
