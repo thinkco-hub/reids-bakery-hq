@@ -8,10 +8,12 @@ import {
   useSalesSlice,
   useVisibleIngredients,
 } from "../store/slices";
+import { PATH_BY_TAB } from "../routes";
+import { canAccessTab } from "../utils/permissions";
 import { useShell } from "./shell";
 
 export default function DashboardRoute() {
-  const { currentUser, goToTab } = useShell();
+  const { currentUser, goToTab, openPath } = useShell();
   const { orders } = useOrdersSlice();
   const { clients } = useClientsSlice();
   const { reportSales } = useSalesSlice();
@@ -23,6 +25,7 @@ export default function DashboardRoute() {
   const lowStockAlerts = [...stockItems, ...ingredients].filter(
     (item) => item.qty < item.target
   );
+  const canRestock = canAccessTab(currentUser.role, "inventory");
 
   return (
     <RequireTab role={currentUser.role} tab="dashboard">
@@ -34,6 +37,19 @@ export default function DashboardRoute() {
         pendingOrdersCount={pendingOrdersCount}
         readyOrdersCount={readyOrdersCount}
         onNavClick={goToTab}
+        onRestockAlert={
+          canRestock
+            ? (item) =>
+                openPath(PATH_BY_TAB.inventory, {
+                  state: {
+                    restockTarget: {
+                      category: item.type === "Ingredient" ? "ingredient" : "menu",
+                      itemId: item.id,
+                    },
+                  },
+                })
+            : undefined
+        }
       />
     </RequireTab>
   );

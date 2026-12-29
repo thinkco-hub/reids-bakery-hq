@@ -12,6 +12,7 @@ import type {
   RestockCategory,
   RestockReminder,
   RestockReminderData,
+  RestockTarget,
 } from "../../types/domain";
 
 interface InventoryViewProps {
@@ -20,6 +21,8 @@ interface InventoryViewProps {
   restockReminders: RestockReminder[];
   /** Whether the signed-in role may see the Raw Materials (Ingredients) table and the stock toggle. */
   canViewIngredients: boolean;
+  /** A stock alert click from the Dashboard: opens the matching restock flow on mount. */
+  restockTarget?: RestockTarget;
   onNavClick: (tab: NavTabId) => void;
   onOpenRestock: (category: RestockCategory, itemId?: string) => void;
   onScheduleRun: () => void;
@@ -37,6 +40,7 @@ export default function InventoryView({
   ingredients,
   restockReminders,
   canViewIngredients,
+  restockTarget,
   onNavClick,
   onOpenRestock,
   onScheduleRun,
@@ -46,10 +50,16 @@ export default function InventoryView({
   onToggleReminderDone,
 }: InventoryViewProps) {
   // Menu Items / Raw Materials toggle (combined main Inventory view)
-  const [stockView, setStockView] = useState<StockView>("menu");
+  const [stockView, setStockView] = useState<StockView>(
+    restockTarget?.category === "ingredient" && canViewIngredients ? "raw" : "menu"
+  );
   // The finished-goods + Restock button opens a choice first: bake it (a run
   // consumes ingredients) or record stock that arrived outside a run.
-  const [restockChoice, setRestockChoice] = useState<MenuItemStock | null>(null);
+  const [restockChoice, setRestockChoice] = useState<MenuItemStock | null>(() =>
+    restockTarget?.category === "menu"
+      ? menuInventory.find((item) => item.id === restockTarget.itemId) ?? null
+      : null
+  );
 
   return (
     <div className="space-y-6">

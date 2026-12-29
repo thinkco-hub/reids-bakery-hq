@@ -91,6 +91,12 @@ export interface RestockModalState {
   amountToAdd: string;
 }
 
+/** Location state that opens the Inventory restock flow for one stock item. */
+export interface RestockTarget {
+  category: RestockCategory;
+  itemId: string;
+}
+
 // Clients
 export interface Client {
   id: ClientId;

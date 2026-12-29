@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useLocation } from "react-router";
 import InventoryView from "../components/views/InventoryView";
 import RestockModal from "../components/inventory/RestockModal";
 import Toast from "../components/common/Toast";
@@ -10,7 +11,7 @@ import {
   useVisibleIngredients,
 } from "../store/slices";
 import { useShell } from "./shell";
-import type { RestockCategory, RestockModalState } from "../types/domain";
+import type { RestockCategory, RestockModalState, RestockTarget } from "../types/domain";
 
 const EMPTY_RESTOCK_MODAL: RestockModalState = {
   isOpen: false,
@@ -33,7 +34,30 @@ export default function InventoryRoute() {
   const canViewIngredients = useCanViewIngredients();
   const visibleIngredients = useVisibleIngredients();
   const announce = useAnnounce();
-  const [restockModal, setRestockModal] = useState<RestockModalState>(EMPTY_RESTOCK_MODAL);
+  const location = useLocation();
+  const requestedTarget = (
+    location.state as { restockTarget?: RestockTarget } | null
+  )?.restockTarget;
+  const restockTarget =
+    requestedTarget?.category === "ingredient"
+      ? visibleIngredients.some((item) => item.id === requestedTarget.itemId)
+        ? requestedTarget
+        : undefined
+      : requestedTarget?.category === "menu"
+        ? stockItems.some((item) => item.id === requestedTarget.itemId)
+          ? requestedTarget
+          : undefined
+        : undefined;
+  const [restockModal, setRestockModal] = useState<RestockModalState>(() =>
+    restockTarget?.category === "ingredient"
+      ? {
+          isOpen: true,
+          category: "ingredient",
+          selectedItemId: restockTarget.itemId,
+          amountToAdd: "",
+        }
+      : EMPTY_RESTOCK_MODAL
+  );
   const [toast, setToast] = useState<string | null>(null);
 
   const restockItems = restockModal.category === "menu" ? stockItems : visibleIngredients;
@@ -81,6 +105,7 @@ export default function InventoryRoute() {
         ingredients={visibleIngredients}
         restockReminders={restockReminders}
         canViewIngredients={canViewIngredients}
+        restockTarget={restockTarget}
         onNavClick={goToTab}
         onOpenRestock={openRestock}
         onScheduleRun={() => goToTab("production-runs")}

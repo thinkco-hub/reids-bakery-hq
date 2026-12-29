@@ -1,18 +1,16 @@
 import React from "react";
 import type { ReactNode } from "react";
 
-/** Stat-card grammar: label over a tabular value, optional icon disc, flag, sub line, or onSelect to make the whole card an aria-pressed toggle. */
+/** Stat-card grammar: label over a tabular value, optional icon disc, sub line, or onSelect to make the whole card an aria-pressed toggle. */
 export interface StatCardProps {
   label: string;
   value: ReactNode;
   /** Text colour class for the value; defaults to ink. */
   accent?: string;
-  sub?: string;
+  sub?: ReactNode;
   icon?: ReactNode;
   /** Tinted disc classes around the icon, e.g. "bg-green-50 text-green-700". */
   iconClassName?: string;
-  /** Right-hand flag rendered on the icon row (a delta or "Action Req" pill). */
-  flag?: ReactNode;
   /** Filterable stat bars make the card a toggle button. */
   onSelect?: () => void;
   active?: boolean;
@@ -25,7 +23,6 @@ export default function StatCard({
   sub,
   icon,
   iconClassName = "",
-  flag,
   onSelect,
   active = false,
 }: StatCardProps) {
@@ -39,20 +36,15 @@ export default function StatCard({
 
   const body = (
     <>
-      {(icon || flag) && (
-        <div
-          className={`flex items-center justify-between ${onSelect ? "mb-2 md:mb-3" : "mb-4"}`}
-        >
-          {icon && (
-            <span
-              className={`${
-                onSelect ? "w-9 h-9 md:w-10 md:h-10" : "w-12 h-12"
-              } rounded-full flex items-center justify-center ${iconClassName}`}
-            >
-              {icon}
-            </span>
-          )}
-          {flag}
+      {icon && (
+        <div className={`flex items-center ${onSelect ? "mb-2 md:mb-3" : "mb-4"}`}>
+          <span
+            className={`${
+              onSelect ? "w-9 h-9 md:w-10 md:h-10" : "w-12 h-12"
+            } rounded-full flex items-center justify-center ${iconClassName}`}
+          >
+            {icon}
+          </span>
         </div>
       )}
       <p className="text-gray-500 text-xs md:text-sm font-medium mb-1">{label}</p>

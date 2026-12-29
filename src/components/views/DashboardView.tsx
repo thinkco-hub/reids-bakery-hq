@@ -3,19 +3,31 @@ import { Link } from "react-router";
 import OrderStatusBadge from "../orders/OrderStatusBadge";
 import StatCard from "../common/StatCard";
 import EmptyState from "../common/EmptyState";
-import {
-  Alert02Icon,
-  Calendar03Icon,
-  CheckIcon,
-  Clock01Icon,
-  PhilippinePesoIcon,
-} from "../icons";
+import Button from "../common/Button";
+import Table, { TableHead } from "../common/Table";
+import { Alert02Icon, Calendar03Icon, CheckIcon, ChevronRightIcon } from "../icons";
 import { orderPath } from "../../routes";
 import { addDaysISO, formatDate, toISODate } from "../../utils/dates";
 import { formatMoney } from "../../utils/money";
 import { computeOrderTotal } from "../../utils/orders";
 import { getRevenueByDay } from "../../utils/sales";
-import type { Client, NavTabId, Order, Quantity, Sale } from "../../types/domain";
+import type {
+  Client,
+  NavTabId,
+  Order,
+  Quantity,
+  Sale,
+  StockItemType,
+} from "../../types/domain";
+
+export interface LowStockAlert {
+  id: string;
+  name: string;
+  qty: Quantity;
+  target: Quantity;
+  type: StockItemType;
+  unit?: string;
+}
 
 interface DashboardViewProps {
   orders: Order[];
@@ -23,18 +35,15 @@ interface DashboardViewProps {
   /** The Sale ledger projected for reporting, so Today's Revenue matches Reports. */
   reportSales: Sale[];
   /** Merged finished-goods and raw-material stock below target. */
-  lowStockAlerts: Array<{
-    id: string;
-    name: string;
-    qty: Quantity;
-    target: Quantity;
-    type: string;
-    unit?: string;
-  }>;
+  lowStockAlerts: LowStockAlert[];
   pendingOrdersCount: number;
   readyOrdersCount: number;
   onNavClick: (tab: NavTabId) => void;
+  /** Opens the Inventory restock flow for the clicked alert; omitted when the role cannot open Inventory. */
+  onRestockAlert?: (item: LowStockAlert) => void;
 }
+
+const LIST_LIMIT = 10;
 
 export default function DashboardView({
   orders,
@@ -44,6 +53,7 @@ export default function DashboardView({
   pendingOrdersCount,
   readyOrdersCount,
   onNavClick,
+  onRestockAlert,
 }: DashboardViewProps) {
   const recentOrdersHeadingId = React.useId();
   const today = new Date();
@@ -58,179 +68,193 @@ export default function DashboardView({
   // No previous day to compare against means no percentage, not 0%.
   const revenueChangePercent =
     yesterdayRevenue > 0 ? ((todayRevenue - yesterdayRevenue) / yesterdayRevenue) * 100 : null;
+  const clientName = (order: Order) =>
+    clients.find((c) => c.id === order.clientId)?.name || order.customerName || "—";
 
   return (
-    <div className="max-w-6xl mx-auto animate-fadeIn pb-10 w-full">
-      <header className="mb-6 md:mb-8 flex flex-col md:flex-row md:justify-between md:items-end gap-4">
+    <div className="mx-auto flex w-full max-w-6xl animate-fadeIn flex-col pb-10 lg:min-h-full">
+      <header className="mb-6 flex flex-col gap-3 md:mb-8 md:flex-row md:items-end md:justify-between">
         <div>
           <h2 className="text-3xl font-bold text-ink">Dashboard</h2>
-          <p className="text-gray-500 mt-1">
-            Overview of your bakery operations today.
-          </p>
+          <p className="mt-1 text-gray-500">Today's revenue, orders and stock</p>
         </div>
-        <div className="self-center md:self-auto bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm flex items-center text-sm font-medium text-gray-600">
-          <Calendar03Icon className="w-4 h-4 mr-2 text-brand-strong" />
+        <p className="flex items-center gap-2 text-sm text-gray-500 tabular-nums">
+          <Calendar03Icon className="h-4 w-4" />
           {todayLabel}
-        </div>
+        </p>
       </header>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
+      <div className="mb-6 grid grid-cols-2 gap-3 md:mb-8 md:gap-4 lg:grid-cols-4">
         <StatCard
-          label="Today's Revenue"
+          label="Today's revenue"
           value={formatMoney(todayRevenue)}
-          icon={<PhilippinePesoIcon className="w-6 h-6" />}
-          iconClassName="bg-orange-50 text-brand-strong"
-          flag={
+          sub={
             revenueChangePercent !== null ? (
-              <span className="flex items-center gap-2">
+              <span className="flex flex-wrap items-baseline gap-x-1.5">
                 <span
-                  className={`text-xs font-bold px-2 py-1 rounded-full tabular-nums ${
-                    revenueChangePercent >= 0
-                      ? "text-green-700 bg-green-50"
-                      : "text-red-700 bg-red-50"
+                  className={`font-medium tabular-nums ${
+                    revenueChangePercent >= 0 ? "text-green-700" : "text-red-700"
                   }`}
                 >
                   {revenueChangePercent >= 0 ? "+" : ""}
                   {revenueChangePercent.toFixed(1)}%
                 </span>
-                <span className="text-xs font-medium text-gray-500">vs yesterday</span>
+                <span>vs yesterday</span>
               </span>
             ) : undefined
           }
         />
+        <StatCard label="Pending orders" value={pendingOrdersCount} />
         <StatCard
-          label="Pending Orders"
-          value={pendingOrdersCount}
-          icon={<Clock01Icon className="w-6 h-6" />}
-          iconClassName="bg-blue-50 text-blue-700"
-        />
-        <StatCard
-          label="Low Stock Alerts"
+          label="Stock alerts"
           value={lowStockAlerts.length}
-          icon={<Alert02Icon className="w-6 h-6" />}
-          iconClassName="bg-red-50 text-red-700"
-          flag={
-            lowStockAlerts.length > 0 ? (
-              <span className="text-red-700 text-xs font-bold bg-red-50 px-2 py-1 rounded-full">
-                Action Req
-              </span>
-            ) : undefined
-          }
+          accent={lowStockAlerts.length > 0 ? "text-brand-strong" : undefined}
+          sub={lowStockAlerts.length > 0 ? "Below target" : undefined}
         />
-        <StatCard
-          label="Ready for Dispatch"
-          value={readyOrdersCount}
-          icon={<CheckIcon className="w-6 h-6" />}
-          iconClassName="bg-green-50 text-green-700"
-        />
+        <StatCard label="Ready for dispatch" value={readyOrdersCount} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
-          <div className="p-5 border-b border-gray-100 flex justify-between items-center">
+      <div className="grid grid-cols-1 gap-4 md:gap-6 lg:flex-1 lg:grid-cols-3">
+        <div className="flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm lg:col-span-2">
+          <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-gray-100 px-4 md:h-16 md:px-5">
             <h3 id={recentOrdersHeadingId} className="text-lg font-bold text-ink">
-              Recent Orders
+              Recent orders
             </h3>
-            <button
+            <Button
+              size="sm"
+              variant="ghostBrand"
               onClick={() => onNavClick("orders")}
-              className="-my-2 py-2 text-sm text-brand-strong font-medium hover:underline"
+              className="-mr-2 min-h-[2.75rem] md:min-h-0"
             >
-              View All
-            </button>
+              View all
+            </Button>
           </div>
-          <div
-            className="p-0 flex-1 overflow-x-auto"
-            tabIndex={0}
-            role="region"
-            aria-label="Recent orders"
-          >
-            <table aria-labelledby={recentOrdersHeadingId} className="w-full text-left border-collapse min-w-[500px]">
-              <thead>
-                <tr className="bg-gray-50/50 text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                  <th scope="col" className="px-5 py-3">Order #</th>
-                  <th scope="col" className="px-5 py-3">Client</th>
-                  <th scope="col" className="px-5 py-3">Status</th>
-                  <th scope="col" className="px-5 py-3 text-right">Total</th>
-                </tr>
-              </thead>
+          <div className="flex flex-1 flex-col">
+            <Table label="Recent orders" labelledBy={recentOrdersHeadingId} bare>
+              <TableHead>
+                <th scope="col" className="px-4 py-3 md:px-5">Order #</th>
+                <th scope="col" className="hidden px-4 py-3 md:table-cell md:px-5">Client</th>
+                <th scope="col" className="px-4 py-3 md:px-5">Status</th>
+                <th scope="col" className="px-4 py-3 text-right md:px-5">Total</th>
+              </TableHead>
               <tbody className="divide-y divide-gray-100 text-sm">
-                {orders.slice(0, 4).map((order) => (
-                  <tr key={order.id} className="hover:bg-orange-50/50 transition-colors">
-                    <th scope="row" className="px-5 py-4 text-left font-medium text-ink">
-                      <Link
-                        to={orderPath(order.id)}
-                        className="rounded hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
-                      >
-                        {order.id}
-                      </Link>
-                    </th>
-                    <td className="px-5 py-4 text-gray-800">
-                      {clients.find((c) => c.id === order.clientId)?.name || order.customerName || "—"}
-                    </td>
-                    <td className="px-5 py-4">
-                      <OrderStatusBadge status={order.status} />
-                    </td>
-                    <td className="px-5 py-4 font-medium text-ink text-right tabular-nums">
-                      {formatMoney(computeOrderTotal(order))}
-                    </td>
-                  </tr>
-                ))}
+                {orders.slice(0, LIST_LIMIT).map((order) => {
+                  const name = clientName(order);
+                  return (
+                    <tr key={order.id} className="transition-colors hover:bg-gray-50/50">
+                      <th scope="row" className="px-4 py-3 text-left font-medium text-ink md:px-5">
+                        <Link
+                          to={orderPath(order.id)}
+                          className="-my-3 inline-flex min-h-[2.75rem] items-center rounded hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong focus-visible:ring-offset-1"
+                        >
+                          {order.id}
+                        </Link>
+                        <span className="mt-0.5 block text-xs font-normal text-gray-500 md:hidden">
+                          {name}
+                        </span>
+                      </th>
+                      <td className="hidden px-4 py-3 text-gray-800 md:table-cell md:px-5">{name}</td>
+                      <td className="px-4 py-3 md:px-5">
+                        <OrderStatusBadge status={order.status} />
+                      </td>
+                      <td className="px-4 py-3 text-right font-medium tabular-nums text-ink md:px-5">
+                        {formatMoney(computeOrderTotal(order))}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
-            </table>
+            </Table>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
-          <div className="p-5 border-b border-gray-100 flex justify-between items-center">
-            <h3 className="text-lg font-bold text-ink flex items-center">
-              Inventory Alerts
-              <span className="ml-2 bg-red-100 text-red-700 py-0.5 px-2 rounded-full text-xs tabular-nums">
-                {lowStockAlerts.length}
-              </span>
-            </h3>
+        <div className="flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+          <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-gray-100 px-4 md:h-16 md:px-5">
+            <h3 className="text-lg font-bold text-ink">Inventory alerts</h3>
+            <span className="text-sm font-medium text-gray-500 tabular-nums">
+              {lowStockAlerts.length}
+            </span>
           </div>
-          <div
-            className="p-0 flex-1 overflow-y-auto max-h-[400px]"
-            tabIndex={0}
-            role="region"
-            aria-label="Inventory alerts"
-          >
-            {lowStockAlerts.length === 0 ? (
+          {lowStockAlerts.length === 0 ? (
+            <div className="flex flex-1 items-center justify-center">
               <EmptyState
-                icon={<CheckIcon className="h-6 w-6 text-green-700" />}
-                title="All stock levels are optimal."
-                hint="Items below their reorder threshold will appear here."
+                icon={<CheckIcon className="h-6 w-6" />}
+                title="All stock levels are optimal"
+                hint="Items below target will appear here"
               />
-            ) : (
-              <ul className="divide-y divide-gray-100">
-                {lowStockAlerts.map((item) => (
-                  <li
-                    key={item.id}
-                    className="p-5 flex justify-between items-center hover:bg-gray-50 transition-colors"
-                  >
-                    <div className="flex flex-col">
-                      <span className="font-bold text-ink text-sm">
+            </div>
+          ) : (
+            <ul className="flex flex-col divide-y divide-gray-100">
+              {lowStockAlerts.slice(0, LIST_LIMIT).map((item) => {
+                const isOut = item.qty <= 0;
+                const fillPct = Math.min(100, Math.max(0, (item.qty / item.target) * 100));
+                const unitSuffix = item.unit ? ` ${item.unit}` : "";
+                const content = (
+                  <>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-ink" title={item.name}>
                         {item.name}
-                      </span>
-                      <span className="text-xs text-gray-500 mt-0.5">
-                        {item.id} • {item.type}
-                      </span>
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-gray-500">
+                        {item.id} · {item.type}
+                      </p>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <div className="text-right">
-                        <span className="font-bold text-red-700 block leading-tight tabular-nums">
-                          {item.qty} {item.unit || ""}
+                    <div className="w-28 shrink-0">
+                      <p className="whitespace-nowrap text-right text-sm tabular-nums">
+                        <span
+                          className={`font-semibold ${isOut ? "text-red-700" : "text-brand-strong"}`}
+                        >
+                          {item.qty}
                         </span>
-                        <span className="text-xs text-gray-500">
-                          Target: {item.target}
+                        <span className="text-gray-500">
+                          {" / "}
+                          {item.target}
+                          {unitSuffix}
                         </span>
+                      </p>
+                      {isOut ? (
+                        <p className="mt-1 flex items-center justify-end gap-1 text-xs font-semibold text-red-700">
+                          <Alert02Icon className="h-3.5 w-3.5 shrink-0" />
+                          Out of stock
+                        </p>
+                      ) : (
+                        <div
+                          className="mt-1.5 h-2 overflow-hidden rounded-sm bg-gray-100"
+                          aria-hidden="true"
+                        >
+                          <div
+                            className="h-full rounded-sm bg-brand"
+                            style={{ width: `${fillPct}%` }}
+                          />
+                        </div>
+                      )}
+                    </div>
+                    {onRestockAlert && (
+                      <ChevronRightIcon className="h-4 w-4 shrink-0 text-gray-400 transition-colors group-hover:text-brand-strong" />
+                    )}
+                  </>
+                );
+                return (
+                  <li key={item.id} className="flex">
+                    {onRestockAlert ? (
+                      <button
+                        type="button"
+                        onClick={() => onRestockAlert(item)}
+                        aria-label={`Restock ${item.name}`}
+                        className="group flex w-full items-center gap-4 px-4 py-3 text-left transition-colors hover:bg-orange-50/60 active:bg-orange-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-strong md:px-5"
+                      >
+                        {content}
+                      </button>
+                    ) : (
+                      <div className="flex w-full items-center gap-4 px-4 py-3 md:px-5">
+                        {content}
                       </div>
-                    </div>
+                    )}
                   </li>
-                ))}
-              </ul>
-            )}
-          </div>
+                );
+              })}
+            </ul>
+          )}
         </div>
       </div>
     </div>
