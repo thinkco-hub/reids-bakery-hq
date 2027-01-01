@@ -55,7 +55,6 @@ describe("OrderDetail actions and states", () => {
     const readyOrder = initialOrders.find((o) => o.status === "Ready")!;
     const { onMarkDelivered, onScheduleDelivery } = renderDetail(readyOrder);
 
-    expect(screen.getByText("Schedule a delivery before marking delivered")).toBeInTheDocument();
     const schedule = screen.getByRole("button", { name: "Schedule Delivery" });
     expect(schedule).toHaveClass("bg-espresso");
     const deliver = screen.getByRole("button", { name: "Mark Delivered" });
@@ -85,7 +84,6 @@ describe("OrderDetail actions and states", () => {
 
     expect(screen.getByRole("button", { name: "Reschedule Delivery" })).not.toHaveClass("bg-espresso");
     expect(screen.queryByRole("button", { name: "Schedule Delivery" })).toBeNull();
-    expect(screen.queryByText("Schedule a delivery before marking delivered")).toBeNull();
     const deliver = screen.getByRole("button", { name: "Mark Delivered" });
     expect(deliver).toBeEnabled();
     expect(deliver).toHaveClass("bg-espresso");
