@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import OrderDetail from "./OrderDetail";
 import { AnnouncerProvider } from "../common/Announcer";
+import { addDaysISO, todayISO } from "../../utils/dates";
 import { initialClients } from "../../data/initialClients";
 import { initialCatalogue } from "../../data/initialCatalogue";
 import { initialOrders } from "../../data/initialOrders";
@@ -48,13 +49,45 @@ describe("OrderDetail actions and states", () => {
     }
   );
 
-  it("pairs a Ready order's Schedule Delivery secondary with a primary Mark Delivered", async () => {
+  it("blocks Mark Delivered without a delivery date and schedules one from Schedule Delivery", async () => {
+    const user = userEvent.setup();
+    const date = addDaysISO(todayISO(), 1);
+    const readyOrder = initialOrders.find((o) => o.status === "Ready")!;
+    const { onMarkDelivered, onScheduleDelivery } = renderDetail(readyOrder);
+
+    expect(screen.getByText("Schedule a delivery before marking delivered")).toBeInTheDocument();
+    const schedule = screen.getByRole("button", { name: "Schedule Delivery" });
+    expect(schedule).toHaveClass("bg-espresso");
+    const deliver = screen.getByRole("button", { name: "Mark Delivered" });
+    expect(deliver).toBeDisabled();
+    await user.click(deliver);
+    expect(onMarkDelivered).not.toHaveBeenCalled();
+
+    await user.click(schedule);
+    fireEvent.change(screen.getByLabelText("Delivery Date"), { target: { value: date } });
+    await user.type(screen.getByLabelText("Assigned Staff / Driver"), "Ana Rider");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(onScheduleDelivery).toHaveBeenCalledWith(readyOrder.id, {
+      deliveryDate: date,
+      assignedTo: "Ana Rider",
+    });
+  });
+
+  it("pairs Reschedule Delivery secondary with an enabled primary Mark Delivered once scheduled", async () => {
     const user = userEvent.setup();
     const readyOrder = initialOrders.find((o) => o.status === "Ready")!;
-    const { onMarkDelivered } = renderDetail(readyOrder);
+    const { onMarkDelivered } = renderDetail({
+      ...readyOrder,
+      deliveryDate: addDaysISO(todayISO(), 1),
+      assignedTo: "Ana Rider",
+    });
 
-    expect(screen.getByRole("button", { name: "Schedule Delivery" })).not.toHaveClass("bg-espresso");
+    expect(screen.getByRole("button", { name: "Reschedule Delivery" })).not.toHaveClass("bg-espresso");
+    expect(screen.queryByRole("button", { name: "Schedule Delivery" })).toBeNull();
+    expect(screen.queryByText("Schedule a delivery before marking delivered")).toBeNull();
     const deliver = screen.getByRole("button", { name: "Mark Delivered" });
+    expect(deliver).toBeEnabled();
     expect(deliver).toHaveClass("bg-espresso");
     await user.click(deliver);
     expect(onMarkDelivered).toHaveBeenCalledWith(readyOrder.id);

@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { initialUsers } from "../data/initialUsers";
+import { initialOrders } from "../data/initialOrders";
 import { getAuditLog } from "../utils/auditLog";
 import { addDaysISO, todayISO } from "../utils/dates";
 import { computeAmountDue, computeOrderTotal } from "../utils/orders";
@@ -260,7 +261,13 @@ describe("order status transitions", () => {
 
   it("delivers once and cannot be reset or re-deducted", () => {
     const { view, deductOrderLines, orderOf } = mount();
-    // Seed #1043 is Ready.
+    // Seed #1043 is Ready without a delivery date.
+    act(() =>
+      view.result.current.scheduleOrderDelivery("#1043", {
+        deliveryDate: TOMORROW,
+        assignedTo: "Ana Rider",
+      })
+    );
     act(() => view.result.current.markOrderDelivered("#1043"));
     act(() => view.result.current.markOrderDelivered("#1043"));
     act(() => view.result.current.advanceOrderStatus("#1043", "Pending"));
@@ -269,6 +276,38 @@ describe("order status transitions", () => {
     expect(orderOf("#1043").deliveredAt).toBe(todayISO());
     expect(deductOrderLines).toHaveBeenCalledTimes(1);
     expect(deliveredEvents()).toHaveLength(1);
+  });
+
+  it("refuses delivery without a delivery date and delivers once one is scheduled", () => {
+    const { view, deductOrderLines, orderOf } = mount();
+    // Seed #1043 is Ready with deliveryDate null.
+    act(() => view.result.current.markOrderDelivered("#1043"));
+
+    expect(orderOf("#1043").status).toBe("Ready");
+    expect(orderOf("#1043").deliveredAt).toBeNull();
+    expect(deductOrderLines).not.toHaveBeenCalled();
+    expect(deliveredEvents()).toHaveLength(0);
+
+    act(() =>
+      view.result.current.scheduleOrderDelivery("#1043", {
+        deliveryDate: TOMORROW,
+        assignedTo: "Ana Rider",
+      })
+    );
+    act(() => view.result.current.markOrderDelivered("#1043"));
+
+    expect(orderOf("#1043").status).toBe("Delivered");
+    expect(deductOrderLines).toHaveBeenCalledTimes(1);
+    expect(deliveredEvents()).toHaveLength(1);
+  });
+
+  it("allows delivery on the scheduled day itself", () => {
+    const ready = initialOrders.find((o) => o.id === "#1043")!;
+    const { view, orderOf } = mount([{ ...ready, deliveryDate: todayISO() }]);
+
+    act(() => view.result.current.markOrderDelivered("#1043"));
+
+    expect(orderOf("#1043").status).toBe("Delivered");
   });
 
   it("leaves an already delivered order untouched on repeated delivery", () => {

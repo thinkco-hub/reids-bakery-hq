@@ -354,12 +354,18 @@ export default function OrderDetail({
             )}
             {order.status === "Ready" && (
               <>
-                <Button variant="secondary" size="pill" onClick={() => setIsScheduling(true)}>
+                <Button
+                  variant={order.deliveryDate ? "secondary" : "primary"}
+                  size="pill"
+                  onClick={() => setIsScheduling(true)}
+                >
                   {order.deliveryDate ? "Reschedule Delivery" : "Schedule Delivery"}
                 </Button>
                 <Button
                   variant="primary"
                   size="pill"
+                  disabled={!order.deliveryDate}
+                  title={!order.deliveryDate ? "Schedule a delivery before marking delivered" : undefined}
                   onClick={() => {
                     onMarkDelivered(order.id);
                     showToast(`Order ${order.id} marked delivered. Stock deducted.`);
@@ -367,6 +373,11 @@ export default function OrderDetail({
                 >
                   Mark Delivered
                 </Button>
+                {!order.deliveryDate && (
+                  <p className="w-full text-xs text-gray-500 md:text-right">
+                    Schedule a delivery before marking delivered
+                  </p>
+                )}
               </>
             )}
           </div>
