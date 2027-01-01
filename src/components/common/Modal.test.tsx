@@ -59,4 +59,12 @@ describe("Modal", () => {
     fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
     expect(last).toHaveFocus();
   });
+
+  it("closes on Escape from outside the dialog container when focus fell back to body", async () => {
+    await openDialog();
+    (document.activeElement as HTMLElement).blur();
+    expect(document.body).toHaveFocus();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
 });

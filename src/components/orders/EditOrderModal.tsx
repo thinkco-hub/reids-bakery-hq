@@ -3,7 +3,7 @@ import Modal from "../common/Modal";
 import EditHistoryList from "../common/EditHistoryList";
 import SelectField from "../common/SelectField";
 import Button from "../common/Button";
-import { Cancel01Icon } from "../icons";
+import { Cancel01Icon, PlusIcon } from "../icons";
 import type { FormEvent } from "react";
 import { formatMoney } from "../../utils/money";
 import { canSaveOrderEdit, isValidCustomerContact, toContactDigits } from "../../utils/orders";
@@ -87,8 +87,7 @@ export default function EditOrderModal({ order, client, menuInventory, onClose, 
     <Modal
       labelledBy={headingId}
       onClose={onClose}
-      overlayClassName="z-[100] bg-black/50 backdrop-blur-sm p-4"
-      className="bg-white p-6 md:p-8 rounded-2xl shadow-2xl w-full max-w-lg animate-fadeIn max-h-[90dvh] overflow-y-auto overscroll-contain"
+      className="bg-white p-6 rounded-2xl shadow-2xl w-full max-w-lg animate-fadeIn max-h-[90dvh] overflow-y-auto overscroll-contain"
     >
       <form onSubmit={handleSubmit}>
         <h2 id={headingId} className="text-2xl font-bold text-ink mb-6">Edit Order {order.id}</h2>
@@ -132,13 +131,15 @@ export default function EditOrderModal({ order, client, menuInventory, onClose, 
           <div>
             <div className="flex justify-between items-center mb-2">
               <span className="block text-sm font-semibold text-gray-700">Items</span>
-              <button
+              <Button
                 type="button"
+                size="sm"
+                variant="ghostBrand"
                 onClick={addLine}
-                className="text-sm font-bold text-brand-strong hover:underline"
+                className="-mr-2 min-h-[2.75rem] sm:min-h-0"
               >
-                + Add Item
-              </button>
+                <PlusIcon className="h-4 w-4" />Add item
+              </Button>
             </div>
             <div className="space-y-2">
               {lines.map((line, idx) => (
@@ -147,10 +148,10 @@ export default function EditOrderModal({ order, client, menuInventory, onClose, 
                     value={line.menuItemId}
                     onChange={(e) => changeItem(idx, e.target.value)}
                     aria-label={`Item ${idx + 1}`}
-                    wrapperClassName="flex-1"
-                    className="w-full pl-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none text-gray-800 text-sm"
+                    wrapperClassName="min-w-0 flex-1"
+                    className="w-full pl-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none text-gray-800 text-sm pointer-coarse:min-h-[2.75rem]"
                   >
-                    <option value="">Select item...</option>
+                    <option value="">Select item</option>
                     {!menuInventory.some((m) => m.id === line.menuItemId) && line.menuItemId && (
                       <option value={line.menuItemId}>{line.name || line.menuItemId}</option>
                     )}
@@ -163,17 +164,18 @@ export default function EditOrderModal({ order, client, menuInventory, onClose, 
                   <input
                     type="number"
                     min="1"
+                    inputMode="numeric"
                     placeholder="Qty"
                     aria-label={`Quantity for item ${idx + 1}`}
                     value={line.qty}
                     onChange={(e) => updateLine(idx, { qty: e.target.value })}
-                    className="w-20 px-2 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none text-gray-800 text-sm"
+                    className="w-16 sm:w-20 shrink-0 px-2 py-2.5 text-center tabular-nums border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none text-gray-800 text-sm pointer-coarse:min-h-[2.75rem]"
                   />
                   <button
                     type="button"
                     onClick={() => removeLine(idx)}
                     aria-label={`Remove item ${idx + 1}`}
-                    className="text-gray-500 hover:text-red-500 p-1.5 transition-colors"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:text-red-700 hover:bg-red-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
                   >
                     <Cancel01Icon className="w-4 h-4" />
                   </button>
@@ -190,11 +192,11 @@ export default function EditOrderModal({ order, client, menuInventory, onClose, 
           )}
         </div>
 
-        <div className="flex gap-3 mt-8">
-          <Button type="button" variant="secondary" size="lg" className="flex-1" onClick={onClose}>
+        <div className="mt-6 flex flex-col-reverse gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:justify-end">
+          <Button type="button" variant="secondary" size="lg" className="w-full sm:w-auto" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" size="lg" className="flex-1" disabled={!canSave}>
+          <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={!canSave}>
             Save Changes
           </Button>
         </div>

@@ -11,11 +11,8 @@ import Toast from "../common/Toast";
 import { useAnnounce } from "../common/Announcer";
 import {
   ArrowLeft02Icon,
-  Calendar03Icon,
   CheckIcon,
-  MinusIcon,
-  PhilippinePesoIcon,
-  User02Icon,
+  ChevronRightIcon,
 } from "../icons";
 import { addDaysISO, todayISO } from "../../utils/dates";
 import { formatMoney } from "../../utils/money";
@@ -75,8 +72,7 @@ function ScheduleDeliveryModal({
     <Modal
       labelledBy={headingId}
       onClose={onClose}
-      overlayClassName="z-[100] bg-black/50 backdrop-blur-sm p-4"
-      className="bg-white p-6 md:p-8 rounded-2xl shadow-2xl w-full max-w-sm animate-fadeIn"
+      className="bg-white p-6 rounded-2xl shadow-2xl w-full max-w-sm animate-fadeIn max-h-[90dvh] overflow-y-auto overscroll-contain"
     >
       <form onSubmit={handleSubmit}>
         <h2 id={headingId} className="text-2xl font-bold text-ink mb-6">Schedule Delivery</h2>
@@ -106,11 +102,11 @@ function ScheduleDeliveryModal({
             />
           </div>
         </div>
-        <div className="flex gap-3 mt-8">
-          <Button type="button" variant="secondary" size="lg" className="flex-1" onClick={onClose}>
+        <div className="mt-6 flex flex-col-reverse gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:justify-end">
+          <Button type="button" variant="secondary" size="lg" className="w-full sm:w-auto" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" size="lg" className="flex-1">
+          <Button type="submit" size="lg" className="w-full sm:w-auto">
             Save
           </Button>
         </div>
@@ -149,8 +145,7 @@ function RecordPaymentModal({
     <Modal
       labelledBy={headingId}
       onClose={onClose}
-      overlayClassName="z-[100] bg-black/50 backdrop-blur-sm p-4"
-      className="bg-white p-6 md:p-8 rounded-2xl shadow-2xl w-full max-w-sm animate-fadeIn"
+      className="bg-white p-6 rounded-2xl shadow-2xl w-full max-w-sm animate-fadeIn max-h-[90dvh] overflow-y-auto overscroll-contain"
     >
       <form onSubmit={handleSubmit}>
         <h2 id={headingId} className="text-2xl font-bold text-ink mb-6">Record Payment</h2>
@@ -175,6 +170,7 @@ function RecordPaymentModal({
             <input
               id={amountFieldId}
               type="number"
+              inputMode="decimal"
               min="0.01"
               max={amountDue.toFixed(2)}
               step="0.01"
@@ -186,11 +182,11 @@ function RecordPaymentModal({
             <p className="text-xs text-gray-500 mt-1">Amount due: {formatMoney(amountDue)}</p>
           </div>
         </div>
-        <div className="flex gap-3 mt-8">
-          <Button type="button" variant="secondary" size="lg" className="flex-1" onClick={onClose}>
+        <div className="mt-6 flex flex-col-reverse gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:justify-end">
+          <Button type="button" variant="secondary" size="lg" className="w-full sm:w-auto" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" size="lg" className="flex-1">
+          <Button type="submit" size="lg" className="w-full sm:w-auto">
             Save
           </Button>
         </div>
@@ -239,6 +235,7 @@ export default function OrderDetail({
   const amountDue = computeAmountDue(order);
   const paymentStatus = getPaymentStatus(order);
   const advanceLabel = STATUS_ACTION_LABEL[order.status];
+  const currentStatusIdx = ORDER_STATUSES.indexOf(order.status);
 
   const itemName = (line: OrderItem) =>
     menuInventory.find((m) => m.id === line.menuItemId)?.name || line.name || line.menuItemId;
@@ -286,44 +283,47 @@ export default function OrderDetail({
         />
       )}
 
-      <nav aria-label="Breadcrumb" className="mb-6">
-        <ol className="flex items-center text-[0.9375rem] text-gray-500 font-medium tracking-wide">
+      <nav aria-label="Breadcrumbs" className="mb-4">
+        <ol className="flex flex-wrap items-center gap-1.5 text-sm text-gray-500">
           <li>
             <button
+              type="button"
               onClick={onBack}
-              className="-my-2 py-2 hover:text-brand-strong transition-colors"
+              className="-mx-1 inline-flex min-h-11 items-center rounded px-1 hover:text-brand-strong hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
             >
               Orders
             </button>
           </li>
-          <li aria-hidden="true" className="mx-2 text-gray-500">&gt;</li>
-          <li aria-current="page" className="text-ink font-bold">Order Details</li>
+          <li aria-hidden="true" className="flex items-center text-gray-400">
+            <ChevronRightIcon className="h-4 w-4" />
+          </li>
+          <li aria-current="page" className="font-semibold text-ink">{order.id}</li>
         </ol>
       </nav>
 
-      <div className="flex flex-col gap-3 mb-8 md:flex-row md:items-start md:justify-between">
-        <div className="flex shrink-0 items-center gap-4">
+      {/* Back button w-11 + gap-3 = 56px = ml-14, so phone controls stay at the order number's left edge. */}
+      <div className="flex flex-col gap-4 mb-6 md:flex-row md:items-start md:justify-between">
+        <div className="flex shrink-0 items-center gap-3">
           <button
+            type="button"
             onClick={onBack}
             aria-label="Back to orders"
-            className="w-10 h-10 flex items-center justify-center bg-gray-100 hover:bg-gray-300 rounded-lg transition-colors text-gray-700 flex-shrink-0"
+            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 shadow-sm transition-colors hover:bg-gray-50 hover:text-brand-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
           >
-            <ArrowLeft02Icon className="w-5 h-5" />
+            <ArrowLeft02Icon className="h-5 w-5" />
           </button>
-          <div className="flex flex-col gap-2">
-            <h2 className="text-[1.625rem] md:text-[2rem] font-bold text-ink leading-none">Order {order.id}</h2>
-            <p className="text-gray-500 text-[0.9375rem] font-medium tracking-wide">
-              Requested for {order.requestedDate}
-            </p>
+          <div className="flex flex-col gap-1">
+            <h2 className="text-2xl font-bold text-ink md:text-3xl">Order {order.id}</h2>
+            <p className="text-sm text-gray-500">Requested for {order.requestedDate}</p>
           </div>
         </div>
         {/* Separate flex units: a shared wrap container let actions reflow onto the pills' row. */}
         <div className="ml-14 flex flex-col items-start gap-3 md:ml-0 md:items-end xl:flex-row xl:flex-wrap xl:items-center">
-          <div className="flex flex-wrap items-center gap-3 md:justify-end">
+          <div className="flex flex-wrap items-center gap-2 md:justify-end">
             <OrderStatusBadge status={order.status} />
             <PaymentStatusBadge status={paymentStatus} />
           </div>
-          <div className="flex flex-wrap items-center gap-3 md:justify-end">
+          <div className="flex flex-wrap items-center gap-2 md:justify-end">
             <Button
               variant="secondary"
               size="pill"
@@ -340,7 +340,7 @@ export default function OrderDetail({
             )}
             {advanceLabel && (
               <Button
-                variant="secondary"
+                variant="primary"
                 size="pill"
                 onClick={() => {
                   const next = nextStatus(order.status);
@@ -358,6 +358,7 @@ export default function OrderDetail({
                   {order.deliveryDate ? "Reschedule Delivery" : "Schedule Delivery"}
                 </Button>
                 <Button
+                  variant="primary"
                   size="pill"
                   onClick={() => {
                     onMarkDelivered(order.id);
@@ -374,189 +375,158 @@ export default function OrderDetail({
 
       {shortfalls.length > 0 && (
         <div className="bg-red-50 border border-red-200 rounded-2xl p-4 mb-6">
-          <p className="text-sm font-bold text-red-700 mb-2">
-            Insufficient finished-goods stock for {shortfalls.length} item(s)
+          <p className="text-sm font-semibold text-red-700">
+            Insufficient finished-goods stock for {shortfalls.length} {shortfalls.length === 1 ? "item" : "items"}
           </p>
-          <ul className="text-sm text-red-700 space-y-1 mb-3">
+          <ul className="mt-2 mb-4 space-y-1 text-sm text-red-700 tabular-nums">
             {shortfalls.map((s) => (
               <li key={s.menuItemId}>
                 {s.name}: need {s.requestedQty}, have {s.available} (short {s.shortfall})
               </li>
             ))}
           </ul>
-          <Button variant="danger" size="md" onClick={onGoToProduction}>
+          <Button variant="primary" size="md" onClick={onGoToProduction}>
             Go to Production Runs
           </Button>
         </div>
       )}
 
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm mb-6 flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-gray-200">
-        <div className="flex-1 p-6 flex flex-col items-start">
-          <p className="text-xs font-bold text-gray-800 mb-4 tracking-wide">Client</p>
-          <div className="flex items-center">
-            <div className="w-12 h-12 rounded-full bg-amber-disc text-espresso flex items-center justify-center mr-4">
-              <User02Icon className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="text-base font-bold text-ink">{client ? client.name : order.customerName || "—"}</p>
-              <p className="text-xs text-gray-500 font-medium">
-                {client?.contact ||
-                  order.customerContact ||
-                  (order.customerName ? "Walk-in / POS customer" : "No contact on file")}
-              </p>
-            </div>
-          </div>
+      <div className="mb-6 grid grid-cols-1 divide-y divide-gray-200 rounded-2xl border border-gray-200 bg-white shadow-sm sm:grid-cols-3 sm:divide-y-0 sm:divide-x">
+        <div className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-gray-500">Client</p>
+          <p className="mt-1 text-base font-bold text-ink">{client ? client.name : order.customerName || "—"}</p>
+          <p className="mt-1 text-xs text-gray-500">
+            {client?.contact ||
+              order.customerContact ||
+              (order.customerName ? "Walk-in / POS customer" : "No contact on file")}
+          </p>
         </div>
-        <div className="flex-1 p-6 flex flex-col md:items-center">
-          <div className="w-full max-w-[220px]">
-            <p className="text-xs font-bold text-gray-800 mb-4 tracking-wide">Delivery</p>
-            <div className="flex items-center">
-              <div className="w-12 h-12 rounded-full bg-amber-disc text-espresso flex items-center justify-center mr-4">
-                <Calendar03Icon className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="text-base font-bold text-ink">{order.deliveryDate || "Not scheduled"}</p>
-                <p className="text-xs text-gray-500 font-medium">{order.assignedTo || "—"}</p>
-              </div>
-            </div>
-          </div>
+        <div className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-gray-500">Delivery</p>
+          <p className="mt-1 text-base font-bold text-ink tabular-nums">{order.deliveryDate || "Not scheduled"}</p>
+          {order.assignedTo && <p className="mt-1 text-xs text-gray-500">{order.assignedTo}</p>}
         </div>
-        <div className="flex-1 p-6 flex flex-col md:items-end">
-          <div className="w-full max-w-[200px]">
-            <p className="text-xs font-bold text-gray-800 mb-4 tracking-wide">Total Amount</p>
-            <div className="flex items-center">
-              <div className="w-12 h-12 rounded-full bg-amber-disc text-espresso flex items-center justify-center mr-4">
-                <PhilippinePesoIcon className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="text-base font-bold text-ink tabular-nums">{formatMoney(total)}</p>
-              </div>
-            </div>
-          </div>
+        <div className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-gray-500">Total Amount</p>
+          <p className="mt-1 text-base font-bold text-ink tabular-nums">{formatMoney(total)}</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-          <h3 id={itemsHeadingId} className="text-lg font-bold text-ink mb-6">Order Items</h3>
+      <div className="grid grid-cols-1 md:grid-cols-3 items-start gap-4 md:gap-6 mb-6">
+        <div className="md:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-4 md:p-5">
+          <h3 id={itemsHeadingId} className="text-lg font-bold text-ink mb-4">Order Items</h3>
           <Table label="Order items" labelledBy={itemsHeadingId} bare>
             <thead>
-              <tr className="border-b border-gray-100 text-xs font-semibold text-gray-500">
-                <th scope="col" className="pb-4 font-medium">Item</th>
-                <th scope="col" className="pb-4 text-center font-medium">Quantity</th>
-                <th scope="col" className="pb-4 text-right font-medium">Unit Price</th>
-                <th scope="col" className="pb-4 text-right font-medium">Total</th>
+              <tr className="border-b border-gray-200 text-xs font-medium text-gray-500">
+                <th scope="col" className="pb-3 pr-2 text-left font-medium">Item</th>
+                <th scope="col" className="px-2 pb-3 text-right font-medium whitespace-nowrap">Qty</th>
+                <th scope="col" className="px-2 pb-3 text-right font-medium whitespace-nowrap">Unit Price</th>
+                <th scope="col" className="pb-3 pl-2 text-right font-medium whitespace-nowrap">Total</th>
               </tr>
             </thead>
-            <tbody className="text-sm border-b border-gray-200">
+            <tbody className="divide-y divide-gray-100 text-sm">
               {order.items.map((line, idx) => (
                 <tr key={idx}>
-                  <th scope="row" className="py-4 text-left">
-                    <span className="font-medium text-gray-800">{itemName(line)}</span>
+                  <th scope="row" className="py-3 pr-2 text-left font-medium text-gray-800">
+                    {itemName(line)}
                   </th>
-                  <td className="py-4 text-center text-gray-700">{line.qty}</td>
-                  <td className="py-4 text-right text-gray-700 tabular-nums">{formatMoney(line.unitPrice)}</td>
-                  <td className="py-4 text-right font-semibold text-ink tabular-nums">
+                  <td className="px-2 py-3 text-right text-gray-700 tabular-nums">{line.qty}</td>
+                  <td className="px-2 py-3 text-right text-gray-700 tabular-nums whitespace-nowrap">{formatMoney(line.unitPrice)}</td>
+                  <td className="py-3 pl-2 text-right font-semibold text-ink tabular-nums whitespace-nowrap">
                     {formatMoney(line.qty * line.unitPrice)}
                   </td>
                 </tr>
               ))}
             </tbody>
+            <tfoot>
+              <tr className="border-t border-gray-200 text-sm">
+                <th scope="row" colSpan={3} className="pt-3 text-right font-semibold text-gray-800">
+                  Total Amount
+                </th>
+                <td className="pt-3 pl-3 text-right font-bold text-ink tabular-nums whitespace-nowrap">
+                  {formatMoney(total)}
+                </td>
+              </tr>
+            </tfoot>
           </Table>
-          <div className="flex justify-end mt-6">
-            <div className="w-64 space-y-3 text-sm">
-              <div className="flex justify-between font-bold text-base pt-2">
-                <span className="text-gray-800">Total Amount</span>
-                <span className="text-ink tabular-nums">{formatMoney(total)}</span>
-              </div>
-            </div>
-          </div>
         </div>
 
-        <div className="lg:col-span-1 bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-          <div className="flex items-center mb-8">
-            <h3 className="text-base font-bold text-ink">Order Status Timeline</h3>
-          </div>
-          <div className="relative space-y-8 pl-1">
-            <div className="absolute top-2 bottom-2 left-[15px] w-0.5 bg-gray-200 z-0"></div>
-            {ORDER_STATUSES.map((status) => {
-              const currentIdx = ORDER_STATUSES.indexOf(order.status);
-              const stepIdx = ORDER_STATUSES.indexOf(status);
-              const reached = stepIdx <= currentIdx;
-              return (
-                <div key={status} className="relative flex items-start gap-5 z-10">
-                  <div
-                    className={`w-6 h-6 rounded-full flex items-center justify-center ring-4 flex-shrink-0 ${
-                      reached ? "bg-blue-500 ring-blue-100" : "bg-gray-400 ring-gray-100"
-                    }`}
-                  >
-                    {reached ? (
-                      <CheckIcon className="w-4 h-4 text-white" />
-                    ) : (
-                      <MinusIcon className="w-4 h-4 text-white" />
-                    )}
-                  </div>
-                  <div className="pt-0.5">
-                    <h4 className="font-bold text-sm text-ink leading-none">{status}</h4>
-                    {status === "Delivered" && order.deliveredAt && (
-                      <p className="text-[0.625rem] text-gray-500 mt-1.5 leading-none">{order.deliveredAt}</p>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 md:p-5">
+          <h3 className="text-lg font-bold text-ink mb-5">Order Status Timeline</h3>
+          <div className="relative">
+            <div aria-hidden="true" className="absolute top-3 bottom-3 left-[11px] w-0.5 bg-gray-200"></div>
+            <ol className="space-y-6">
+              {ORDER_STATUSES.map((status, stepIdx) => {
+                const reached = stepIdx <= currentStatusIdx;
+                return (
+                  <li key={status} className="relative flex items-center gap-3">
+                    <span
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+                        reached ? "bg-espresso text-white" : "border-2 border-gray-300 bg-white"
+                      }`}
+                    >
+                      {reached && <CheckIcon className="h-3.5 w-3.5" />}
+                    </span>
+                    <div className="min-w-0">
+                      <p className={`text-sm leading-6 ${reached ? "font-semibold text-ink" : "font-medium text-gray-500"}`}>
+                        {status}
+                      </p>
+                      {status === "Delivered" && order.deliveredAt && (
+                        <p className="text-xs text-gray-500 tabular-nums">{order.deliveredAt}</p>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-          <div className="flex items-center mb-4">
-            <h3 className="text-base font-bold text-ink">Order Notes</h3>
-          </div>
-          <div className="bg-orange-50 rounded-lg p-4 text-sm text-espresso font-medium">
+      <div className="grid grid-cols-1 lg:grid-cols-3 items-start gap-4 md:gap-6">
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-4 md:p-5">
+          <h3 className="text-lg font-bold text-ink mb-3">Order Notes</h3>
+          <p className={`text-sm leading-relaxed whitespace-pre-line ${order.notes ? "text-gray-800" : "text-gray-500"}`}>
             {order.notes || "No notes for this order."}
-          </div>
+          </p>
         </div>
 
-        <div className="lg:col-span-1 bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-          <div className="flex items-center mb-6">
-            <h3 className="text-base font-bold text-ink">Additional Information</h3>
-          </div>
-          <div className="space-y-4 text-sm">
-            <div className="flex justify-between items-center border-b border-gray-100 pb-3">
-              <span className="text-gray-500 font-medium">Order ID</span>
-              <span className="text-ink font-medium">{order.id}</span>
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 md:p-5">
+          <h3 className="text-lg font-bold text-ink mb-3">Additional Information</h3>
+          <dl className="divide-y divide-gray-100 text-sm">
+            <div className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+              <dt className="text-gray-500">Order ID</dt>
+              <dd className="font-medium text-ink">{order.id}</dd>
             </div>
-            <div className="flex justify-between items-center border-b border-gray-100 pb-3">
-              <span className="text-gray-500 font-medium">Created At</span>
-              <span className="text-ink font-medium text-xs text-right">{order.createdAt}</span>
+            <div className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+              <dt className="text-gray-500">Created At</dt>
+              <dd className="text-right font-medium text-ink tabular-nums">{order.createdAt}</dd>
             </div>
             {order.deliveredAt && (
-              <div className="flex justify-between items-center border-b border-gray-100 pb-3">
-                <span className="text-gray-500 font-medium">Delivered At</span>
-                <span className="text-ink font-medium text-xs text-right">{order.deliveredAt}</span>
+              <div className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                <dt className="text-gray-500">Delivered At</dt>
+                <dd className="text-right font-medium text-ink tabular-nums">{order.deliveredAt}</dd>
               </div>
             )}
-            <div className="flex justify-between items-center border-b border-gray-100 pb-3">
-              <span className="text-gray-500 font-medium">Payment Method</span>
-              <span className="text-ink font-medium text-xs text-right">{order.paymentMethod || "—"}</span>
+            <div className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+              <dt className="text-gray-500">Payment Method</dt>
+              <dd className="text-right font-medium text-ink">{order.paymentMethod || "—"}</dd>
             </div>
-            <div className="flex justify-between items-center border-b border-gray-100 pb-3">
-              <span className="text-gray-500 font-medium">Amount Paid</span>
-              <span className="text-ink font-medium text-xs text-right tabular-nums">{formatMoney(order.amountPaid || 0)}</span>
+            <div className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+              <dt className="text-gray-500">Amount Paid</dt>
+              <dd className="font-medium text-ink tabular-nums">{formatMoney(order.amountPaid || 0)}</dd>
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-gray-500 font-medium">Amount Due</span>
-              <span className="text-ink font-medium text-xs text-right tabular-nums">{formatMoney(amountDue)}</span>
+            <div className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+              <dt className="text-gray-500">Amount Due</dt>
+              <dd className="font-medium text-ink tabular-nums">{formatMoney(amountDue)}</dd>
             </div>
-          </div>
+          </dl>
         </div>
       </div>
 
       {order.editHistory && order.editHistory.length > 0 && (
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 mt-6">
-          <h3 className="text-base font-bold text-ink mb-4">Edit History</h3>
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 md:p-5 mt-6">
+          <h3 className="text-lg font-bold text-ink mb-4">Edit History</h3>
           <EditHistoryList entries={order.editHistory} />
         </div>
       )}

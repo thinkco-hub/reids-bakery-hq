@@ -10,17 +10,19 @@ const FOCUSABLE = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(",");
 
-/** A confirm can open over a detail card; the inner dialog must not clear the outer lock. */
-let openDialogs = 0;
+/** A confirm can open over a detail card; the inner dialog must not clear the outer lock
+ *  and only the top-most dialog answers Escape or Tab. */
+const openDialogs: HTMLDivElement[] = [];
 
-function lockBackground() {
-  openDialogs += 1;
-  if (openDialogs === 1) document.getElementById("root")?.setAttribute("inert", "");
+function lockBackground(dialog: HTMLDivElement) {
+  openDialogs.push(dialog);
+  if (openDialogs.length === 1) document.getElementById("root")?.setAttribute("inert", "");
 }
 
-function unlockBackground() {
-  openDialogs = Math.max(0, openDialogs - 1);
-  if (openDialogs === 0) document.getElementById("root")?.removeAttribute("inert");
+function unlockBackground(dialog: HTMLDivElement) {
+  const index = openDialogs.indexOf(dialog);
+  if (index !== -1) openDialogs.splice(index, 1);
+  if (openDialogs.length === 0) document.getElementById("root")?.removeAttribute("inert");
 }
 
 export interface ModalProps {
@@ -61,51 +63,58 @@ export default function Modal({
 
   useEffect(() => {
     const restore = restoreRef.current;
-    lockBackground();
     const dialog = dialogRef.current;
+    if (!dialog) return;
+    lockBackground(dialog);
     // An input's autoFocus has already landed inside the dialog; do not pull focus back out.
-    if (dialog && !dialog.contains(document.activeElement)) {
+    if (!dialog.contains(document.activeElement)) {
       (initialFocusRef?.current ?? dialog).focus();
     }
     return () => {
-      unlockBackground();
+      unlockBackground(dialog);
       if (restore && document.contains(restore)) restore.focus();
     };
     // Mount/unmount only: a re-render must not re-run focus or the background lock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      onClose();
-      return;
-    }
-    if (event.key !== "Tab") return;
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE));
-    if (focusable.length === 0) {
-      event.preventDefault();
-      dialog.focus();
-      return;
-    }
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    const active = document.activeElement;
-    if (active === dialog || !dialog.contains(active)) {
-      event.preventDefault();
-      (event.shiftKey ? last : first).focus();
-      return;
-    }
-    if (event.shiftKey && active === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
+  // Listen on document: removing a focused row drops activeElement to body, outside the
+  // dialog's React onKeyDown bubble path. Only the top dialog handles the key.
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const dialog = dialogRef.current;
+      if (!dialog || openDialogs[openDialogs.length - 1] !== dialog) return;
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (active === dialog || !dialog.contains(active)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
+      if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
 
   return createPortal(
     <div
@@ -121,7 +130,6 @@ export default function Modal({
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
         tabIndex={-1}
-        onKeyDown={handleKeyDown}
         className={`outline-none my-auto ${className}`}
       >
         {children}
