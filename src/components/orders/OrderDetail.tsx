@@ -373,11 +373,6 @@ export default function OrderDetail({
                 >
                   Mark Delivered
                 </Button>
-                {!order.deliveryDate && (
-                  <p className="w-full text-xs text-gray-500 md:text-right">
-                    Schedule a delivery before marking delivered
-                  </p>
-                )}
               </>
             )}
           </div>
