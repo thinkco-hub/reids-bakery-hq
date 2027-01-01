@@ -43,7 +43,7 @@ const ORDER: Order = {
   requestedDate: "2026-10-30",
   status: "Pending",
   notes: "",
-  deliveryDate: null,
+  deliveryDate: "2026-10-31",
   assignedTo: null,
   createdAt: "2026-10-30",
   deliveredAt: null,

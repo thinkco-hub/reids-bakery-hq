@@ -8,7 +8,7 @@ import Table, { TableHead } from "../common/Table";
 import EmptyState from "../common/EmptyState";
 import Button from "../common/Button";
 import Badge from "../common/Badge";
-import { Cancel01Icon, ViewIcon } from "../icons";
+import { Cancel01Icon } from "../icons";
 import { formatMoney } from "../../utils/money";
 import { computeOrderTotal, getPaymentStatus, hasShortfall, ORDER_STATUSES } from "../../utils/orders";
 import type { Client, MenuItemStock, Order, OrderStatus } from "../../types/domain";
@@ -56,121 +56,146 @@ export default function OrdersList({ orders, clients, menuInventory, onView }: O
   };
   const emptyState = (
     <EmptyState
-      title="No orders match these filters."
-      hint="Try another client, status or date."
+      title={hasFilters ? "No orders match these filters." : "No orders yet."}
+      hint={hasFilters ? "Try another client, status or date." : undefined}
       action={
-        <Button size="sm" variant="ghostBrand" onClick={clearFilters}>
-          Clear filters
-        </Button>
+        hasFilters ? (
+          <Button size="sm" variant="ghostBrand" onClick={clearFilters}>
+            Clear filters
+          </Button>
+        ) : undefined
       }
     />
   );
 
   return (
     <div className="max-w-6xl mx-auto animate-fadeIn pb-10 w-full">
-      <header className="mb-6 md:mb-8">
+      <header className="mb-6">
         <h2 id={headingId} className="text-3xl font-bold text-ink">Orders</h2>
-        <p className="text-gray-500 mt-1">Manage all customer orders and production status.</p>
+        <p className="mt-1 text-gray-500">Customer orders, production and payment</p>
       </header>
 
-      <div className="bg-white border border-gray-200 rounded-lg p-2 mb-4 flex flex-col md:flex-row items-center gap-2 shadow-sm">
-        <SearchField
-          value={search}
-          onChange={setSearch}
-          ariaLabel="Search orders by client or order number"
-          placeholder="Search client or order #..."
-        />
-        <div className="w-full h-px md:w-px md:h-8 bg-gray-200 my-2 md:my-0 block"></div>
-        <div className="flex items-center gap-2 w-full md:w-auto px-2">
-          <label htmlFor="orders-date-filter" className="text-sm text-gray-500 font-medium whitespace-nowrap">Filter Date:</label>
-          <div className="flex-1 md:flex-none rounded-md focus-within:ring-2 focus-within:ring-brand-strong">
+      <div className="mb-3 rounded-lg border border-gray-200 bg-white p-3 shadow-sm md:p-4">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+          <SearchField
+            value={search}
+            onChange={setSearch}
+            ariaLabel="Search orders by client or order number"
+            placeholder="Search client or order #"
+          />
+          <div className="flex w-full items-center gap-2 md:w-auto">
+            <label htmlFor="orders-date-filter" className="shrink-0 text-sm text-gray-500">
+              Requested date
+            </label>
             <input
               id="orders-date-filter"
               type="date"
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
-              className="w-full px-3 py-1.5 border border-gray-200 rounded-md bg-white text-sm text-gray-600 focus:border-brand-strong outline-none cursor-pointer"
+              className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand-strong md:flex-none pointer-coarse:min-h-[2.75rem]"
             />
+            {dateFilter && (
+              <button
+                type="button"
+                onClick={() => setDateFilter("")}
+                aria-label="Clear date filter"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-gray-100 hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong pointer-coarse:h-11 pointer-coarse:w-11"
+                title="Clear date filter"
+              >
+                <Cancel01Icon className="h-4 w-4" />
+              </button>
+            )}
           </div>
-          {dateFilter && (
-            <button
-              onClick={() => setDateFilter("")}
-              aria-label="Clear date filter"
-              className="text-gray-500 hover:text-red-700 p-1 rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
-              title="Clear Date Filter"
-            >
-              <Cancel01Icon className="w-4 h-4" />
-            </button>
-          )}
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-6">
-        {(["All", ...ORDER_STATUSES] as Array<OrderStatus | "All">).map((tab) => {
-          const count = tab === "All" ? orders.length : orders.filter((o) => o.status === tab).length;
-          return (
-            <button
-              key={tab}
-              onClick={() => setStatusFilter(tab)}
-              aria-pressed={statusFilter === tab}
-              className={`px-4 py-1.5 min-h-[2.75rem] rounded border text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong ${
-                statusFilter === tab
-                  ? "bg-blue-50 border-blue-200 text-blue-700 shadow-sm"
-                  : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
-              }`}
-            >
-              {tab} ({count})
-            </button>
-          );
-        })}
-      </div>
+      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+        <div className="flex items-center gap-2 overflow-x-auto py-0.5 hide-scrollbar lg:min-w-0 lg:flex-1">
+          {(["All", ...ORDER_STATUSES] as Array<OrderStatus | "All">).map((tab) => {
+            const count = tab === "All" ? orders.length : orders.filter((o) => o.status === tab).length;
+            const active = statusFilter === tab;
+            return (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setStatusFilter(tab)}
+                aria-pressed={active}
+                className={`shrink-0 min-h-[2.75rem] rounded-lg border px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong lg:min-h-0 ${
+                  active
+                    ? "border-espresso bg-espresso text-white"
+                    : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50"
+                }`}
+              >
+                {tab}{" "}
+                <span className={`tabular-nums ${active ? "text-white/80" : "text-gray-500"}`}>
+                  ({count})
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-      {/* Container-query breakpoint: below the 1040px table floor (+2px card border) the table swaps to a card list. */}
-      <div className="@container">
-        {/* One sort model for both views: the table and the cards read the same order. */}
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <label htmlFor="orders-sort" className="text-sm font-medium text-gray-500 whitespace-nowrap">
+        <div className="flex shrink-0 items-center gap-2 self-end lg:self-center">
+          <label htmlFor="orders-sort" className="text-sm text-gray-500 whitespace-nowrap">
             Sort by
           </label>
           <SelectField
             id="orders-sort"
             value={sortKey}
             onChange={(e) => setSortKey(e.target.value as SortKey)}
-            className="pl-3 py-2 border border-gray-200 rounded-lg bg-white text-sm font-medium text-gray-700 focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none"
+            className="min-h-[2.75rem] rounded-lg border border-gray-200 bg-white py-2 pl-3 text-sm font-medium text-gray-700 outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand-strong lg:min-h-0"
           >
             <option value="created">Newest first</option>
             <option value="date">Requested date</option>
             <option value="total">Total amount</option>
           </SelectField>
         </div>
+      </div>
 
+      {/* Container-query breakpoint: below the 1040px table floor (+2px card border) the table swaps to a card list. */}
+      <div className="@container">
         <div className="@max-[1042px]:hidden">
           <Table label="Orders list" labelledBy={headingId} minWidth="min-w-[1040px]">
             <TableHead>
-              <th scope="col" className="px-6 py-4">Order #</th>
-              <th scope="col" className="px-6 py-4">Client</th>
-              <th scope="col" className="px-6 py-4">Items</th>
-              <th scope="col" className="px-6 py-4">Requested Date</th>
-              <th scope="col" className="px-6 py-4">Status</th>
-              <th scope="col" className="px-6 py-4">Payment</th>
-              <th scope="col" className="px-6 py-4 text-right">Total</th>
-              <th scope="col" className="px-4 py-4 text-center">Action</th>
+              <th scope="col" className="px-4 py-3 md:px-5">Order #</th>
+              <th scope="col" className="px-4 py-3 md:px-5">Client</th>
+              <th scope="col" className="px-4 py-3 md:px-5">Items</th>
+              <th scope="col" className="px-4 py-3 md:px-5">Requested Date</th>
+              <th scope="col" className="px-4 py-3 md:px-5">Status</th>
+              <th scope="col" className="px-4 py-3 md:px-5">Payment</th>
+              <th scope="col" className="px-4 py-3 text-right md:px-5">Total</th>
             </TableHead>
-            <tbody className="divide-y divide-gray-200 text-sm">
+            <tbody className="divide-y divide-gray-100 text-sm">
               {sorted.length === 0 ? (
                 <tr>
-                  <td colSpan={8}>{emptyState}</td>
+                  <td colSpan={7}>{emptyState}</td>
                 </tr>
               ) : (
                 sorted.map((order) => {
                   const shortfall = order.status !== "Delivered" && hasShortfall(order, menuInventory);
                   return (
-                    <tr key={order.id} className="hover:bg-gray-50/50 transition-colors group">
-                      <th scope="row" className="px-6 py-4 text-left font-medium text-ink">{order.id}</th>
-                      <td className="px-6 py-4 text-gray-800">{clientName(order)}</td>
-                      <td className="px-6 py-4 text-gray-600">{order.items.length} item(s)</td>
-                      <td className="px-6 py-4 text-gray-800 font-medium">{order.requestedDate}</td>
-                      <td className="px-6 py-4">
+                    <tr
+                      key={order.id}
+                      className="relative cursor-pointer transition-colors hover:bg-gray-50/50 focus-within:bg-gray-50"
+                    >
+                      <th scope="row" className="px-4 py-3 text-left font-medium text-ink whitespace-nowrap md:px-5">
+                        <button
+                          type="button"
+                          onClick={() => onView(order)}
+                          aria-label={`View order ${order.id}`}
+                          className="cursor-pointer rounded after:absolute after:inset-0 after:content-[''] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
+                        >
+                          {order.id}
+                        </button>
+                      </th>
+                      <td className="px-4 py-3 text-gray-800 md:px-5">{clientName(order)}</td>
+                      <td className="px-4 py-3 text-gray-600 tabular-nums whitespace-nowrap md:px-5">
+                        {order.items.length} {order.items.length === 1 ? "item" : "items"}
+                      </td>
+                      <td className="px-4 py-3 text-gray-800 tabular-nums whitespace-nowrap md:px-5">
+                        {order.requestedDate}
+                      </td>
+                      <td className="px-4 py-3 md:px-5">
                         <div className="flex items-center gap-2">
                           <OrderStatusBadge status={order.status} />
                           {shortfall && (
@@ -180,21 +205,11 @@ export default function OrdersList({ orders, clients, menuInventory, onView }: O
                           )}
                         </div>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3 md:px-5">
                         <PaymentStatusBadge status={getPaymentStatus(order)} />
                       </td>
-                      <td className="px-6 py-4 text-right font-medium text-ink tabular-nums">
+                      <td className="px-4 py-3 text-right font-medium text-ink tabular-nums whitespace-nowrap md:px-5">
                         {formatMoney(computeOrderTotal(order))}
-                      </td>
-                      <td className="px-4 py-4 text-center">
-                        <button
-                          onClick={() => onView(order)}
-                          aria-label={`View order ${order.id}`}
-                          className="text-gray-500 hover:text-brand-strong transition-colors p-2 rounded-md hover:bg-orange-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-strong"
-                          title="View Order Details"
-                        >
-                          <ViewIcon className="w-5 h-5" />
-                        </button>
                       </td>
                     </tr>
                   );
@@ -204,14 +219,12 @@ export default function OrdersList({ orders, clients, menuInventory, onView }: O
           </Table>
         </div>
 
-        {/* Tablet/mobile (<1042px container): stacked card list with accordion + bottom sheet. */}
         <OrderCardList
           orders={sorted}
           menuInventory={menuInventory}
           getClientName={clientName}
           onView={onView}
-          hasFilters={hasFilters}
-          onClearFilters={clearFilters}
+          emptyState={emptyState}
         />
       </div>
     </div>

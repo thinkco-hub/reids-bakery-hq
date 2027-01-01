@@ -157,8 +157,8 @@ export function useOrders({
 
     const markOrderDelivered = (id: OrderId) => {
       const order = orders.find((o) => o.id === id);
-      // Guard against re-delivering: deduction must run only once per order.
-      if (!order || order.status === "Delivered" || order.deliveredAt) return;
+      // Once-only deduction on a set deliveryDate; not isValidDeliveryDate, since the promised day itself must deliver.
+      if (!order || !order.deliveryDate || order.status === "Delivered" || order.deliveredAt) return;
       const deliveredAt = todayISO();
 
       deductOrderLines(order.items);
