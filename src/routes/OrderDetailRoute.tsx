@@ -19,7 +19,7 @@ export default function OrderDetailRoute() {
     markOrderDelivered,
   } = useOrdersSlice();
   const { clients } = useClientsSlice();
-  const { stockItems } = useCatalogueSlice();
+  const { posProducts, stockItems } = useCatalogueSlice();
   const { orderId = "" } = useParams();
   const onBack = () => backToList(PATH_BY_TAB.orders);
 
@@ -30,7 +30,8 @@ export default function OrderDetailRoute() {
           <OrderDetail
             order={order}
             client={clients.find((c) => c.id === order.clientId)}
-            menuInventory={stockItems}
+            menuItems={posProducts}
+            stockItems={stockItems}
             onBack={onBack}
             onAdvanceStatus={advanceOrderStatus}
             onScheduleDelivery={scheduleOrderDelivery}

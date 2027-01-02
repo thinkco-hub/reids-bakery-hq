@@ -3,19 +3,20 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import OrdersList from "./OrdersList";
 import { initialClients } from "../../data/initialClients";
+import { initialCatalogue } from "../../data/initialCatalogue";
 import { initialOrders } from "../../data/initialOrders";
-import type { MenuItemStock, Order } from "../../types/domain";
+import type { Order } from "../../types/domain";
 
 function renderOrders(
   orders: Order[] = initialOrders,
-  onView: (order: Order) => void = () => {},
-  menuInventory: MenuItemStock[] = []
+  onView: (order: Order) => void = () => {}
 ) {
   return render(
     <OrdersList
       orders={orders}
       clients={initialClients}
-      menuInventory={menuInventory}
+      menuItems={initialCatalogue}
+      stockItems={[]}
       onView={onView}
     />
   );

@@ -100,14 +100,18 @@ export function useCatalogue({
     // Deducts the menu items of a delivered order (FR-8). Untracked items have no
     // stock row to move.
     const deductOrderLines = (lines: OrderItem[]) => {
-      setCatalogue((prev) =>
-        prev.map((item) => {
+      setCatalogue((prev) => {
+        const qtyByItem = new Map<string, number>();
+        for (const line of lines) {
+          qtyByItem.set(line.menuItemId, (qtyByItem.get(line.menuItemId) ?? 0) + line.qty);
+        }
+        return prev.map((item) => {
           if (!item.trackedStock) return item;
-          const line = lines.find((l) => l.menuItemId === item.id);
-          if (!line) return item;
-          return { ...item, qty: Math.max(0, item.qty - line.qty) };
-        })
-      );
+          const qty = qtyByItem.get(item.id);
+          if (qty === undefined) return item;
+          return { ...item, qty: Math.max(0, item.qty - qty) };
+        });
+      });
     };
 
     // Deducts the ingredients consumed by the batches of a completed run (FR-8).

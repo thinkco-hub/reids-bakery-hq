@@ -4,9 +4,9 @@ import { initialUsers } from "../data/initialUsers";
 import { initialOrders } from "../data/initialOrders";
 import { getAuditLog } from "../utils/auditLog";
 import { addDaysISO, todayISO } from "../utils/dates";
-import { computeAmountDue, computeOrderTotal } from "../utils/orders";
+import { computeAmountDue, computeOrderTotal, type OrderEditOutcome } from "../utils/orders";
 import { useOrders } from "./useOrders";
-import type { Order, OrderId, Sale } from "../types/domain";
+import type { EditOrderInput, Order, OrderId, Sale } from "../types/domain";
 const cashier = initialUsers.find((u) => u.email === "cashier@rbc.test") ?? initialUsers[0];
 
 /** Seeded #1042 is a pending order nobody has paid on yet. */
@@ -87,29 +87,103 @@ describe("recordOrderPayment amount bound", () => {
 });
 
 describe("editOrder", () => {
-  it("applies the built edit and audits the changed order", () => {
+  const editEvents = () =>
+    getAuditLog().filter((entry) => entry.action === "order.edited" && entry.entityId === TARGET);
+
+  function runEdit(view: { result: { current: { editOrder: (id: OrderId, input: EditOrderInput) => OrderEditOutcome } } }, input: EditOrderInput, id: OrderId = TARGET) {
+    let outcome: OrderEditOutcome = { ok: true };
+    act(() => {
+      outcome = view.result.current.editOrder(id, input);
+    });
+    return outcome;
+  }
+
+  it("applies an accepted edit, returns { ok: true } and audits it once", () => {
     const view = renderHook(() => useOrders({ deductOrderLines: vi.fn(), currentUser: cashier }));
 
-    act(() =>
-      view.result.current.editOrder(
-        TARGET,
-        {
-          customerName: "",
-          customerContact: "",
-          items: [{ menuItemId: "B-101", name: "Butter Croissants", qty: 99, unitPrice: 120 }],
-        },
-        (line) => line.menuItemId
-      )
+    const outcome = runEdit(view, {
+      customerName: "",
+      customerContact: "",
+      items: [{ menuItemId: "B-101", name: "Croissant", qty: 99, unitPrice: 120 }],
+    });
+
+    expect(outcome).toEqual({ ok: true });
+    const order = view.result.current.orders.find((o) => o.id === TARGET);
+    expect(order?.items).toEqual([
+      { menuItemId: "B-101", name: "Croissant", qty: 99, unitPrice: 120 },
+    ]);
+    expect(order?.editHistory).toHaveLength(1);
+    expect(editEvents()).toHaveLength(1);
+  });
+
+  it("persists a price-only unitPrice edit, records the price change in Edit History and audits once", () => {
+    const view = renderHook(() => useOrders({ deductOrderLines: vi.fn(), currentUser: cashier }));
+    const items: EditOrderInput["items"] = [
+      { menuItemId: "B-101", name: "Croissant", qty: 20, unitPrice: 135 },
+      { menuItemId: "M-201", name: "Muffin", qty: 10, unitPrice: 95 },
+    ];
+
+    const outcome = runEdit(view, { customerName: "", customerContact: "", items });
+
+    expect(outcome).toEqual({ ok: true });
+    const order = view.result.current.orders.find((o) => o.id === TARGET);
+    expect(order?.items).toEqual(items);
+    expect(order?.items[0].unitPrice).toBe(135);
+    expect(order?.editHistory).toHaveLength(1);
+    expect(order?.editHistory?.[0].changes).toEqual([
+      {
+        field: "items",
+        label: "Ordered items",
+        from: "20 × Croissant @ ₱120.00, 10 × Muffin @ ₱95.00",
+        to: "20 × Croissant @ ₱135.00, 10 × Muffin @ ₱95.00",
+      },
+    ]);
+    expect(editEvents()).toHaveLength(1);
+    expect(editEvents()[0].details).toBe(
+      'Edited order #1042: Ordered items "20 × Croissant @ ₱120.00, 10 × Muffin @ ₱95.00" -> "20 × Croissant @ ₱135.00, 10 × Muffin @ ₱95.00"'
     );
+  });
+
+  it("refuses invalid item quantities with a reason and writes neither Order state nor audit", () => {
+    const view = renderHook(() => useOrders({ deductOrderLines: vi.fn(), currentUser: cashier }));
+
+    for (const qty of [0, 1.5, -1]) {
+      const outcome = runEdit(view, {
+        customerName: "",
+        customerContact: "",
+        items: [
+          { menuItemId: "B-101", qty, unitPrice: 120 },
+          { menuItemId: "M-201", qty: 50, unitPrice: 95 },
+        ],
+      });
+      expect(outcome).toEqual({
+        ok: false,
+        reason: "Item quantities must be whole numbers of 1 or more",
+      });
+    }
 
     const order = view.result.current.orders.find((o) => o.id === TARGET);
     expect(order?.items).toEqual([
-      { menuItemId: "B-101", name: "Butter Croissants", qty: 99, unitPrice: 120 },
+      { menuItemId: "B-101", qty: 20, unitPrice: 120 },
+      { menuItemId: "M-201", qty: 10, unitPrice: 95 },
     ]);
-    expect(order?.editHistory).toHaveLength(1);
-    expect(
-      getAuditLog().filter((entry) => entry.action === "order.edited" && entry.entityId === TARGET)
-    ).toHaveLength(1);
+    expect(order?.editHistory).toBeUndefined();
+    expect(editEvents()).toHaveLength(0);
+  });
+
+  it("refuses an unchanged draft with 'No changes to save' and writes zero audit", () => {
+    const view = renderHook(() => useOrders({ deductOrderLines: vi.fn(), currentUser: cashier }));
+    const seed = initialOrders.find((o) => o.id === TARGET)!;
+
+    const outcome = runEdit(view, {
+      customerName: seed.customerName ?? "",
+      customerContact: seed.customerContact ?? "",
+      items: seed.items.map((line) => ({ ...line })),
+    });
+
+    expect(outcome).toEqual({ ok: false, reason: "No changes to save" });
+    expect(view.result.current.orders.find((o) => o.id === TARGET)).toEqual(seed);
+    expect(editEvents()).toHaveLength(0);
   });
 });
 

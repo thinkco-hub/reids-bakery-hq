@@ -6,8 +6,9 @@ import Button from "../common/Button";
 import { Cancel01Icon, PlusIcon } from "../icons";
 import type { FormEvent } from "react";
 import { formatMoney } from "../../utils/money";
-import { canSaveOrderEdit, isValidCustomerContact, toContactDigits } from "../../utils/orders";
-import type { Client, EditOrderInput, MenuItemStock, Order, OrderItem } from "../../types/domain";
+import { parseFormNumber } from "../../utils/catalogue";
+import { isValidCustomerContact, toContactDigits, validateOrderEdit } from "../../utils/orders";
+import type { Client, EditOrderInput, Order, OrderItem, PosProduct } from "../../types/domain";
 
 interface Line {
   key: string;
@@ -20,18 +21,18 @@ interface Line {
 let nextRowKey = 1;
 const makeLine = (line: Omit<Line, "key">): Line => ({ key: `line-${nextRowKey++}`, ...line });
 
-const lineName = (line: OrderItem | Line, menuInventory: MenuItemStock[]) =>
-  menuInventory.find((m) => m.id === line.menuItemId)?.name || line.name || line.menuItemId;
+const lineName = (line: OrderItem | Line, menuItems: PosProduct[]) =>
+  menuItems.find((m) => m.id === line.menuItemId)?.name || line.name || line.menuItemId;
 
 interface EditOrderModalProps {
   order: Order;
   client: Client | undefined;
-  menuInventory: MenuItemStock[];
+  menuItems: PosProduct[];
   onClose: () => void;
   onSave: (input: EditOrderInput) => void;
 }
 
-export default function EditOrderModal({ order, client, menuInventory, onClose, onSave }: EditOrderModalProps) {
+export default function EditOrderModal({ order, client, menuItems, onClose, onSave }: EditOrderModalProps) {
   const isClientOrder = order.clientId !== null;
   const headingId = useId();
   const nameFieldId = useId();
@@ -52,7 +53,7 @@ export default function EditOrderModal({ order, client, menuInventory, onClose, 
   const updateLine = (idx: number, patch: Partial<Line>) =>
     setLines((prev) => prev.map((line, i) => (i === idx ? { ...line, ...patch } : line)));
   const changeItem = (idx: number, menuItemId: string) => {
-    const menuItem = menuInventory.find((m) => m.id === menuItemId);
+    const menuItem = menuItems.find((m) => m.id === menuItemId);
     updateLine(idx, {
       menuItemId,
       name: menuItem?.name || "",
@@ -63,24 +64,22 @@ export default function EditOrderModal({ order, client, menuInventory, onClose, 
     setLines((prev) => [...prev, makeLine({ menuItemId: "", name: "", qty: "", unitPrice: 0 })]);
   const removeLine = (idx: number) => setLines((prev) => prev.filter((_, i) => i !== idx));
 
-  const cleanLines = lines.filter((l) => l.menuItemId && (parseFloat(l.qty) || 0) >= 1);
+  // Every row stays in the draft; invalid rows disable Save instead of being dropped silently.
+  const items: OrderItem[] = lines.map((l) => ({
+    menuItemId: l.menuItemId,
+    name: lineName(l, menuItems),
+    qty: Number(l.qty),
+    unitPrice: l.unitPrice,
+  }));
+  const draft: EditOrderInput = { customerName, customerContact, items };
+  const evaluation = validateOrderEdit(order, draft);
+  const canSave = evaluation.ok;
   const contactOk = isValidCustomerContact(customerContact);
-  const canSave = canSaveOrderEdit(order, {
-    customerName,
-    customerContact,
-    itemCount: cleanLines.length,
-  });
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!canSave) return;
-    const items: OrderItem[] = cleanLines.map((l) => ({
-      menuItemId: l.menuItemId,
-      name: lineName(l, menuInventory),
-      qty: parseFloat(l.qty) || 0,
-      unitPrice: l.unitPrice,
-    }));
-    onSave({ customerName, customerContact, items });
+    if (!evaluation.ok) return;
+    onSave(draft);
   };
 
   return (
@@ -152,11 +151,18 @@ export default function EditOrderModal({ order, client, menuInventory, onClose, 
                     className="w-full pl-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none text-gray-800 text-sm pointer-coarse:min-h-[2.75rem]"
                   >
                     <option value="">Select item</option>
-                    {!menuInventory.some((m) => m.id === line.menuItemId) && line.menuItemId && (
+                    {!menuItems.some((m) => m.id === line.menuItemId) && line.menuItemId && (
                       <option value={line.menuItemId}>{line.name || line.menuItemId}</option>
                     )}
-                    {menuInventory.map((m) => (
-                      <option key={m.id} value={m.id}>
+                    {menuItems.map((m) => (
+                      <option
+                        key={m.id}
+                        value={m.id}
+                        disabled={
+                          m.id !== line.menuItemId &&
+                          lines.some((l, i) => i !== idx && l.menuItemId === m.id)
+                        }
+                      >
                         {m.name} ({formatMoney(m.price)})
                       </option>
                     ))}
@@ -164,12 +170,24 @@ export default function EditOrderModal({ order, client, menuInventory, onClose, 
                   <input
                     type="number"
                     min="1"
+                    step="1"
                     inputMode="numeric"
                     placeholder="Qty"
                     aria-label={`Quantity for item ${idx + 1}`}
                     value={line.qty}
                     onChange={(e) => updateLine(idx, { qty: e.target.value })}
                     className="w-16 sm:w-20 shrink-0 px-2 py-2.5 text-center tabular-nums border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none text-gray-800 text-sm pointer-coarse:min-h-[2.75rem]"
+                  />
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    inputMode="decimal"
+                    placeholder="Price"
+                    aria-label={`Unit price for item ${idx + 1}`}
+                    value={line.unitPrice}
+                    onChange={(e) => updateLine(idx, { unitPrice: parseFormNumber(e.target.value) ?? 0 })}
+                    className="w-20 sm:w-24 shrink-0 px-2 py-2.5 text-center tabular-nums border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-strong focus:border-brand-strong outline-none text-gray-800 text-sm pointer-coarse:min-h-[2.75rem]"
                   />
                   <button
                     type="button"
@@ -196,7 +214,13 @@ export default function EditOrderModal({ order, client, menuInventory, onClose, 
           <Button type="button" variant="secondary" size="lg" className="w-full sm:w-auto" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={!canSave}>
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full sm:w-auto"
+            disabled={!canSave}
+            title={evaluation.ok ? undefined : evaluation.reason}
+          >
             Save Changes
           </Button>
         </div>

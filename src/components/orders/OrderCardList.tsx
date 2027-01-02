@@ -8,11 +8,12 @@ import { ChevronDownIcon } from "../icons";
 import { formatMoney } from "../../utils/money";
 import { formatDueDate } from "../../utils/dates";
 import { computeOrderTotal, getPaymentStatus, hasShortfall } from "../../utils/orders";
-import type { MenuItemStock, Order } from "../../types/domain";
+import type { MenuItemStock, Order, PosProduct } from "../../types/domain";
 
 interface OrderCardListProps {
   orders: Order[];
-  menuInventory: MenuItemStock[];
+  stockItems: MenuItemStock[];
+  menuItems: PosProduct[];
   getClientName: (order: Order) => string;
   onView: (order: Order) => void;
   emptyState: ReactNode;
@@ -21,7 +22,8 @@ interface OrderCardListProps {
 /** Tablet/narrow-laptop card list inside the parent @container: 1-up on phones, 2-up from 640px to 1042px, each card expanding in place. */
 export default function OrderCardList({
   orders,
-  menuInventory,
+  stockItems,
+  menuItems,
   getClientName,
   onView,
   emptyState,
@@ -40,7 +42,8 @@ export default function OrderCardList({
             key={order.id}
             order={order}
             clientName={getClientName(order)}
-            menuInventory={menuInventory}
+            stockItems={stockItems}
+            menuItems={menuItems}
             expanded={expandedCardId === order.id}
             onToggle={() => setExpandedCardId(expandedCardId === order.id ? null : order.id)}
             onView={onView}
@@ -54,15 +57,16 @@ export default function OrderCardList({
 interface OrderCardProps {
   order: Order;
   clientName: string;
-  menuInventory: MenuItemStock[];
+  stockItems: MenuItemStock[];
+  menuItems: PosProduct[];
   expanded: boolean;
   onToggle: () => void;
   onView: (order: Order) => void;
 }
 
-function OrderCard({ order, clientName, menuInventory, expanded, onToggle, onView }: OrderCardProps) {
+function OrderCard({ order, clientName, stockItems, menuItems, expanded, onToggle, onView }: OrderCardProps) {
   const panelId = useId();
-  const shortfall = order.status !== "Delivered" && hasShortfall(order, menuInventory);
+  const shortfall = order.status !== "Delivered" && hasShortfall(order, stockItems);
   return (
     <div className="rounded-lg border border-gray-200 bg-white shadow-sm overflow-hidden">
       <button
@@ -109,7 +113,7 @@ function OrderCard({ order, clientName, menuInventory, expanded, onToggle, onVie
                 <ul className="space-y-1.5">
                   {order.items.map((item, i) => {
                     const name =
-                      item.name || menuInventory.find((m) => m.id === item.menuItemId)?.name || item.menuItemId;
+                      item.name || menuItems.find((m) => m.id === item.menuItemId)?.name || item.menuItemId;
                     return (
                       <li key={`${item.menuItemId}-${i}`} className="flex items-baseline justify-between gap-3">
                         <span className="min-w-0 break-words text-gray-800">{name}</span>

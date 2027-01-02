@@ -26,6 +26,7 @@ import {
   nextStatus,
   ORDER_STATUSES,
   PAYMENT_METHODS,
+  type OrderEditOutcome,
 } from "../../utils/orders";
 import type { FormEvent } from "react";
 import type {
@@ -39,6 +40,7 @@ import type {
   OrderPaymentInput,
   OrderStatus,
   PaymentMethod,
+  PosProduct,
 } from "../../types/domain";
 
 const STATUS_ACTION_LABEL: Partial<Record<OrderStatus, string>> = {
@@ -198,24 +200,22 @@ function RecordPaymentModal({
 interface OrderDetailProps {
   order: Order;
   client: Client | undefined;
-  menuInventory: MenuItemStock[];
+  menuItems: PosProduct[];
+  stockItems: MenuItemStock[];
   onBack: () => void;
   onAdvanceStatus: (id: OrderId, status: OrderStatus | null) => void;
   onScheduleDelivery: (id: OrderId, data: OrderDeliveryInput) => void;
   onMarkDelivered: (id: OrderId) => void;
   onRecordPayment: (id: OrderId, data: OrderPaymentInput) => void;
-  onEditOrder: (
-    id: OrderId,
-    input: EditOrderInput,
-    itemName: (line: OrderItem) => string
-  ) => boolean;
+  onEditOrder: (id: OrderId, input: EditOrderInput) => OrderEditOutcome;
   onGoToProduction: () => void;
 }
 
 export default function OrderDetail({
   order,
   client,
-  menuInventory,
+  menuItems,
+  stockItems,
   onBack,
   onAdvanceStatus,
   onScheduleDelivery,
@@ -230,7 +230,7 @@ export default function OrderDetail({
   const [toast, setToast] = useState<string | null>(null);
   const itemsHeadingId = useId();
   const announce = useAnnounce();
-  const shortfalls = order.status !== "Delivered" ? getOrderShortfalls(order, menuInventory) : [];
+  const shortfalls = order.status !== "Delivered" ? getOrderShortfalls(order, stockItems) : [];
   const total = computeOrderTotal(order);
   const amountDue = computeAmountDue(order);
   const paymentStatus = getPaymentStatus(order);
@@ -238,7 +238,7 @@ export default function OrderDetail({
   const currentStatusIdx = ORDER_STATUSES.indexOf(order.status);
 
   const itemName = (line: OrderItem) =>
-    menuInventory.find((m) => m.id === line.menuItemId)?.name || line.name || line.menuItemId;
+    menuItems.find((m) => m.id === line.menuItemId)?.name || line.name || line.menuItemId;
 
   const showToast = (message: string) => {
     announce(message);
@@ -273,12 +273,14 @@ export default function OrderDetail({
         <EditOrderModal
           order={order}
           client={client}
-          menuInventory={menuInventory}
+          menuItems={menuItems}
           onClose={() => setIsEditing(false)}
           onSave={(input) => {
-            const updated = onEditOrder(order.id, input, itemName);
-            setIsEditing(false);
-            if (updated) showToast(`Order ${order.id} updated.`);
+            const result = onEditOrder(order.id, input);
+            if (result.ok) {
+              setIsEditing(false);
+              showToast(`Order ${order.id} updated.`);
+            }
           }}
         />
       )}

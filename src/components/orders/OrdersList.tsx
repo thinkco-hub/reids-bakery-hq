@@ -11,18 +11,19 @@ import Badge from "../common/Badge";
 import { Cancel01Icon } from "../icons";
 import { formatMoney } from "../../utils/money";
 import { computeOrderTotal, getPaymentStatus, hasShortfall, ORDER_STATUSES } from "../../utils/orders";
-import type { Client, MenuItemStock, Order, OrderStatus } from "../../types/domain";
+import type { Client, MenuItemStock, Order, OrderStatus, PosProduct } from "../../types/domain";
 
 type SortKey = "created" | "date" | "total";
 
 interface OrdersListProps {
   orders: Order[];
   clients: Client[];
-  menuInventory: MenuItemStock[];
+  menuItems: PosProduct[];
+  stockItems: MenuItemStock[];
   onView: (order: Order) => void;
 }
 
-export default function OrdersList({ orders, clients, menuInventory, onView }: OrdersListProps) {
+export default function OrdersList({ orders, clients, menuItems, stockItems, onView }: OrdersListProps) {
   const headingId = useId();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "All">("All");
@@ -172,7 +173,7 @@ export default function OrdersList({ orders, clients, menuInventory, onView }: O
                 </tr>
               ) : (
                 sorted.map((order) => {
-                  const shortfall = order.status !== "Delivered" && hasShortfall(order, menuInventory);
+                  const shortfall = order.status !== "Delivered" && hasShortfall(order, stockItems);
                   return (
                     <tr
                       key={order.id}
@@ -221,7 +222,8 @@ export default function OrdersList({ orders, clients, menuInventory, onView }: O
 
         <OrderCardList
           orders={sorted}
-          menuInventory={menuInventory}
+          stockItems={stockItems}
+          menuItems={menuItems}
           getClientName={clientName}
           onView={onView}
           emptyState={emptyState}

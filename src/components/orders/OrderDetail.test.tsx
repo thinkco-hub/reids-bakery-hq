@@ -7,16 +7,27 @@ import { addDaysISO, todayISO } from "../../utils/dates";
 import { initialClients } from "../../data/initialClients";
 import { initialCatalogue } from "../../data/initialCatalogue";
 import { initialOrders } from "../../data/initialOrders";
-import type { Order, OrderStatus } from "../../types/domain";
+import type { OrderEditOutcome } from "../../utils/orders";
+import type { EditOrderInput, OrderId, Order, OrderStatus } from "../../types/domain";
 
-function renderDetail(order: Order = initialOrders[0], menuInventory = initialCatalogue) {
+function optionFor(select: HTMLElement, value: string): HTMLOptionElement {
+  const option = Array.from(select.querySelectorAll("option")).find((o) => o.value === value);
+  if (!option) throw new Error("Missing option " + value);
+  return option;
+}
+
+function renderDetail(
+  order: Order = initialOrders[0],
+  stockItems = initialCatalogue.filter((item) => item.trackedStock),
+  menuItems = initialCatalogue
+) {
   const callbacks = {
     onBack: vi.fn(),
     onAdvanceStatus: vi.fn(),
     onScheduleDelivery: vi.fn(),
     onMarkDelivered: vi.fn(),
     onRecordPayment: vi.fn(),
-    onEditOrder: vi.fn(() => true),
+    onEditOrder: vi.fn<(id: OrderId, input: EditOrderInput) => OrderEditOutcome>(() => ({ ok: true })),
     onGoToProduction: vi.fn(),
   };
   render(
@@ -24,7 +35,8 @@ function renderDetail(order: Order = initialOrders[0], menuInventory = initialCa
       <OrderDetail
         order={order}
         client={initialClients.find((c) => c.id === order.clientId)}
-        menuInventory={menuInventory}
+        menuItems={menuItems}
+        stockItems={stockItems}
         {...callbacks}
       />
     </AnnouncerProvider>
@@ -135,5 +147,161 @@ describe("OrderDetail actions and states", () => {
 
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("OrderDetail order edit rules", () => {
+  it("offers every POS-sellable Menu Item in the picker, including untracked ones", () => {
+    renderDetail(initialOrders[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Edit Details" }));
+
+    const item1 = screen.getByLabelText("Item 1") as HTMLSelectElement;
+    expect(item1.querySelectorAll("option")).toHaveLength(initialCatalogue.length + 1);
+    expect(optionFor(item1, "p10").disabled).toBe(false);
+    expect(optionFor(item1, "p3").textContent).toContain("Pain au Chocolat");
+    expect(optionFor(item1, "B-101").disabled).toBe(false);
+  });
+
+  it("sums tracked duplicate quantities for the shortfall banner and never flags untracked items", () => {
+    const stockTen = initialCatalogue
+      .filter((item) => item.trackedStock)
+      .map((item) => (item.id === "B-101" ? { ...item, qty: 10 } : item));
+    const orderWithDupes: Order = {
+      ...initialOrders[0],
+      items: [
+        { menuItemId: "B-101", qty: 6, unitPrice: 120 },
+        { menuItemId: "B-101", qty: 6, unitPrice: 120 },
+        { menuItemId: "p10", name: "Americano", qty: 999, unitPrice: 110 },
+      ],
+    };
+    renderDetail(orderWithDupes, stockTen);
+
+    expect(screen.getByText("Insufficient finished-goods stock for 1 item")).toBeInTheDocument();
+    expect(screen.getByText("Butter Croissants: need 12, have 10 (short 2)")).toBeInTheDocument();
+    expect(screen.queryByText(/Americano: need/)).toBeNull();
+  });
+
+  it("disables Save on an unchanged draft and explains why on title", () => {
+    renderDetail(initialOrders[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Edit Details" }));
+
+    const save = screen.getByRole("button", { name: "Save Changes" });
+    expect(save).toBeDisabled();
+    expect(save).toHaveAttribute("title", "No changes to save");
+  });
+
+  it("keeps qty 0, fractional and blank rows in the form while disabling Save until qty is a whole number above zero", async () => {
+    const user = userEvent.setup();
+    const { onEditOrder } = renderDetail(initialOrders[0]);
+    await user.click(screen.getByRole("button", { name: "Edit Details" }));
+
+    const save = screen.getByRole("button", { name: "Save Changes" });
+    const qty1 = screen.getByLabelText("Quantity for item 1") as HTMLInputElement;
+
+    for (const value of ["0", "1.5", "-1", ""]) {
+      fireEvent.change(qty1, { target: { value } });
+      expect(qty1).toBeInTheDocument();
+      expect(screen.getByLabelText("Quantity for item 2")).toBeInTheDocument();
+      expect(save).toBeDisabled();
+      expect(save).toHaveAttribute("title", "Item quantities must be whole numbers of 1 or more");
+      await user.click(save);
+      expect(onEditOrder).not.toHaveBeenCalled();
+    }
+
+    fireEvent.change(qty1, { target: { value: "21" } });
+    expect(save).toBeEnabled();
+  });
+
+  it("disables a sibling row's picked Menu Item option and enables it when released", async () => {
+    const user = userEvent.setup();
+    renderDetail(initialOrders[0]);
+
+    await user.click(screen.getByRole("button", { name: "Edit Details" }));
+    let item1 = screen.getByLabelText("Item 1");
+    let item2 = screen.getByLabelText("Item 2");
+
+    expect(optionFor(item1, "B-101").disabled).toBe(false);
+    expect(optionFor(item1, "M-201").disabled).toBe(true);
+    expect(optionFor(item2, "M-201").disabled).toBe(false);
+    expect(optionFor(item2, "B-101").disabled).toBe(true);
+    expect(optionFor(item1, "B-102").disabled).toBe(false);
+
+    fireEvent.change(item2, { target: { value: "p10" } });
+    item1 = screen.getByLabelText("Item 1");
+    item2 = screen.getByLabelText("Item 2");
+    expect(optionFor(item1, "M-201").disabled).toBe(false);
+    expect(optionFor(item1, "p10").disabled).toBe(true);
+    expect(optionFor(item2, "p10").disabled).toBe(false);
+  });
+
+  it("keeps legacy duplicate rows editable and never merges or blocks them on Save", async () => {
+    const user = userEvent.setup();
+    const legacyDupes: Order = {
+      ...initialOrders[0],
+      items: [
+        { menuItemId: "B-101", qty: 6, unitPrice: 120 },
+        { menuItemId: "B-101", qty: 4, unitPrice: 120 },
+      ],
+    };
+    const { onEditOrder } = renderDetail(legacyDupes);
+
+    await user.click(screen.getByRole("button", { name: "Edit Details" }));
+    const item1 = screen.getByLabelText("Item 1");
+    const item2 = screen.getByLabelText("Item 2");
+    expect(optionFor(item1, "B-101").disabled).toBe(false);
+    expect(optionFor(item2, "B-101").disabled).toBe(false);
+
+    const save = screen.getByRole("button", { name: "Save Changes" });
+    expect(save).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Quantity for item 2"), { target: { value: "5" } });
+    expect(save).toBeEnabled();
+
+    await user.click(save);
+    expect(onEditOrder).toHaveBeenCalledTimes(1);
+    expect(onEditOrder).toHaveBeenCalledWith(legacyDupes.id, {
+      customerName: "",
+      customerContact: "",
+      items: [
+        { menuItemId: "B-101", name: "Butter Croissants", qty: 6, unitPrice: 120 },
+        { menuItemId: "B-101", name: "Butter Croissants", qty: 5, unitPrice: 120 },
+      ],
+    });
+  });
+
+  it("closes the modal and shows the toast on an accepted price-only edit", async () => {
+    const user = userEvent.setup();
+    const { onEditOrder } = renderDetail(initialOrders[0]);
+
+    await user.click(screen.getByRole("button", { name: "Edit Details" }));
+    fireEvent.change(screen.getByLabelText("Unit price for item 1"), { target: { value: "135" } });
+    const save = screen.getByRole("button", { name: "Save Changes" });
+    expect(save).toBeEnabled();
+    await user.click(save);
+
+    expect(onEditOrder).toHaveBeenCalledTimes(1);
+    expect(onEditOrder).toHaveBeenCalledWith(initialOrders[0].id, {
+      customerName: "",
+      customerContact: "",
+      items: [
+        { menuItemId: "B-101", name: "Butter Croissants", qty: 20, unitPrice: 135 },
+        { menuItemId: "M-201", name: "Blueberry Muffins", qty: 10, unitPrice: 95 },
+      ],
+    });
+    expect(screen.queryByRole("dialog", { name: "Edit Order #1042" })).toBeNull();
+    expect(screen.getByText("Order #1042 updated.", { selector: "p" })).toBeInTheDocument();
+  });
+
+  it("keeps the modal open and shows no toast when onEditOrder refuses the edit", async () => {
+    const user = userEvent.setup();
+    const { onEditOrder } = renderDetail(initialOrders[0]);
+    onEditOrder.mockReturnValue({ ok: false, reason: "No changes to save" });
+
+    await user.click(screen.getByRole("button", { name: "Edit Details" }));
+    fireEvent.change(screen.getByLabelText("Quantity for item 1"), { target: { value: "21" } });
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    expect(onEditOrder).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("dialog", { name: "Edit Order #1042" })).toBeInTheDocument();
+    expect(screen.queryByText("Order #1042 updated.")).toBeNull();
   });
 });

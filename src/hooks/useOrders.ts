@@ -11,6 +11,8 @@ import {
   isPayableAmount,
   isValidDeliveryDate,
   nextStatus,
+  validateOrderEdit,
+  type OrderEditOutcome,
 } from "../utils/orders";
 import type {
   AuditActionType,
@@ -96,22 +98,14 @@ export function useOrders({
       setOrders((prev) => prev.map((o) => (o.id === id ? apply(o) : o)));
     };
 
-    /** Applies customer-detail and item edits, appending a history entry. Delivered orders keep
-     *  their items (stock was already deducted); itemName resolves names against the catalogue. */
-    const editOrder = (
-      id: OrderId,
-      input: EditOrderInput,
-      itemName: (line: OrderItem) => string
-    ): boolean => {
+    /** Applies accepted customer-detail and item edits, appending a history entry; refused edits write nothing. */
+    const editOrder = (id: OrderId, input: EditOrderInput): OrderEditOutcome => {
       const order = orders.find((o) => o.id === id);
-      if (!order) return false;
-      const result = buildOrderEdit(
-        order,
-        input,
-        currentUser?.name || "Unknown",
-        itemName
-      );
-      if (!result) return false;
+      if (!order) return { ok: false, reason: "Order not found" };
+      const evaluation = validateOrderEdit(order, input);
+      if (!evaluation.ok) return evaluation;
+      const result = buildOrderEdit(order, input, currentUser?.name || "Unknown");
+      if (!result) return { ok: false, reason: "No changes to save" };
 
       patchOrder(id, result.order);
       logOrderEvent(
@@ -119,7 +113,7 @@ export function useOrders({
         id,
         `Edited order ${id}: ${result.changes.map((c) => `${c.label} "${c.from}" -> "${c.to}"`).join("; ")}`
       );
-      return true;
+      return { ok: true };
     };
 
     const recordOrderPayment = (id: OrderId, { method, amount }: OrderPaymentInput) => {

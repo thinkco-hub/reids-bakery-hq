@@ -9,14 +9,15 @@ export default function OrdersRoute() {
   const { currentUser, openPath } = useShell();
   const { orders } = useOrdersSlice();
   const { clients } = useClientsSlice();
-  const { stockItems } = useCatalogueSlice();
+  const { posProducts, stockItems } = useCatalogueSlice();
 
   return (
     <RequireTab role={currentUser.role} tab="orders">
       <OrdersList
         orders={orders}
         clients={clients}
-        menuInventory={stockItems}
+        menuItems={posProducts}
+        stockItems={stockItems}
         onView={(order) => openPath(orderPath(order.id))}
       />
     </RequireTab>

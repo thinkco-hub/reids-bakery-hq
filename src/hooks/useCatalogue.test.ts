@@ -229,6 +229,49 @@ describe("catalogue stock movements", () => {
     expect(result.current.catalogue.find((item) => item.id === "p10")?.qty).toBe(0);
   });
 
+  it("sums duplicate rows for a tracked item and clamps stock at zero", () => {
+    const { result } = mountCatalogue();
+
+    act(() =>
+      result.current.deductOrderLines([
+        { menuItemId: "B-101", qty: 6, unitPrice: 120 },
+        { menuItemId: "B-101", qty: 6, unitPrice: 110 },
+      ])
+    );
+
+    expect(result.current.stockItems.find((item) => item.id === "B-101")?.qty).toBe(0);
+  });
+
+  it("deducts the summed quantity across duplicate rows, not just the first row's 6", () => {
+    const { result } = mountCatalogue([{ ...CROISSANT, qty: 50 }, AMERICANO]);
+
+    act(() =>
+      result.current.deductOrderLines([
+        { menuItemId: "B-101", qty: 6, unitPrice: 120 },
+        { menuItemId: "B-101", qty: 6, unitPrice: 120 },
+      ])
+    );
+
+    expect(result.current.stockItems.find((item) => item.id === "B-101")?.qty).toBe(38);
+  });
+
+  it("skips untracked rows in a mixed call and keeps deductOrderLines identity stable across stock changes", () => {
+    const { result } = mountCatalogue();
+    const commandBefore = result.current.deductOrderLines;
+
+    act(() =>
+      result.current.deductOrderLines([
+        { menuItemId: "B-101", qty: 4, unitPrice: 120 },
+        { menuItemId: "p10", qty: 7, unitPrice: 110 },
+        { menuItemId: "B-101", qty: 2, unitPrice: 120 },
+      ])
+    );
+
+    expect(result.current.stockItems.find((item) => item.id === "B-101")?.qty).toBe(4);
+    expect(result.current.catalogue.find((item) => item.id === "p10")?.qty).toBe(0);
+    expect(result.current.deductOrderLines).toBe(commandBefore);
+  });
+
   it("adds a completed production run to the same catalogue quantity", () => {
     const { result } = renderHook(() => {
       const catalogue = useCatalogue({ currentUser: admin, catalogue: [CROISSANT] });
